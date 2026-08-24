@@ -1,0 +1,57 @@
+---
+import { steps } from '../data/site';
+---
+
+<ol class="steps">
+  {
+    steps.map((s) => (
+      <li>
+        <span class="steps-n">{s.n}</span>
+        <div>
+          <h3 style="font-size:21px;margin-bottom:6px">{s.title}</h3>
+          <p class="muted" style="margin:0;font-size:16px">
+            {s.body}
+          </p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 4px;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    gap: 20px;
+    align-items: start;
+    padding: 24px 0;
+    border-top: 1px solid var(--edge);
+  }
+  .steps li:last-child {
+    border-bottom: 1px solid var(--edge);
+  }
+  .steps-n {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--moss);
+    color: var(--on-accent);
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    font-size: 17px;
+  }
+  @media (max-width: 560px) {
+    .steps li {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+</style>

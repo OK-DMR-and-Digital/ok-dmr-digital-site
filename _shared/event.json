@@ -1,0 +1,14 @@
+{
+  "hasEvent": true,
+  "id": "0000000000000000000",
+  "guildId": "0000000000000000000",
+  "name": "Monthly Club Meeting & Node Clinic",
+  "description": "Bring a radio you cannot get working and we will fix it. Technician study group meets an hour before in the same room.",
+  "location": "Wilshire Gun, 615 W Wilshire Blvd, Oklahoma City, OK 73116",
+  "startsAtIso": "2026-09-19T14:00:00-05:00",
+  "startsAtDisplay": "Saturday, September 19, 2026 at 2:00 PM CDT",
+  "startsAtShort": "9/19",
+  "startsAtDay": "Saturday, September 19",
+  "startsAtTime": "2:00 PM",
+  "link": "https://discord.com/events/0000000000000000000/0000000000000000000"
+}

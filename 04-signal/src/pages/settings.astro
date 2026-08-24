@@ -1,0 +1,184 @@
+---
+import Base from '../layouts/Base.astro';
+import SettingsTabs from '../components/SettingsTabs.tsx';
+import { site, repeaters, talkgroups } from '../data/site';
+
+const dmr = repeaters.filter((r) => r.mode === 'DMR');
+const aredn = repeaters.filter((r) => r.mode === 'AREDN');
+---
+
+<Base title="Settings">
+  <section style="padding-bottom:56px">
+    <div class="wrap">
+      <div class="eyebrow">Reference</div>
+      <h1 style="font-size:clamp(36px,5.6vw,60px);margin:16px 0 0;max-width:16ch">
+        Radio configuration.
+      </h1>
+      <p class="muted" style="font-size:19px;max-width:62ch;margin-top:20px">
+        Every parameter the network expects, in one place. If a setting is not listed here,
+        leave it at the firmware default.
+      </p>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">LoRa mesh</div>
+        <h2>Mesh RF parameters</h2>
+      </div>
+
+      <div class="card card-hi" style="margin-bottom:28px">
+        <strong>A node with one wrong digit is invisible, not degraded.</strong>
+        <span class="muted">
+          Divergence in these tables is the single most common reason a new station cannot
+          see anybody.
+        </span>
+      </div>
+
+      <SettingsTabs client:load />
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Digital voice</div>
+        <h2>DMR codeplug</h2>
+        <p>
+          Colour code 1 across the system. Slot 2 carries local traffic; slot 1 is statewide
+          and regional.
+        </p>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="overflow-x:auto">
+          <table class="tbl" style="min-width:560px">
+            <thead>
+              <tr>
+                <th>Repeater</th>
+                <th>ID</th>
+                <th>Receive</th>
+                <th>Offset</th>
+                <th>Colour code</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                dmr.map((r) => (
+                  <tr>
+                    <td style="font-weight:500">{r.name}</td>
+                    <td class="mono faint">{r.dmrId}</td>
+                    <td class="mono">{r.freq}</td>
+                    <td class="mono muted">{r.offset}</td>
+                    <td class="mono muted">{r.tone}</td>
+                    <td class="muted" style="font-size:15px">{r.note}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 style="margin:36px 0 8px;font-size:24px">Talkgroups</h3>
+      <p class="muted" style="margin:0 0 18px;max-width:72ch">
+        A talkgroup is a channel that lives on the network rather than on any one repeater.
+        <strong>Static</strong> groups are always connected — key up and you are heard
+        everywhere they reach. <strong>Dynamic</strong> groups need a short press of the PTT to
+        wake them, and drop again after a few minutes of silence.
+      </p>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="overflow-x:auto">
+          <table class="tbl" style="min-width:600px">
+            <thead>
+              <tr>
+                <th>TG</th>
+                <th>Name</th>
+                <th>Slot</th>
+                <th>Type</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                talkgroups.map((t) => (
+                  <tr>
+                    <td class="mono" style="font-weight:500">{t.tg}</td>
+                    <td style="font-weight:500">{t.name}</td>
+                    <td class="mono muted">TS{t.slot}</td>
+                    <td class="mono muted">{t.kind}</td>
+                    <td class="muted" style="font-size:15px">{t.note}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="eyebrow">Before your first transmission</div>
+        <p class="muted" style="margin:12px 0 0;font-size:16px">
+          Request a DMR ID from <a href="https://radioid.net">RadioID.net</a> — one per
+          operator, free, issued in a day or two. It goes into every channel in your codeplug
+          and is how the network identifies you. Repeaters have their own IDs, listed above.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">High-speed mesh</div>
+        <h2>AREDN nodes</h2>
+        <p>
+          Flash stock hardware with AREDN firmware, name it to convention, and point it at a
+          backbone sector. The mesh handles routing itself.
+        </p>
+      </div>
+
+      <div class="cols cols-3">
+        {
+          aredn.map((r) => (
+            <div class="card">
+              <span class="pill pill-AREDN">{r.band}</span>
+              <h3 style="font-size:21px;margin:14px 0 6px">{r.name}</h3>
+              <div class="mono faint" style="font-size:14px">
+                Channel {r.freq} · {r.tone}
+              </div>
+              <p class="muted" style="font-size:15px;margin-top:10px">{r.note}</p>
+            </div>
+          ))
+        }
+        <div class="card">
+          <span class="pill">Conventions</span>
+          <h3 style="font-size:21px;margin:14px 0 6px">Naming &amp; addressing</h3>
+          <ul class="muted" style="padding-left:20px;margin:10px 0 0;font-size:15px">
+            <li>Node name: <code class="mono">{site.callsign}-location-device</code></li>
+            <li>Mesh DNS resolves node names automatically</li>
+            <li>Never bridge the mesh to the public internet</li>
+            <li>Announce new backbone links on Discord first</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="card card-hi" style="padding:40px">
+        <h2 style="font-size:28px;margin-bottom:12px">Still cannot see anybody?</h2>
+        <p class="muted" style="max-width:66ch;font-size:17px">
+          Nine times out of ten it is the frequency slot or the spreading factor. Bring the
+          radio to a meeting, or post a screenshot of your config in Discord — somebody will
+          spot it in seconds.
+        </p>
+        <a class="btn" href={site.links.discord}>Ask in Discord</a>
+      </div>
+    </div>
+  </section>
+</Base>

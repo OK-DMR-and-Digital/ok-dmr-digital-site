@@ -1,0 +1,30 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+/**
+ * Single catch-all route: every MDX file in src/content/pages/ becomes a page.
+ * `index.mdx` renders at `/`, `network.mdx` at `/network`, and so on.
+ */
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({
+    params: { slug: page.id === 'index' ? undefined : page.id },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<BaseLayout
+  title={page.data.title}
+  description={page.data.description}
+  heading={page.data.heading}
+  eyebrow={page.data.eyebrow}
+  lede={page.data.lede}
+  feature={page.data.feature}
+>
+  <Content />
+</BaseLayout>

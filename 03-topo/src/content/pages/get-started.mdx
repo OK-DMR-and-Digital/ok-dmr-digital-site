@@ -1,0 +1,67 @@
+---
+title: Get Started
+description: How to get on the OK DMR & Digital network, licence or no licence.
+eyebrow: Start here
+heading: From nothing to on the air.
+lede: Two doors in. The mesh needs no licence and about thirty dollars. Voice and AREDN need a Technician licence — thirty-five multiple choice questions, no Morse code, good for ten years.
+navOrder: 3
+---
+
+import Section from '../../components/Section.astro';
+import Steps from '../../components/Steps.astro';
+import Faq from '../../components/Faq.tsx';
+import { devices } from '../../data/site';
+
+<Section eyebrow="The path" title="Four steps">
+  <Steps />
+</Section>
+
+<Section
+  alt
+  eyebrow="Hardware"
+  title="What to buy"
+  lede="Prices are what members actually paid, not MSRP. Buy the cheap one first — the mesh does not care what your node cost."
+>
+  <div class="cols cols-4">
+    {devices.map((d) => (
+      <div class="card">
+        <div class="eyebrow">{d.tier}</div>
+        <h3 style="font-size:23px;margin:10px 0 4px">{d.name}</h3>
+        <div class="mono" style="font-size:15px;color:var(--moss-2);margin-bottom:10px">{d.price}</div>
+        <p class="muted" style="font-size:15px">{d.blurb}</p>
+        <ul style="list-style:none;padding:0;margin:12px 0 0;font-size:14px">
+          {d.good.map((g) => <li style="color:var(--moss-2)">＋ {g}</li>)}
+          {d.bad.map((b) => <li style="color:var(--bark-3)">− {b}</li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+</Section>
+
+<Section eyebrow="Licensing" title="Two tracks in">
+  <div class="cols cols-2">
+    <div class="card card-moss">
+      <span class="pill pill-Mesh">No licence</span>
+      <h3 style="font-size:26px;margin:16px 0 10px">Start on the mesh today</h3>
+      <p class="muted" style="font-size:16px">
+        Meshtastic and MeshCore run on unlicensed ISM spectrum. Buy a radio, flash it from a
+        browser, copy our RF settings and you are on the network within the hour.
+      </p>
+      <a class="btn" href="/settings">RF settings</a>
+    </div>
+    <div class="card">
+      <span class="pill pill-FM">Technician</span>
+      <h3 style="font-size:26px;margin:16px 0 10px">Then get licensed</h3>
+      <p class="muted" style="font-size:16px">
+        We run a free study class quarterly and host the exam session ourselves. A Technician
+        ticket unlocks the FM repeaters, DMR and the AREDN backbone — and far more power than
+        the mesh will ever have.
+      </p>
+      <a class="btn btn-out" href="mailto:info@example.org">Ask about the next class</a>
+    </div>
+  </div>
+</Section>
+
+<Section alt eyebrow="Questions" title="Before you ask in Discord">
+  <Faq client:visible />
+</Section>

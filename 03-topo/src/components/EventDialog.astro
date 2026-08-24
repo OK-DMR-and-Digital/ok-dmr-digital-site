@@ -1,0 +1,164 @@
+---
+/**
+ * Next Discord scheduled event, baked in at build time from src/data/event.json.
+ * That file is refreshed by scripts/update-discord-event.sh on a schedule.
+ * The only client JS is showModal() — no framework runtime.
+ */
+import event from '../data/event.json';
+import { site } from '../data/site';
+
+/* Discord's location field holds a URL for this event, not a street address, so
+ * fall back to the address in site.ts and hang the link off the venue name. */
+const where = event.location || site.meeting.where;
+---
+
+<button class="evt-trigger" onclick="document.getElementById('evt')?.showModal()">
+  <span aria-hidden="true">📅</span>
+  {event.hasEvent ? <>Next meetup {event.startsAtShort}</> : <>No meetup scheduled</>}
+</button>
+
+<dialog id="evt" class="evt">
+  {
+    event.hasEvent ? (
+      <>
+        <div class="evt-date">
+          <span class="evt-day">{event.startsAtDay}</span>
+          <span class="evt-num">{event.startsAtShort}</span>
+        </div>
+        <div class="evt-body">
+          <h2>{event.name}</h2>
+          <p class="evt-when">{event.startsAtDisplay}</p>
+          <p class="evt-where">
+            📍{' '}
+            {event.locationUrl ? (
+              <a href={event.locationUrl} target="_blank" rel="noopener">
+                {where}
+              </a>
+            ) : (
+              where
+            )}
+          </p>
+          {event.description && <p class="muted">{event.description}</p>}
+          {event.recurs && <p class="muted evt-recurs">Repeats {site.meeting.when}.</p>}
+          <div class="evt-foot">
+            <a class="btn" href={event.link} target="_blank" rel="noopener">
+              RSVP on Discord
+            </a>
+            <form method="dialog">
+              <button class="btn btn-out" type="submit">
+                Close
+              </button>
+            </form>
+          </div>
+        </div>
+      </>
+    ) : (
+      <div class="evt-body">
+        <h2>{site.meeting.when}</h2>
+        <p class="muted">
+          Nothing is on the Discord calendar right now, but the meeting is standing:{' '}
+          {site.meeting.where}. Dates go out in Discord first — join there and the next one
+          will show up here automatically.
+        </p>
+        <div class="evt-foot">
+          <form method="dialog">
+            <button class="btn" type="submit">
+              Close
+            </button>
+          </form>
+        </div>
+      </div>
+    )
+  }
+</dialog>
+
+<style>
+  .evt-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 17px;
+    border-radius: 999px;
+    background: var(--moss-light);
+    color: var(--moss-2);
+    border: 1px solid color-mix(in srgb, var(--moss) 30%, var(--edge));
+    cursor: pointer;
+  }
+  .evt-trigger:hover {
+    background: color-mix(in srgb, var(--moss) 18%, var(--moss-light));
+  }
+  @media (max-width: 620px) {
+    .evt-trigger {
+      display: none;
+    }
+  }
+
+  .evt {
+    width: min(540px, calc(100vw - 28px));
+    padding: 0;
+    border: 0;
+    border-radius: var(--r);
+    overflow: hidden;
+    background: var(--surface);
+    color: var(--bark);
+    box-shadow: var(--shadow-modal);
+  }
+  .evt::backdrop {
+    background: var(--scrim);
+    backdrop-filter: blur(3px);
+  }
+
+  .evt-date {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 18px 26px;
+    background: var(--moss);
+    color: var(--on-accent);
+  }
+  .evt-day {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .evt-num {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .evt-body {
+    padding: 26px;
+  }
+  .evt-body h2 {
+    font-size: 26px;
+    margin-bottom: 10px;
+  }
+  .evt-when {
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .evt-where {
+    color: var(--bark-2);
+    font-size: 15px;
+  }
+  .evt-recurs {
+    font-size: 14px;
+    color: var(--bark-3);
+  }
+  .evt-body p:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .evt-foot {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+</style>

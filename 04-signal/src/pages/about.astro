@@ -1,0 +1,165 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, stats, support } from '../data/site';
+
+const values = [
+  {
+    title: 'Open by default',
+    body: 'Configs, coverage data and site notes are public. If we build something on club time it belongs to the club, not to whoever happened to hold the soldering iron.',
+  },
+  {
+    title: 'Infrastructure-independent',
+    body: 'Nothing we run should depend on an ISP, a carrier or a cloud account. If it stops working when the power goes out, it is not finished.',
+  },
+  {
+    title: 'Licensed and unlicensed together',
+    body: 'The mesh is the front door. Plenty of members arrived through Meshtastic and picked up a ticket later. Both are equally welcome at the table.',
+  },
+  {
+    title: 'Practice, not theory',
+    body: 'Quarterly field drills on battery and solar. Gear that has never been deployed in the rain is a hobby, not a capability.',
+  },
+];
+
+/* TODO: dates deliberately omitted — add real years once confirmed. */
+const timeline = [
+  { label: 'Start', text: 'A handful of operators and one FM repeater in Oklahoma City.' },
+  { label: 'DMR', text: 'DMR repeater added and linked to Brandmeister.' },
+  { label: 'AREDN', text: 'AREDN backbone brings 5.8 GHz links between the metro sites.' },
+  { label: 'Mesh', text: 'Meshtastic takes off locally; MeshCore added alongside it.' },
+  { label: 'Now', text: 'Tactical talkgroups set aside for served-agency and Skywarn traffic.' },
+];
+---
+
+<Base title="About">
+  <section style="padding-bottom:56px">
+    <div class="wrap">
+      <div class="eyebrow">Who we are</div>
+      <h1 style="font-size:clamp(36px,5.6vw,60px);margin:16px 0 0;max-width:16ch">
+        A club, not a <span style="color:var(--accent)">company</span>.
+      </h1>
+      <p class="muted" style="font-size:19px;max-width:62ch;margin-top:20px">
+        {site.blurb} No dues required to participate, no vendor behind us, and no part of the
+        network that a single person can switch off.
+      </p>
+
+      <div class="cols cols-4" style="margin-top:48px">
+        {
+          stats.map((s) => (
+            <div class="card">
+              <div
+                class="figure figure-sm"
+              >
+                {s.value}
+              </div>
+              <div class="muted" style="font-size:15px">{s.label}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">How we operate</div>
+        <h2>Four things we hold to</h2>
+      </div>
+      <div class="cols cols-2">
+        {
+          values.map((v) => (
+            <div class="card">
+              <h3 style="font-size:24px;margin-bottom:10px">{v.title}</h3>
+              <p class="muted" style="margin:0;font-size:16px">{v.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">History</div>
+        <h2>How we got here</h2>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        {
+          timeline.map((t, i) => (
+            <div
+              style={`display:grid;grid-template-columns:110px 1fr;gap:24px;padding:20px 26px;${
+                i === timeline.length - 1 ? '' : 'border-bottom:1px solid var(--line)'
+              }`}
+            >
+              <div class="mono" style="color:var(--accent)">{t.label}</div>
+              <div class="muted" style="font-size:16px">{t.text}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Find us</div>
+        <h2>Come say hello</h2>
+      </div>
+      <div class="cols cols-3">
+        <div class="card">
+          <div class="eyebrow">Meetings</div>
+          <p style="font-size:19px;font-weight:500;margin:12px 0 4px">{site.meeting.when}</p>
+          <p class="muted" style="margin:0;font-size:16px">{site.meeting.where}</p>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Chat</div>
+          <p style="font-size:19px;font-weight:500;margin:12px 0 4px">
+            <a href={site.links.discord}>Discord</a> · <a href={site.links.telegram}>Telegram</a>
+          </p>
+          <p class="muted" style="margin:0;font-size:16px">
+            Fastest way to get an answer, day or night.
+          </p>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Email</div>
+          <p style="font-size:19px;font-weight:500;margin:12px 0 4px">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+          <p class="muted" style="margin:0;font-size:16px">
+            Site hosting, tower access and EOC coordination.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Support</div>
+        <h2>What keeps it on the air</h2>
+        <p>{support.blurb}</p>
+      </div>
+
+      <div class="cols cols-2">
+        <div class="card">
+          <div class="eyebrow">Where the money goes</div>
+          <ul class="muted" style="padding-left:20px;margin:12px 0 0;font-size:16px">
+            {support.uses.map((u) => <li>{u}</li>)}
+          </ul>
+        </div>
+        <div class="card card-accent">
+          <div class="eyebrow">Chip in</div>
+          <p class="muted" style="margin:12px 0 22px;font-size:16px">
+            One-off or recurring, any amount. Hardware donations and tower access are worth
+            just as much as cash — talk to us before you buy anything.
+          </p>
+          <a class="btn" href={site.links.donate}>Contribute</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

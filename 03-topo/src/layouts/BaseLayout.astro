@@ -1,0 +1,161 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+import { getCollection } from 'astro:content';
+import EventDialog from '../components/EventDialog.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  heading?: string;
+  eyebrow?: string;
+  lede?: string;
+  feature?: boolean;
+}
+
+const { title, description, heading, eyebrow, lede, feature = false } = Astro.props;
+
+// The nav builds itself from the page collection — add an MDX file with a
+// navOrder and it shows up here. No routing or nav edits required.
+const pages = await getCollection('pages');
+const navItems = pages
+  .filter((p) => p.data.navOrder !== undefined)
+  .sort((a, b) => a.data.navOrder! - b.data.navOrder!)
+  .map((p) => ({
+    href: p.id === 'index' ? '/' : `/${p.id}`,
+    label: p.data.navLabel ?? p.data.title,
+  }));
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === site.name ? title : `${title} — ${site.name}`}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <script is:inline>
+      // Runs before first paint so a stored dark choice never flashes light.
+      // No stored value means "follow the OS", which the CSS handles on its own.
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark">{site.shortName.slice(0, 2)}</span>
+          <span>{site.name}</span>
+        </a>
+
+        <nav class="site-nav" id="site-nav">
+          {
+            navItems.map((item) => (
+              <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div style="display:flex;align-items:center;gap:10px">
+          <EventDialog />
+          <ThemeToggle />
+          <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
+            Menu
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class={feature ? 'topo' : undefined} style="padding-bottom:56px">
+        {feature && <div class="topo-lines" />}
+        <div class="wrap" style="position:relative">
+          {eyebrow && <div class="eyebrow">{eyebrow}</div>}
+          <h1
+            style={`font-size:clamp(${feature ? '40px,7vw,76px' : '34px,5.4vw,56px'});margin:14px 0 0;max-width:${feature ? '16ch' : '20ch'};letter-spacing:-0.03em`}
+            set:html={(heading ?? title).replace(/\n/g, '<br />')}
+          />
+          {
+            lede && (
+              <p
+                class="muted"
+                style="font-size:clamp(18px,2vw,21px);max-width:60ch;margin-top:20px"
+              >
+                {lede}
+              </p>
+            )
+          }
+        </div>
+      </section>
+
+      <div class="prose-root">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <div style="font-size:19px;font-weight:600;color:var(--footer-strong)">{site.name}</div>
+            <div>{site.region}</div>
+            <div class="mono" style="font-size:13px;margin-top:6px;opacity:0.75">
+              {site.callsign}
+            </div>
+          </div>
+          <div>
+            <div class="eyebrow" style="color:var(--footer-accent)">Meetings</div>
+            <div style="margin-top:6px">{site.meeting.when}</div>
+            <div>{site.meeting.where}</div>
+          </div>
+          <div>
+            <div class="eyebrow" style="color:var(--footer-accent)">Elsewhere</div>
+            <div style="margin-top:6px"><a href={site.links.discord}>Discord</a></div>
+            <div><a href={site.links.telegram}>Telegram</a></div>
+            <div><a href={site.links.map}>Live map</a></div>
+          </div>
+          <div>
+            <div class="eyebrow" style="color:var(--footer-accent)">Contact</div>
+            <div style="margin-top:6px"><a href={`mailto:${site.email}`}>{site.email}</a></div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          Every name, frequency and figure on this site is placeholder data for design
+          review. Page content lives in <code>src/content/pages/*.mdx</code>.
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('nav-toggle');
+      const menu = document.getElementById('site-nav');
+      const mq = window.matchMedia('(max-width: 860px)');
+
+      const sync = () => {
+        if (!menu) return;
+        menu.hidden = mq.matches && btn?.getAttribute('aria-expanded') !== 'true';
+      };
+
+      btn?.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open));
+        sync();
+      });
+
+      mq.addEventListener('change', sync);
+      sync();
+    </script>
+  </body>
+</html>

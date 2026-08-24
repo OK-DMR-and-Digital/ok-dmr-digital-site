@@ -1,0 +1,424 @@
+---
+/**
+ * Every Brandmeister repeater in Oklahoma, fetched LIVE from the Brandmeister
+ * API the first time the section is expanded.
+ *
+ *   GET https://api.brandmeister.network/v2/device/
+ *
+ * The API sends Access-Control-Allow-Origin reflecting the caller, so this
+ * works straight from the browser. There is no server-side filter — ?state=
+ * returns 400 — so it returns all ~33,000 repeaters worldwide (9.8 MB raw,
+ * ~1.2 MB gzipped) and we filter to an Oklahoma bounding box client-side.
+ *
+ * That is why it sits behind a collapsed <details>: nobody pays the download
+ * unless they ask for it.
+ *
+ * FALLBACK: if the API is unreachable, we fall back to the committed snapshot
+ * at public/brandmeister.json so the section still shows something useful.
+ * Refresh that snapshot with ./scripts/update-brandmeister.sh
+ *
+ * No framework — plain <details> plus vanilla JS.
+ *
+ * NOTE: this is the public Oklahoma-wide register, not our own gear. Club
+ * repeaters live in `repeaters` in site.ts and render separately.
+ */
+import data from '../data/brandmeister.json';
+
+/* Only an approximate count is baked in, for the closed summary. The live
+   call decides the real number. */
+const approxCount = data.count;
+---
+
+<details class="bm" id="bm">
+  <summary class="bm-summary">
+    <span class="bm-chev" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </span>
+    <span class="bm-summary-text">
+      <strong>Browse every Oklahoma repeater on Brandmeister</strong>
+      <span class="bm-sub faint">
+        ~{approxCount} sites · fetched live from Brandmeister when you open this
+      </span>
+    </span>
+  </summary>
+
+  <div class="bm-panel">
+    <!-- Loading -->
+    <div class="bm-state" id="bm-loading">
+      <span class="bm-spinner" aria-hidden="true"></span>
+      <span id="bm-loading-text">Contacting Brandmeister…</span>
+    </div>
+
+    <!-- Error -->
+    <div class="bm-state" id="bm-error" hidden>
+      <span id="bm-error-text">
+        Could not reach Brandmeister.
+        <button type="button" class="bm-retry" id="bm-retry">Try again</button>
+      </span>
+    </div>
+
+    <!-- Loaded -->
+    <div id="bm-content" hidden>
+      <div class="bm-head">
+        <label class="bm-search">
+          <span class="bm-label">Filter</span>
+          <input
+            type="search"
+            id="bm-q"
+            placeholder="Callsign, city, frequency or ID…"
+            autocomplete="off"
+          />
+        </label>
+        <div class="bm-count mono">
+          <span id="bm-shown">0</span> of <span id="bm-total">0</span>
+        </div>
+      </div>
+
+      <div class="bm-wrap">
+        <table class="tbl" id="bm-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Callsign</th>
+              <th>TX</th>
+              <th>RX</th>
+              <th>CC</th>
+              <th>City</th>
+            </tr>
+          </thead>
+          <tbody id="bm-body"></tbody>
+        </table>
+        <p class="bm-empty muted" id="bm-empty" hidden>Nothing matches that filter.</p>
+      </div>
+    </div>
+
+    <p class="bm-note faint">
+      <span id="bm-source">Live from the Brandmeister device list</span>, filtered to an
+      Oklahoma bounding box. Listing a repeater here is not a claim that we run it or that it
+      is currently on the air.
+      <noscript>
+        This table needs JavaScript. The last snapshot is at
+        <a href="/brandmeister.json">/brandmeister.json</a>.
+      </noscript>
+    </p>
+  </div>
+</details>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById('bm');
+    if (!root) return;
+
+    const API = 'https://api.brandmeister.network/v2/device/';
+    const SNAPSHOT = '/brandmeister.json';
+
+    /* Oklahoma bounding box, padded slightly past the state line. Filtering by
+       geography rather than by the 3140 DMR-ID prefix on purpose: plenty of
+       repeaters sitting in Oklahoma carry an ID issued elsewhere (KP4DJT in
+       Edmond is Puerto Rico-prefixed). Prefix finds ~90, this finds ~177. */
+    const BOX = { latMin: 33.6, latMax: 37.0, lngMin: -103.0, lngMax: -94.4 };
+
+    const loading = document.getElementById('bm-loading');
+    const loadingText = document.getElementById('bm-loading-text');
+    const errorEl = document.getElementById('bm-error');
+    const content = document.getElementById('bm-content');
+    const body = document.getElementById('bm-body');
+    const retry = document.getElementById('bm-retry');
+    const q = document.getElementById('bm-q');
+    const shown = document.getElementById('bm-shown');
+    const total = document.getElementById('bm-total');
+    const empty = document.getElementById('bm-empty');
+    const source = document.getElementById('bm-source');
+
+    let state = 'idle'; // idle | loading | done
+
+    const show = (el) => el && (el.hidden = false);
+    const hide = (el) => el && (el.hidden = true);
+    const say = (msg) => loadingText && (loadingText.textContent = msg);
+
+    const inOklahoma = (r) =>
+      typeof r.lat === 'number' &&
+      typeof r.lng === 'number' &&
+      r.lat >= BOX.latMin &&
+      r.lat <= BOX.latMax &&
+      r.lng >= BOX.lngMin &&
+      r.lng <= BOX.lngMax;
+
+    function render(rows) {
+      const frag = document.createDocumentFragment();
+      for (const r of rows) {
+        const tr = document.createElement('tr');
+        tr.dataset.s = `${r.id} ${r.callsign} ${r.tx} ${r.rx} ${r.city}`.toLowerCase();
+
+        const cells = [
+          ['mono faint', r.id],
+          ['mono bm-call', r.callsign],
+          ['mono', r.tx],
+          ['mono muted', r.rx],
+          ['mono muted', r.colorcode],
+          ['muted', r.city],
+        ];
+        for (const [cls, val] of cells) {
+          const td = document.createElement('td');
+          td.className = cls;
+          td.textContent = val ?? '';
+          tr.appendChild(td);
+        }
+        frag.appendChild(tr);
+      }
+      body.replaceChildren(frag);
+
+      shown.textContent = String(rows.length);
+      total.textContent = String(rows.length);
+      empty.hidden = rows.length !== 0;
+    }
+
+    /* The API has no server-side filter, so this pulls the whole world list
+       (~9.8 MB raw, ~1.2 MB gzipped) and narrows it here. No Content-Length
+       comes back through the compressed response, so the loader reports stages
+       rather than faking a percentage. */
+    async function loadLive() {
+      say('Contacting Brandmeister…');
+      const res = await fetch(API, { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      say('Downloading the repeater list…');
+      const all = await res.json();
+
+      say(`Filtering ${all.length.toLocaleString()} repeaters to Oklahoma…`);
+      const rows = all.filter(inOklahoma).sort((a, b) => a.callsign.localeCompare(b.callsign));
+
+      render(rows);
+      if (source) source.textContent = 'Live from the Brandmeister device list';
+      return rows.length;
+    }
+
+    /* If Brandmeister is unreachable, fall back to the committed snapshot so
+       the section still shows something rather than an error. */
+    async function loadSnapshot() {
+      say('Brandmeister unreachable — loading the last snapshot…');
+      const res = await fetch(SNAPSHOT);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      render(data.repeaters);
+      if (source) {
+        const when = new Date(data.fetchedAt).toLocaleDateString(undefined, {
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric',
+        });
+        source.textContent = `Brandmeister was unreachable — showing a saved snapshot from ${when}`;
+      }
+      return data.repeaters.length;
+    }
+
+    async function load() {
+      if (state !== 'idle') return;
+      state = 'loading';
+      hide(errorEl);
+      show(loading);
+
+      try {
+        await loadLive();
+      } catch (err) {
+        console.warn('Brandmeister live fetch failed, trying snapshot:', err);
+        try {
+          await loadSnapshot();
+        } catch (err2) {
+          console.error('Snapshot failed too:', err2);
+          hide(loading);
+          show(errorEl);
+          state = 'idle'; // allow retry
+          return;
+        }
+      }
+
+      hide(loading);
+      show(content);
+      state = 'done';
+    }
+
+    root.addEventListener('toggle', () => {
+      if (root.open) load();
+    });
+    retry?.addEventListener('click', load);
+
+    q?.addEventListener('input', () => {
+      const needle = q.value.trim().toLowerCase();
+      let n = 0;
+      for (const row of body.children) {
+        const hit = !needle || row.dataset.s.includes(needle);
+        row.hidden = !hit;
+        if (hit) n++;
+      }
+      shown.textContent = String(n);
+      empty.hidden = n !== 0;
+    });
+  })();
+</script>
+
+<style>
+  .bm {
+    border: 1px solid var(--panel-edge);
+    border-radius: var(--r);
+    background: var(--panel);
+  }
+
+  .bm-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  .bm-summary::-webkit-details-marker {
+    display: none;
+  }
+  .bm-summary:hover .bm-chev,
+  .bm[open] .bm-chev {
+    color: inherit;
+  }
+  .bm-summary-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bm-sub {
+    font-size: 13px;
+  }
+
+  .bm-chev {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    transition: transform 160ms ease;
+  }
+  .bm-chev svg {
+    width: 18px;
+    height: 18px;
+  }
+  .bm[open] .bm-chev {
+    transform: rotate(90deg);
+  }
+
+  .bm-panel {
+    padding: 0 20px 20px;
+  }
+
+  /* ------------------------------------------------------ loading / error */
+
+  /* :not([hidden]) matters. A bare `display: flex` here is an author rule and
+     beats the UA stylesheet's [hidden] { display: none }, so the loading and
+     error blocks would stay on screen even with .hidden = true. */
+  .bm-state:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 44px 4px;
+    font-size: 15px;
+  }
+  .bm-spinner {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--panel-edge);
+    border-top-color: currentColor;
+    animation: bm-spin 700ms linear infinite;
+  }
+  @keyframes bm-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bm-spinner {
+      animation-duration: 2.4s;
+    }
+    .bm-chev {
+      transition: none;
+    }
+  }
+  .bm-retry {
+    font: inherit;
+    font-size: inherit;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ---------------------------------------------------------------- table */
+
+  .bm-head {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .bm-search {
+    display: block;
+    flex: 1 1 260px;
+  }
+  .bm-label {
+    display: block;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .bm-search input {
+    width: 100%;
+    font: inherit;
+    font-size: 15px;
+    padding: 10px 14px;
+    color: var(--panel-fg);
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: var(--r);
+  }
+  .bm-count {
+    font-size: 14px;
+    padding-bottom: 10px;
+  }
+
+  /* 177 rows is a wall of text — cap it and let the table scroll itself. */
+  .bm-wrap {
+    max-height: 620px;
+    overflow: auto;
+  }
+  .bm-wrap .tbl {
+    min-width: 620px;
+  }
+  /* Sticky header needs its own fill, or rows scroll through it. */
+  .bm-wrap thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--panel);
+  }
+  .bm-wrap :global(.bm-call) {
+    font-weight: 600;
+  }
+  .bm-empty {
+    padding: 32px;
+    text-align: center;
+  }
+  .bm-note {
+    font-size: 13px;
+    margin: 14px 0 0;
+    max-width: 78ch;
+  }
+</style>

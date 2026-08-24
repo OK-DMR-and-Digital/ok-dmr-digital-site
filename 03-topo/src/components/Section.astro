@@ -1,0 +1,28 @@
+---
+interface Props {
+  title?: string;
+  eyebrow?: string;
+  lede?: string;
+  alt?: boolean;
+}
+const { title, eyebrow, lede, alt = false } = Astro.props;
+---
+
+<section class={alt ? 'alt' : undefined}>
+  <div class="wrap">
+    {
+      (title || lede) && (
+        <div class="sec-head">
+          {eyebrow && <div class="eyebrow">{eyebrow}</div>}
+          {title && <h2>{title}</h2>}
+          {lede && (
+            <p class="muted" style="margin:0;font-size:18px">
+              {lede}
+            </p>
+          )}
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.astro/
+
+# Secrets — never commit. The Discord bot token lives here if you use the
+# bot-based event fetch instead of the invite endpoint.
+.env
+.env.local
+.env.*.local
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# npm/yarn/pnpm logs
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*

@@ -1,0 +1,117 @@
+---
+import '../styles/global.css';
+import { site, nav } from '../data/site';
+import EventDialog from '../components/EventDialog.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.tagline } = Astro.props;
+const pageTitle = title ? `${title} — ${site.shortName}` : site.name;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#08090d" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark">{site.shortName.slice(0, 2)}</span>
+          <span>{site.shortName}</span>
+        </a>
+
+        <nav class="site-nav" id="site-nav">
+          {
+            nav.map((item) => (
+              <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div style="display:flex;align-items:center;gap:10px">
+          <EventDialog />
+          <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
+            Menu
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <div
+              style="font-family:var(--display);font-size:19px;font-weight:600;color:var(--fg)"
+            >
+              {site.name}
+            </div>
+            <div>{site.region}</div>
+            <div class="mono" style="font-size:13px;margin-top:6px">
+              {site.callsign}
+            </div>
+          </div>
+          <div>
+            <div class="eyebrow">Meetings</div>
+            <div style="margin-top:8px">{site.meeting.when}</div>
+            <div>{site.meeting.where}</div>
+          </div>
+          <div>
+            <div class="eyebrow">Elsewhere</div>
+            <div style="margin-top:8px"><a href={site.links.discord}>Discord</a></div>
+            <div><a href={site.links.telegram}>Telegram</a></div>
+            <div><a href={site.links.map}>Live map</a></div>
+          </div>
+          <div>
+            <div class="eyebrow">Contact</div>
+            <div style="margin-top:8px">
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          Every name, frequency and figure on this site is placeholder data for design
+          review. Edit <code class="mono">src/data/site.ts</code> to rebrand.
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('nav-toggle');
+      const menu = document.getElementById('site-nav');
+      const mq = window.matchMedia('(max-width: 900px)');
+
+      const sync = () => {
+        if (!menu) return;
+        menu.hidden = mq.matches && btn?.getAttribute('aria-expanded') !== 'true';
+      };
+
+      btn?.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open));
+        sync();
+      });
+
+      mq.addEventListener('change', sync);
+      sync();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,227 @@
+---
+import Base from '../layouts/Base.astro';
+import NetStatus from '../components/NetStatus.tsx';
+import Faq from '../components/Faq.tsx';
+import CoverageEstimator from '../components/CoverageEstimator.tsx';
+import { site, stats, modes, steps } from '../data/site';
+---
+
+<Base>
+  <!-- ------------------------------------------------------------- hero -->
+  <section style="padding-top:80px;padding-bottom:0">
+    <div class="wrap">
+      <div class="eyebrow">{site.region} · {site.callsign}</div>
+
+      <h1 style="font-size:clamp(40px,7vw,76px);margin:22px 0 0;max-width:15ch">
+        Communications that <span style="color:var(--accent)">outlive the grid</span>
+      </h1>
+
+      <p class="muted" style="font-size:clamp(17px,2vw,20px);max-width:58ch;margin:24px 0 0">
+        {site.blurb}
+      </p>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px">
+        <a class="btn" href="/get-started">Get on the network</a>
+        <a class="btn btn-out" href="/network">See the coverage</a>
+      </div>
+    </div>
+
+    <!-- Stats read as an instrument strip: full-bleed, hairline-divided, no cards. -->
+    <div class="statstrip">
+      <div class="wrap statstrip-inner">
+        {
+          stats.map((s) => (
+            <div class="statstrip-cell">
+              <div class="figure">{s.value}</div>
+              <div style="font-weight:500;margin-top:4px">{s.label}</div>
+              <div class="faint" style="font-size:14px">{s.note}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .statstrip {
+      margin-top: 72px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-1);
+    }
+    .statstrip-inner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .statstrip-cell {
+      padding: 28px 26px 28px 0;
+      border-left: 1px solid var(--line);
+      padding-left: 26px;
+    }
+    .statstrip-cell:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+    @media (max-width: 860px) {
+      .statstrip-inner {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .statstrip-cell:nth-child(3) {
+        border-left: 0;
+        padding-left: 0;
+      }
+      .statstrip-cell:nth-child(-n + 2) {
+        border-bottom: 1px solid var(--line);
+      }
+    }
+    @media (max-width: 520px) {
+      .statstrip-inner {
+        grid-template-columns: 1fr;
+      }
+      .statstrip-cell {
+        border-left: 0;
+        padding-left: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .statstrip-cell:last-child {
+        border-bottom: 0;
+      }
+    }
+  </style>
+
+  <!-- ------------------------------------------------------------ modes -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">What we run</div>
+        <h2>Four independent stacks</h2>
+        <p>
+          Each mode fails for different reasons, so we run all four and let them cover for
+          one another. You do not have to learn them all — pick the one that matches what you
+          want to do.
+        </p>
+      </div>
+
+      <div class="cols cols-2">
+        {
+          modes.map((m) => (
+            <div class="card">
+              <span class={`pill pill-${m.id}`}>{m.id}</span>
+              <h3 style="font-size:25px;margin:16px 0 8px">{m.name}</h3>
+              <p style="font-weight:500;margin-bottom:8px">{m.summary}</p>
+              <p class="muted" style="font-size:16px;margin-bottom:0">{m.detail}</p>
+              <div
+                class="mono faint"
+                style="font-size:12px;border-top:1px solid var(--line);padding-top:14px;margin-top:18px"
+              >
+                {m.license}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- --------------------------------------------------------- estimator -->
+  <section class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Before you buy anything</div>
+        <h2>Will you reach us?</h2>
+        <p>
+          Height beats power, every single time. Drag the slider to see how far your station
+          could theoretically hear each of our sites.
+        </p>
+      </div>
+
+      <CoverageEstimator client:visible />
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------- nets -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">On the air</div>
+        <h2>Nets this week</h2>
+        <p>
+          A net is a moderated on-air meeting. Listening counts as attending — nobody expects
+          you to transmit on your first one.
+        </p>
+      </div>
+      <NetStatus client:load />
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ steps -->
+  <section class="alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Getting started</div>
+        <h2>Joining takes an afternoon</h2>
+        <p>
+          The mesh needs no licence and about thirty dollars of hardware. Voice and AREDN
+          need a Technician licence, which is one afternoon of study.
+        </p>
+      </div>
+
+      <div class="cols cols-4">
+        {
+          steps.map((s) => (
+            <div class="card">
+              <div
+                style="width:34px;height:34px;border-radius:var(--r);background:var(--accent-soft);border:1px solid var(--accent-line);display:grid;place-items:center;font-family:var(--mono);font-size:14px;color:var(--accent)"
+              >
+                {s.n}
+              </div>
+              <h3 style="font-size:20px;margin:16px 0 8px">{s.title}</h3>
+              <p class="muted" style="font-size:15px;margin:0">{s.body}</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div style="margin-top:32px">
+        <a class="btn" href="/get-started">Read the full guide</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- -------------------------------------------------------------- faq -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Questions</div>
+        <h2>Things people ask us</h2>
+      </div>
+      <Faq client:visible />
+    </div>
+  </section>
+
+  <!-- --------------------------------------------------------------- cta -->
+  <section>
+    <div class="wrap">
+      <div
+        class="card card-accent"
+        style="padding:44px 36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px;align-items:center"
+      >
+        <div>
+          <h2 style="font-size:clamp(28px,4vw,42px);max-width:18ch">
+            Come to a meeting. Bring nothing.
+          </h2>
+        </div>
+        <div>
+          <p class="muted" style="margin:0 0 24px;font-size:17px">
+            {site.meeting.when} at {site.meeting.where}. We keep loaner radios on hand and
+            somebody will sit down with you and get a node running before you leave.
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <a class="btn" href={site.links.discord}>Join the Discord</a>
+            <a class="btn btn-out" href={`mailto:${site.email}`}>Email us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
