@@ -1,15 +1,16 @@
-# OK DMR & Digital — two design variations
+# OK DMR & Digital
 
-Two complete, independent Astro sites for the same group. Same content, same five pages,
-two different design and architecture directions. Pick one, delete the other.
+An Astro site for the OK DMR & Digital group (Oklahoma City metro). Static output,
+React islands only where something actually needs to be interactive.
 
-Variations `01-terminal` and `02-fieldmanual` were cut.
+The design direction is **topographic** — sand and moss, contour-line hero, rounded cards,
+light and dark. It was picked from four explored variations; see [Design history](#design-history).
 
 ## What is real and what is not
 
-**Real:** club name, service area (Oklahoma City metro), meeting day/time/venue, Discord
-invite and guild ID, Telegram link, the recurring Discord event, and the Oklahoma
-Brandmeister talkgroup numbers (`3140`, `31400`–`31408` — public network data).
+**Real:** club name, service area, meeting day/time/venue, Discord invite and guild ID,
+Telegram link, the recurring Discord event, and the Oklahoma Brandmeister talkgroup numbers
+(`3140`, `31400`–`31408` — public network data).
 
 **Still placeholder — every one is marked `TODO` in `src/data/site.ts`:**
 
@@ -22,54 +23,42 @@ Brandmeister talkgroup numbers (`3140`, `31400`–`31408` — public network dat
   static/dynamic are set per repeater and need checking against the club codeplug
 - the `about` page timeline
 
-## Running them
-
-Each directory is a standalone project with its own `node_modules` (already installed):
+## Running it
 
 ```bash
-cd 03-topo && npm run dev      # http://localhost:4321
+npm run dev      # http://localhost:4321
+npm run build    # static output to dist/
 ```
 
-Ports collide if you run both at once — use `npm run dev -- --port 4322` for the second.
+`node_modules` is already installed.
 
-## The two
-
-| | Direction | Feel | Architecture |
-|---|---|---|---|
-| **03-topo** | Outdoor / topographic | Sand and moss, contour-line hero, rounded cards. **Light + dark** | **MDX content collections** |
-| **04-signal** | Modern product | Warm near-black, flat signal orange, hairline rules, square corners. No gradients | Plain `.astro` pages + React islands |
-
-`03` is the more welcoming to a non-technical visitor. `04` reads more like a modern
-product site.
-
-### Theming (03 only)
-
-`03-topo` ships light and dark. Every colour is a CSS custom property defined on `:root`,
-overridden under both `prefers-color-scheme: dark` and `[data-theme='dark']` so the OS
-setting and the manual toggle both win in the right order. An inline script in `<head>`
-stamps `data-theme` before first paint, so a stored dark choice never flashes light. The
-toggle keeps both icons in the DOM and lets CSS pick — no JS needed to render it correctly.
-
-Dark neutrals are warm charcoal, deliberately **not** green-tinted; moss is an accent
-colour only.
-
-## Pages (identical across both)
+## Pages
 
 - `/` — hero, the four modes, nets, how to join, FAQ, meeting CTA
 - `/network` — filterable repeater/backbone register (with callsign + DMR ID), coverage
-  map slot, mode explainers, **networks we plug into**
+  map slot, mode explainers, networks we plug into
 - `/get-started` — steps, hardware buying guide, licence tracks, FAQ
-- `/settings` — Meshtastic/MeshCore RF parameters, DMR codeplug, **talkgroup table**,
+- `/settings` — Meshtastic/MeshCore RF parameters, DMR codeplug, talkgroup table,
   AREDN conventions
-- `/about` — values, timeline, contact, **support/donate**
+- `/about` — values, timeline, contact, support/donate
+
+## Theming
+
+Light and dark. Every colour is a CSS custom property defined on `:root`, overridden under
+both `prefers-color-scheme: dark` and `[data-theme='dark']` so the OS setting and the manual
+toggle both win in the right order. An inline script in `<head>` stamps `data-theme` before
+first paint, so a stored dark choice never flashes light. The toggle keeps both icons in the
+DOM and lets CSS pick — no JS needed to render it correctly.
+
+Dark neutrals are warm charcoal, deliberately **not** green-tinted; moss is an accent
+colour only.
 
 ## Rebranding
 
 **Edit one file: `src/data/site.ts`.** Club name, callsign, region, links, meeting details,
 repeaters, nets, mesh RF settings, devices, FAQ — all of it lives there, and every page
-reads from it. Nothing is hardcoded in a template except prose.
-
-`03-topo` additionally has prose in `src/content/pages/*.mdx`.
+reads from it. Nothing is hardcoded in a template except prose, and prose lives in
+`src/content/pages/*.mdx` (MDX content collections).
 
 Grep for `TODO` in `site.ts` to find everything still needing real data.
 
@@ -84,23 +73,20 @@ else ships as static HTML with zero JS.
 - **`RepeaterTable`** — filter by mode, free-text search across name/frequency/site.
 - **`SettingsTabs`** — Meshtastic ⇄ MeshCore, with copy-to-clipboard.
 - **`Faq`** — accordion.
-- **`CoverageEstimator`** (04 only) — antenna-height slider driving a 4/3-earth radio
-  horizon calculation against each site. Real formula: `d(mi) ≈ 1.415 · √h(ft)`.
 
 ## Discord event integration
 
 Ported from [austinmesh/www](https://github.com/austinmesh/www) — the pattern you liked.
 
 ```
-scripts/update-discord-event.sh          fetches the guild's next scheduled event
-src/data/event.json                      the result, committed to the repo
-src/components/EventDialog.astro         renders it at build time
+scripts/update-discord-event.sh              fetches the guild's next scheduled event
+src/data/event.json                          the result, committed to the repo
+src/components/EventDialog.astro             renders it at build time
 .github/workflows/update-discord-event.yml   runs the script hourly and commits
 ```
 
 The event is baked into the HTML **at build time**, so the banner and modal cost zero
-client-side JavaScript beyond a single `showModal()` call. Each variation styles the dialog
-to match its own design; the data path is identical.
+client-side JavaScript beyond a single `showModal()` call.
 
 **No bot and no secret required.** Discord returns a scheduled event unauthenticated if
 you ask for it by ID alongside a valid invite code:
@@ -150,9 +136,38 @@ unconfirmed, and guessing would put a wrong badge on 125 repeaters.
 Static output — `npm run build` emits `dist/`. Drops onto Cloudflare Workers Static Assets
 (what Austin Mesh uses), Cloudflare Pages, Netlify or anything that serves files.
 
+## Design history
+
+Four directions were explored. `01-terminal` and `02-fieldmanual` were cut early. The
+finalists:
+
+| | Direction | Feel | Architecture |
+|---|---|---|---|
+| **topo** (chosen) | Outdoor / topographic | Sand and moss, contour-line hero, rounded cards. Light + dark | MDX content collections |
+| **signal** | Modern product | Warm near-black, flat signal orange, hairline rules, square corners. No gradients | Plain `.astro` pages + React islands |
+
+Topo is the more welcoming to a non-technical visitor; signal reads more like a modern
+product site.
+
+**`signal` is kept, not deleted** — it lives at `archive/04-signal/` as a complete,
+standalone, still-buildable Astro project with its own `node_modules`:
+
+```bash
+cd archive/04-signal && npm run dev -- --port 4322
+```
+
+It carries an inert copy of the Discord workflow at `archive/04-signal/.github/` (GitHub
+only reads workflows from the repo root, so it never runs) and one component the live site
+does not have: **`CoverageEstimator`**, an antenna-height slider driving a 4/3-earth radio
+horizon calculation against each site — real formula, `d(mi) ≈ 1.415 · √h(ft)`. Worth
+porting across if the coverage question ever comes up.
+
+`_shared/` holds the files that were identical across variations, kept as the common
+reference copy.
+
 ## Not built yet
 
-- Live map embed — every variation has a placeholder slot on `/network` with the iframe
-  left out so pages render without an external call
+- Live map embed — `/network` has a placeholder slot with the iframe left out so pages
+  render without an external call
 - Search (Austin Mesh uses Pagefind)
 - Real images/logo
