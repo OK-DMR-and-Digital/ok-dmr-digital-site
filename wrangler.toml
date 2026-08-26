@@ -1,0 +1,19 @@
+name = "okdmr"
+main = "worker/index.js"
+compatibility_date = "2026-08-26"
+
+# Page requests are served straight from the asset store; only /api/* runs the
+# Worker, so the site costs no Worker invocations.
+[assets]
+directory = "./dist/"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[vars]
+DISCORD_INVITE_CODE = "m3XqXqBMRW"
+DISCORD_EVENT_ID = "1395879065944068217"
+EVENT_TIMEZONE = "America/Chicago"
+
+[[routes]]
+pattern = "okdmr.chrisgibson.dev"
+custom_domain = true

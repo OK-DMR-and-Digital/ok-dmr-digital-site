@@ -8,34 +8,36 @@ const where = event.location || site.meeting.where;
 
 <button class="evt-trigger" onclick="document.getElementById('evt')?.showModal()">
   <span aria-hidden="true">📅</span>
-  {event.hasEvent ? <>Next meetup {event.startsAtShort}</> : <>No meetup scheduled</>}
+  <span data-evt="label">
+    {event.hasEvent ? <>Next meetup {event.startsAtShort}</> : <>No meetup scheduled</>}
+  </span>
 </button>
 
-<dialog id="evt" class="evt">
+<dialog id="evt" class="evt" data-fallback-where={site.meeting.where} data-event-id={event.hasEvent ? event.id : ''}>
   {
     event.hasEvent ? (
       <>
         <div class="evt-date">
-          <span class="evt-day">{event.startsAtDay}</span>
-          <span class="evt-num">{event.startsAtShort}</span>
+          <span class="evt-day" data-evt="day">{event.startsAtDay}</span>
+          <span class="evt-num" data-evt="short">{event.startsAtShort}</span>
         </div>
         <div class="evt-body">
-          <h2>{event.name}</h2>
-          <p class="evt-when">{event.startsAtDisplay}</p>
+          <h2 data-evt="name">{event.name}</h2>
+          <p class="evt-when" data-evt="when">{event.startsAtDisplay}</p>
           <p class="evt-where">
             📍{' '}
             {event.locationUrl ? (
-              <a href={event.locationUrl} target="_blank" rel="noopener">
+              <a href={event.locationUrl} target="_blank" rel="noopener" data-evt="where">
                 {where}
               </a>
             ) : (
-              where
+              <span data-evt="where">{where}</span>
             )}
           </p>
-          {event.description && <p class="muted">{event.description}</p>}
+          {event.description && <p class="muted" data-evt="description">{event.description}</p>}
           {event.recurs && <p class="muted evt-recurs">Repeats {site.meeting.when}.</p>}
           <div class="evt-foot">
-            <a class="btn" href={event.link} target="_blank" rel="noopener">
+            <a class="btn" href={event.link} target="_blank" rel="noopener" data-evt="link">
               RSVP on Discord
             </a>
             <form method="dialog">
@@ -65,6 +67,55 @@ const where = event.location || site.meeting.where;
     )
   }
 </dialog>
+
+<script>
+  // Refreshes the header banner from /api/event after the page is interactive.
+  // Everything above is already rendered from the committed snapshot, so this
+  // never blocks paint and a failure simply leaves that snapshot in place.
+  const idle = window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 200));
+
+  idle(async () => {
+    const dialog = document.getElementById('evt') as HTMLDialogElement | null;
+    if (!dialog) return;
+
+    let data: Record<string, string | boolean> | null = null;
+    try {
+      const res = await fetch('/api/event', { headers: { Accept: 'application/json' } });
+      if (!res.ok) return;
+      data = await res.json();
+    } catch {
+      return;
+    }
+
+    if (!data?.hasEvent) return;
+    if (data.id === dialog.dataset.eventId) return;
+    if (dialog.open) return;
+
+    const set = (key: string, value: string) => {
+      const el = document.querySelector(`[data-evt="${key}"]`);
+      if (el && value) el.textContent = value;
+    };
+
+    set('label', `Next meetup ${data.startsAtShort}`);
+    set('day', data.startsAtDay as string);
+    set('short', data.startsAtShort as string);
+    set('name', data.name as string);
+    set('when', data.startsAtDisplay as string);
+    set('description', data.description as string);
+    set('where', (data.location as string) || dialog.dataset.fallbackWhere || '');
+
+    const where = document.querySelector('[data-evt="where"]');
+    if (where instanceof HTMLAnchorElement && data.locationUrl) {
+      where.href = data.locationUrl as string;
+    }
+    const link = document.querySelector('[data-evt="link"]');
+    if (link instanceof HTMLAnchorElement && data.link) {
+      link.href = data.link as string;
+    }
+
+    dialog.dataset.eventId = data.id as string;
+  });
+</script>
 
 <style>
   .evt-trigger {

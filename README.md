@@ -79,14 +79,36 @@ else ships as static HTML with zero JS.
 Ported from [austinmesh/www](https://github.com/austinmesh/www) — the pattern you liked.
 
 ```
-scripts/update-discord-event.sh              fetches the guild's next scheduled event
-src/data/event.json                          the result, committed to the repo
-src/components/EventDialog.astro             renders it at build time
-.github/workflows/update-discord-event.yml   runs the script hourly and commits
+src/lib/discord-event.mjs          fetches and shapes the event — one copy
+worker/index.js                    serves it live at /api/event
+scripts/update-discord-event.mjs   refreshes the snapshot; runs as `prebuild`
+src/data/event.json                the snapshot, rendered at build time
+src/components/EventDialog.astro   renders it, then refreshes from /api/event
 ```
 
-The event is baked into the HTML **at build time**, so the banner and modal cost zero
-client-side JavaScript beyond a single `showModal()` call.
+Two layers, and the order matters:
+
+1. **Server-rendered from `src/data/event.json`.** The header banner and the modal are in
+   the HTML before any JavaScript runs. This is what a visitor sees at first paint, and
+   what they see with JS disabled.
+2. **Refreshed from `/api/event`.** After the page is interactive, a deferred module script
+   fetches the live event from the Worker and patches the already-rendered nodes in place.
+
+There is **no scheduled GitHub Action**. The snapshot is refreshed by the `prebuild` hook,
+so every Cloudflare deploy fetches the current event as part of building — nothing commits
+to `main` on a timer. The hook is fail-open: if Discord is unreachable it warns, keeps the
+committed snapshot and lets the build finish, so an outage at Discord cannot break a
+deploy. The committed `event.json` is what `npm run dev` uses and the last-resort fallback
+if a build cannot reach Discord.
+
+The fetch is deliberately non-blocking: it is a `type="module"` script (deferred by
+default) wrapped in `requestIdleCallback`, it never runs before paint, and every failure
+path returns early and leaves the server-rendered content alone. The header cannot be held
+up by Discord being slow or down, because the header never waits for it.
+
+The Worker caches Discord's response at the edge for 10 minutes, so traffic does not hit
+Discord per-visitor. The `fetchEvent`/`shapeEvent` logic lives in **one** module imported
+by both the Worker and the update script — the JSON shape is not defined twice.
 
 **No bot and no secret required.** Discord returns a scheduled event unauthenticated if
 you ask for it by ID alongside a valid invite code:
@@ -139,8 +161,37 @@ unconfirmed, and guessing would put a wrong badge on 125 repeaters.
 
 ## Deploying
 
-Static output — `npm run build` emits `dist/`. Drops onto Cloudflare Workers Static Assets
-(what Austin Mesh uses), Cloudflare Pages, Netlify or anything that serves files.
+**Cloudflare Workers Static Assets**, at `https://okdmr.chrisgibson.dev`. Config is
+`wrangler.toml`; the Worker itself is `worker/index.js`.
+
+Deploys run through **Cloudflare's own Git integration (Workers Builds)** — not a GitHub
+Action — so there is no API token in GitHub secrets and no deploy workflow to maintain.
+Cloudflare watches `main` and builds on push.
+
+Connect it once, in the dashboard under **Workers & Pages → okdmr → Settings → Builds**:
+
+| Setting | Value |
+|---|---|
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | `/` |
+| Production branch | `main` |
+
+The Worker's name in the dashboard **must** be `okdmr` — it has to match `name` in
+`wrangler.toml` or the build fails.
+
+`okdmr.chrisgibson.dev` is declared as a custom domain in `wrangler.toml`, so Cloudflare
+creates the DNS record on first deploy. `chrisgibson.dev` is already a zone on the account,
+which is what makes that work without touching DNS by hand.
+
+Local preview of the real thing, Worker and all:
+
+```bash
+npm run build && npx wrangler dev
+```
+
+`npm run dev` still runs plain Astro, which is faster — but `/api/event` only exists under
+`wrangler dev`.
 
 ## Design history
 
