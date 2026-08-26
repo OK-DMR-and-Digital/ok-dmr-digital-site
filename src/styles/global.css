@@ -1,33 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap');
 
-/* ---------------------------------------------------------------------------
- * Theme tokens.
- *
- * Light is defined on bare :root so it is the fallback no matter what.
- * Dark is declared twice on purpose:
- *   - under prefers-color-scheme, guarded so an explicit light choice wins
- *   - under [data-theme='dark'], so the toggle wins in both directions
- * data-theme is stamped on <html> by the inline script in BaseLayout before
- * first paint, so there is no flash.
- * ------------------------------------------------------------------------- */
-
 :root {
   color-scheme: light;
 
-  --sand: #f5f1e8; /* page background */
-  --sand-2: #ebe4d6; /* alternating section background */
-  --surface: #ffffff; /* cards, tables, dialogs */
-  --surface-2: #ebe4d6; /* inset controls inside a surface */
+  --sand: #f5f1e8;
+  --sand-2: #ebe4d6;
+  --surface: #ffffff;
+  --surface-2: #ebe4d6;
 
-  --bark: #2c2419; /* primary text */
-  --bark-2: #55483a; /* secondary text */
-  --bark-3: #8a7b68; /* tertiary text */
-  --edge: #ddd3c0; /* hairlines and borders */
+  --bark: #2c2419;
+  --bark-2: #55483a;
+  --bark-3: #8a7b68;
+  --edge: #ddd3c0;
 
-  --moss: #3f6b47; /* accent fills */
-  --moss-2: #2f5236; /* accent text on light surfaces */
-  --moss-light: #e3ecdf; /* accent tint background */
-  --on-accent: #ffffff; /* text sitting on a --moss fill */
+  --moss: #3f6b47;
+  --moss-2: #2f5236;
+  --moss-light: #e3ecdf;
+  --on-accent: #ffffff;
 
   --clay: #c2622f;
   --sky: #2f6f8f;
@@ -194,14 +183,11 @@ a {
   font-family: var(--mono);
 }
 
-/* ------------------------------------------------- topographic backdrop */
-
 .topo {
   position: relative;
   overflow: hidden;
 }
-/* Contour rings, drawn as a repeating radial gradient and faded out at the
-   bottom so the section below it starts clean. */
+
 .topo-lines {
   position: absolute;
   inset: 0;
@@ -214,8 +200,6 @@ a {
   mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
 }
-
-/* ---------------------------------------------------------------- header */
 
 .site-header {
   position: sticky;
@@ -277,8 +261,6 @@ a {
   color: var(--moss-2);
 }
 
-/* Sun/moon theme switch. Both glyphs live in the DOM; CSS shows the one that
-   matches the active theme so the button needs no JS to render correctly. */
 .theme-toggle {
   width: 38px;
   height: 38px;
@@ -359,8 +341,6 @@ a {
   }
 }
 
-/* ------------------------------------------------------------- sections */
-
 section {
   padding: 84px 0;
 }
@@ -376,8 +356,6 @@ section {
   font-size: clamp(28px, 4vw, 42px);
   margin: 12px 0 12px;
 }
-
-/* ---------------------------------------------------------------- pieces */
 
 .card {
   background: var(--surface);
@@ -484,8 +462,6 @@ section {
   border-bottom: none;
 }
 
-/* Loose prose written straight into an MDX <Section> lands as a direct child
-   of .wrap, so style it there rather than needing a wrapper class. */
 .prose-root section > .wrap > h3 {
   font-size: 24px;
   margin: 34px 0 10px;
@@ -521,8 +497,6 @@ code {
   border-radius: 5px;
 }
 
-/* ---------------------------------------------------------------- footer */
-
 .site-footer {
   background: var(--footer-bg);
   color: var(--footer-fg);
@@ -551,18 +525,12 @@ code {
   }
 }
 
-/* Aliases so components can be copied between variations unchanged — each
-   variation maps its own palette onto the same three names. These resolve
-   dynamically, so they follow the light/dark switch like everything else. */
 :root {
   --panel: var(--surface);
   --panel-edge: var(--edge);
   --panel-fg: var(--bark);
 }
 
-/* The `hidden` attribute is honoured only by a UA rule, which ANY author
-   `display:` declaration silently overrides — that is a real bug we hit twice
-   (mobile nav, and the Brandmeister loader). Make it authoritative site-wide. */
 [hidden] {
   display: none !important;
 }

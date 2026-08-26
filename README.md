@@ -115,9 +115,15 @@ rather than saying the calendar is empty.
 
 ```
 src/components/BrandmeisterTable.astro   <details> + vanilla JS, no framework
-scripts/update-brandmeister.sh           refreshes the offline fallback snapshot
-public/brandmeister.json                 the fallback (48K, 177 rows)
+src/data/brandmeister.json               the fallback snapshot (177 rows) — source of truth
+src/pages/brandmeister.json.ts           serves it at /brandmeister.json
+scripts/update-brandmeister.sh           refreshes the snapshot
 ```
+
+The snapshot is committed **once**, in `src/data/`. It is imported at build time for the
+row count in the collapsed summary, and a static endpoint re-emits it at
+`/brandmeister.json` for the browser fallback to fetch. It used to be two committed copies
+kept in sync by a `cp` — deriving the served file removes the chance of drift.
 
 The API sends `Access-Control-Allow-Origin` reflecting the caller, so a browser call works.
 There is no server-side filter — `?state=` returns 400 — so it pulls all ~33,000 repeaters
@@ -149,21 +155,19 @@ finalists:
 Topo is the more welcoming to a non-technical visitor; signal reads more like a modern
 product site.
 
-**`signal` is kept, not deleted** — it lives at `archive/04-signal/` as a complete,
-standalone, still-buildable Astro project with its own `node_modules`:
+What survives of `signal` is its palette, at **`archive/signal-theme.css`** — a swatch
+sheet, imported by nothing. Colours the original left hardcoded in component rules are
+promoted to custom properties there so the theme is complete on its own.
 
-```bash
-cd archive/04-signal && npm run dev -- --port 4322
-```
+Everything else about the variation is in git history rather than the working tree:
+`04-signal/` at commit `5f197ac`, `archive/04-signal/` at `72f172f`. Two things worth
+knowing are in there if it's ever revisited:
 
-It carries an inert copy of the Discord workflow at `archive/04-signal/.github/` (GitHub
-only reads workflows from the repo root, so it never runs) and one component the live site
-does not have: **`CoverageEstimator`**, an antenna-height slider driving a 4/3-earth radio
-horizon calculation against each site — real formula, `d(mi) ≈ 1.415 · √h(ft)`. Worth
-porting across if the coverage question ever comes up.
-
-`_shared/` holds the files that were identical across variations, kept as the common
-reference copy.
+- **`CoverageEstimator`** — an antenna-height slider driving a 4/3-earth radio horizon
+  calculation against each site. Real formula, `d(mi) ≈ 1.415 · √h(ft)`. The live site has
+  no equivalent; worth porting if the coverage question comes up.
+- Signal was **dark-only**. Reviving it as the site theme means building the light half
+  from scratch, since topo ships both.
 
 ## Not built yet
 

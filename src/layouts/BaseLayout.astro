@@ -16,8 +16,6 @@ interface Props {
 
 const { title, description, heading, eyebrow, lede, feature = false } = Astro.props;
 
-// The nav builds itself from the page collection — add an MDX file with a
-// navOrder and it shows up here. No routing or nav edits required.
 const pages = await getCollection('pages');
 const navItems = pages
   .filter((p) => p.data.navOrder !== undefined)
@@ -42,8 +40,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <script is:inline>
-      // Runs before first paint so a stored dark choice never flashes light.
-      // No stored value means "follow the OS", which the CSS handles on its own.
+
       try {
         var t = localStorage.getItem('theme');
         if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;

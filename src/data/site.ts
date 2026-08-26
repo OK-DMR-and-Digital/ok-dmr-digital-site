@@ -1,16 +1,3 @@
-/* ---------------------------------------------------------------------------
- * Site content. This is the only file you need to edit for most changes.
- *
- * REAL — confirmed by the club:
- *   club name, service area, meeting day/time/venue, Oklahoma Brandmeister
- *   talkgroup numbers (these are public network data).
- *
- * STILL PLACEHOLDER — every entry below marked TODO. Callsign, founding year,
- *   contact addresses, repeater sites and frequencies, and net schedules are
- *   invented and MUST be replaced before this goes live. "N0CALL" is the
- *   reserved example callsign, left in deliberately so it is obvious.
- * ------------------------------------------------------------------------- */
-
 export const site = {
   name: 'OK DMR & Digital',
   shortName: 'OK DMR',
@@ -18,21 +5,20 @@ export const site = {
   blurb:
     'We are a volunteer group of licensed hams and mesh operators around Oklahoma City building resilient communications that keep working when the internet and cell networks do not.',
   region: 'Oklahoma City metro',
-  callsign: 'N0CALL', // TODO: club callsign
+  callsign: 'N0CALL', // TODO: real club callsign
   email: 'info@example.org', // TODO: real address
   links: {
-    // REAL
     telegram: 'https://t.me/OK_DMR_digital',
     discord: 'https://discord.gg/m3XqXqBMRW',
-    // TODO: placeholders.
+
+    // TODO: all three are placeholders
     github: 'https://github.com/example',
     map: 'https://meshmap.example.org',
     donate: 'https://www.gofundme.com/f/example',
   },
-  /* REAL. Used by scripts/update-discord-event.sh to pull scheduled events. */
+
   discordGuildId: '1386106599755743262',
-  /* DMR IDs are hierarchical: 31 = United States, the next two digits are the
-   * state. 40 is Oklahoma, so every Oklahoma ID and talkgroup starts 3140. */
+
   dmrPrefix: '3140',
   meeting: {
     when: 'Third Saturday of the month, 2:00 – 4:00 PM',
@@ -42,15 +28,13 @@ export const site = {
   },
 } as const;
 
-/** TODO: PLACEHOLDER numbers. Replace with real counts before publishing. */
+// TODO: placeholder counts
 export const stats = [
   { value: '140+', label: 'Mesh nodes', note: 'Meshtastic + MeshCore combined' },
   { value: '6', label: 'Repeaters', note: 'FM, DMR and AREDN backbone' },
   { value: '85 mi', label: 'Coverage', note: 'Across the metro, no infrastructure' },
   { value: '210', label: 'Members', note: 'Licensed and unlicensed welcome' },
 ];
-
-/* -------------------------------------------------------------------------- */
 
 export type Mode = 'FM' | 'DMR' | 'AREDN' | 'Mesh';
 
@@ -97,30 +81,25 @@ export const modes: {
 
 export type Repeater = {
   name: string;
-  /** Station callsign the repeater IDs with. */
+
   callsign: string;
   mode: Mode;
   band: string;
-  /** Output frequency in MHz — what you listen on. */
+
   freq: string;
   offset: string;
-  /** PL tone for FM, colour code for DMR, firmware for AREDN. */
+
   tone: string;
   location: string;
   status: 'online' | 'maintenance';
   note: string;
-  /** Brandmeister repeater ID. DMR only. */
+
   dmrId?: string;
-  /** Network the repeater is linked into. DMR only. */
+
   network?: string;
 };
 
-/**
- * TODO: PLACEHOLDER. Every site name, frequency, offset, tone, colour code and
- * DMR ID below is invented. Replace with the club's real register — the
- * Brandmeister dashboard has the DMR rows, and the OK repeater council list has
- * the FM ones.
- */
+// TODO: placeholder. Every site, frequency, offset, tone and DMR ID below is invented.
 export const repeaters: Repeater[] = [
   {
     name: 'OKC Downtown',
@@ -200,28 +179,8 @@ export const repeaters: Repeater[] = [
   },
 ];
 
-/* ------------------------------- Talkgroups ------------------------------- */
-
-/**
- * Oklahoma Brandmeister talkgroups. 31 = United States, 40 = Oklahoma.
- *
- * SOURCED — `tg` and `name` come from the published Oklahoma talkgroup list.
- *   The one edit: 3140 is published as "Oklahoma – 10 Minute Limit"; the limit
- *   is moved into the note so the name column stays scannable.
- *
- * TODO: NOT SOURCED — `slot`, `kind` and every `note` are written here, not
- *   taken from the list, which carries numbers and names only. Timeslot and
- *   static/dynamic are configured per repeater, so confirm all three columns
- *   against the club's own codeplug before publishing.
- *
- * Do not add a talkgroup to this array without a source. TG 9 was in an
- * earlier draft as a conventional local-only group and was removed for
- * exactly that reason — it is a common convention, not a verified entry.
- *
- * Static groups are always connected — key up and you are heard.
- * Dynamic groups have to be woken with a short PTT before they will pass
- * traffic, and drop again after a few minutes of silence.
- */
+// Numbers and names are from the published Oklahoma list.
+// TODO: `slot`, `kind` and every `note` are not sourced — confirm against the club codeplug.
 export const talkgroups: {
   tg: string;
   name: string;
@@ -280,12 +239,6 @@ export const talkgroups: {
   },
 ];
 
-/* --------------------------- Neighbouring networks ------------------------ */
-
-/**
- * The club does not run everything in the region, and pretending otherwise
- * sends newcomers down dead ends. These are the projects we hand people off to.
- */
 export const relatedNetworks = [
   {
     name: 'Brandmeister',
@@ -319,7 +272,7 @@ export const relatedNetworks = [
   },
 ];
 
-/** TODO: PLACEHOLDER. Confirm every day, time and frequency with the club. */
+// TODO: placeholder. Confirm every day, time and frequency.
 export const nets = [
   {
     name: 'Weekly Tech Net',
@@ -358,8 +311,6 @@ export const nets = [
     note: 'First Wednesday only. Bring a node to link up.',
   },
 ];
-
-/* --------------------------- Mesh radio settings -------------------------- */
 
 export const meshSettings = {
   meshtastic: {
@@ -473,13 +424,10 @@ export const faqs = [
   },
   {
     q: 'Do you help with emergency communications?',
-    a: 'Yes. We run quarterly drills and keep the tactical talkgroups clear for served-agency traffic. Training is open to any member, licensed or not.', // TODO: confirm any formal ARES/RACES or county EM affiliation before claiming one.
+    a: 'Yes. We run quarterly drills and keep the tactical talkgroups clear for served-agency traffic. Training is open to any member, licensed or not.', // TODO: confirm any formal ARES/RACES affiliation before claiming one
   },
 ];
 
-/* --------------------------------- Support -------------------------------- */
-
-/** Site rent, backhaul and solar are the recurring costs a club actually has. */
 export const support = {
   blurb:
     'Every repeater sits on somebody else’s tower, and towers cost money. Dues cover the day to day; anything beyond that goes straight into hardware for the next site.',

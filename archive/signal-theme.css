@@ -1,0 +1,45 @@
+/* Archived palette from the "04-signal" design variation. Reference only —
+   imported by nothing. Dark only; the full variation is in git at 5f197ac. */
+
+:root {
+  color-scheme: dark;
+
+  --bg: #0b0b0c;
+  --bg-1: #121213;
+  --bg-2: #191919;
+  --bg-3: #202021;
+
+  --line: #262627;
+  --line-2: #37373a;
+
+  --fg: #eceae6;
+  --fg-2: #a3a09a;
+  --fg-3: #6c6a66;
+
+  --accent: #e2762e;
+  --accent-soft: #2a1a0f;
+  --accent-line: #5a3a1d;
+  --accent-hover: #f08a44;
+  --on-accent: #140a03;
+
+  --ok: #7ea852;
+  --warn: #d7a13c;
+  --info: #6f97b8;
+
+  --pill-fm-line: #3c4a2c;
+  --pill-fm-bg: #1a1f14;
+  --pill-dmr-line: #2c3d49;
+  --pill-dmr-bg: #141b20;
+  --pill-aredn-line: #4b3a1a;
+  --pill-aredn-bg: #201a0e;
+
+  --display: 'Space Grotesk', system-ui, sans-serif;
+  --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --max: 1180px;
+  --r: 4px;
+
+  --panel: var(--bg-1);
+  --panel-edge: var(--line);
+  --panel-fg: var(--fg);
+}

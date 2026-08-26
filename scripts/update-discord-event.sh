@@ -1,23 +1,6 @@
 #!/usr/bin/env bash
-# Fetch the club's recurring Discord event and write it to src/data/event.json.
-# EventDialog.astro reads that JSON *at build time*, so the banner costs zero client JS.
-#
-# Run it in CI on a schedule (see .github/workflows/update-discord-event.yml) and commit
-# the result — the site is static, so the JSON only refreshes when the site rebuilds.
-#
-#   ./scripts/update-discord-event.sh
-#
-# NO BOT AND NO TOKEN NEEDED. Discord's invite endpoint will return a scheduled
-# event unauthenticated if you ask for it by ID alongside a valid invite code:
-#
-#   GET /api/v10/invites/{code}?guild_scheduled_event_id={id}
-#
-# The trade-off versus a bot: this pins ONE event by ID rather than listing the
-# guild and picking whichever is soonest. That is fine for a standing monthly
-# meeting — Discord resolves a recurrence rule to its next occurrence on its own,
-# so one recurring event feeds the site forever. But a one-off extra event will
-# NOT appear here. If that matters, go back to a bot token and the
-# /guilds/{id}/scheduled-events endpoint, which lists everything.
+# Fetch the club's next Discord scheduled event into src/data/event.json.
+# Run: ./scripts/update-discord-event.sh   (needs curl, jq and node)
 set -euo pipefail
 
 INVITE_CODE="${DISCORD_INVITE_CODE:-m3XqXqBMRW}"
@@ -32,15 +15,12 @@ RESPONSE=$(curl -sS --fail \
 
 EVENT=$(echo "$RESPONSE" | jq '.guild_scheduled_event // empty')
 
-# status 1 = SCHEDULED (2 = active, 3 = completed, 4 = cancelled)
 if [ -z "$EVENT" ] || [ "$(echo "$EVENT" | jq -r '.status')" != "1" ]; then
   echo "No upcoming event found (invite may have been revoked, or the event cancelled)."
   printf '{\n  "hasEvent": false\n}\n' >"$OUT"
   exit 0
 fi
 
-# Warn loudly if the invite is not permanent — a dead invite silently empties
-# this section and takes the site's only join link with it.
 EXPIRES=$(echo "$RESPONSE" | jq -r '.expires_at // "null"')
 if [ "$EXPIRES" != "null" ]; then
   echo "WARNING: invite ${INVITE_CODE} expires at ${EXPIRES}. Make it permanent." >&2
@@ -56,9 +36,6 @@ const endDate = event.scheduled_end_time ? new Date(event.scheduled_end_time) : 
 
 const fmt = (d, opts) => new Intl.DateTimeFormat('en-US', { ...opts, timeZone }).format(d);
 
-/* Discord's "location" is free text, and clubs routinely put a URL in it rather
- * than a street address. Split the two so the component can show the venue from
- * site.ts and hang the link off it, instead of printing a naked URL. */
 const rawLocation = event.entity_metadata?.location || '';
 const isUrl = /^https?:\/\//i.test(rawLocation.trim());
 

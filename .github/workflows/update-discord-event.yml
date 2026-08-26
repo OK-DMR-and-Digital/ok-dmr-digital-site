@@ -1,11 +1,6 @@
+# Runs scripts/update-discord-event.sh hourly and commits the result.
 name: Update Discord event
 
-# Refreshes src/data/event.json from the club's recurring Discord event.
-# The site is static, so this commits the JSON and lets the normal deploy rebuild.
-#
-# No secrets needed — the script reads Discord's invite endpoint unauthenticated.
-# Neither the invite code nor the event ID is sensitive; both are already public
-# on the site. Override them with repo variables only if they change.
 on:
   schedule:
     - cron: '17 * * * *' # hourly, off the hour to dodge GitHub's cron pileup

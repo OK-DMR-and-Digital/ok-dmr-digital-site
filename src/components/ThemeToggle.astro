@@ -1,9 +1,5 @@
 ---
-/**
- * Light/dark switch. Both icons are in the DOM and CSS picks which one shows,
- * so the button is correct on first paint with no JS involved in rendering.
- * The click handler only flips data-theme and remembers the choice.
- */
+
 ---
 
 <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme">
@@ -20,7 +16,6 @@
   const root = document.documentElement;
 
   document.getElementById('theme-toggle')?.addEventListener('click', () => {
-    // Whatever is on screen right now, regardless of how it got there.
     const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches
       ? root.dataset.theme !== 'light'
       : root.dataset.theme === 'dark';
@@ -30,7 +25,6 @@
     try {
       localStorage.setItem('theme', next);
     } catch {
-      // Private mode or storage disabled — the choice just will not persist.
     }
   });
 </script>

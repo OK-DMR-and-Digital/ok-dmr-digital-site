@@ -1,31 +1,7 @@
 ---
-/**
- * Every Brandmeister repeater in Oklahoma, fetched LIVE from the Brandmeister
- * API the first time the section is expanded.
- *
- *   GET https://api.brandmeister.network/v2/device/
- *
- * The API sends Access-Control-Allow-Origin reflecting the caller, so this
- * works straight from the browser. There is no server-side filter — ?state=
- * returns 400 — so it returns all ~33,000 repeaters worldwide (9.8 MB raw,
- * ~1.2 MB gzipped) and we filter to an Oklahoma bounding box client-side.
- *
- * That is why it sits behind a collapsed <details>: nobody pays the download
- * unless they ask for it.
- *
- * FALLBACK: if the API is unreachable, we fall back to the committed snapshot
- * at public/brandmeister.json so the section still shows something useful.
- * Refresh that snapshot with ./scripts/update-brandmeister.sh
- *
- * No framework — plain <details> plus vanilla JS.
- *
- * NOTE: this is the public Oklahoma-wide register, not our own gear. Club
- * repeaters live in `repeaters` in site.ts and render separately.
- */
+
 import data from '../data/brandmeister.json';
 
-/* Only an approximate count is baked in, for the closed summary. The live
-   call decides the real number. */
 const approxCount = data.count;
 ---
 
@@ -45,13 +21,12 @@ const approxCount = data.count;
   </summary>
 
   <div class="bm-panel">
-    <!-- Loading -->
+
     <div class="bm-state" id="bm-loading">
       <span class="bm-spinner" aria-hidden="true"></span>
       <span id="bm-loading-text">Contacting Brandmeister…</span>
     </div>
 
-    <!-- Error -->
     <div class="bm-state" id="bm-error" hidden>
       <span id="bm-error-text">
         Could not reach Brandmeister.
@@ -59,7 +34,6 @@ const approxCount = data.count;
       </span>
     </div>
 
-    <!-- Loaded -->
     <div id="bm-content" hidden>
       <div class="bm-head">
         <label class="bm-search">
@@ -114,10 +88,6 @@ const approxCount = data.count;
     const API = 'https://api.brandmeister.network/v2/device/';
     const SNAPSHOT = '/brandmeister.json';
 
-    /* Oklahoma bounding box, padded slightly past the state line. Filtering by
-       geography rather than by the 3140 DMR-ID prefix on purpose: plenty of
-       repeaters sitting in Oklahoma carry an ID issued elsewhere (KP4DJT in
-       Edmond is Puerto Rico-prefixed). Prefix finds ~90, this finds ~177. */
     const BOX = { latMin: 33.6, latMax: 37.0, lngMin: -103.0, lngMax: -94.4 };
 
     const loading = document.getElementById('bm-loading');
@@ -132,7 +102,7 @@ const approxCount = data.count;
     const empty = document.getElementById('bm-empty');
     const source = document.getElementById('bm-source');
 
-    let state = 'idle'; // idle | loading | done
+    let state = 'idle';
 
     const show = (el) => el && (el.hidden = false);
     const hide = (el) => el && (el.hidden = true);
@@ -175,10 +145,6 @@ const approxCount = data.count;
       empty.hidden = rows.length !== 0;
     }
 
-    /* The API has no server-side filter, so this pulls the whole world list
-       (~9.8 MB raw, ~1.2 MB gzipped) and narrows it here. No Content-Length
-       comes back through the compressed response, so the loader reports stages
-       rather than faking a percentage. */
     async function loadLive() {
       say('Contacting Brandmeister…');
       const res = await fetch(API, { headers: { Accept: 'application/json' } });
@@ -195,8 +161,6 @@ const approxCount = data.count;
       return rows.length;
     }
 
-    /* If Brandmeister is unreachable, fall back to the committed snapshot so
-       the section still shows something rather than an error. */
     async function loadSnapshot() {
       say('Brandmeister unreachable — loading the last snapshot…');
       const res = await fetch(SNAPSHOT);
@@ -231,7 +195,7 @@ const approxCount = data.count;
           console.error('Snapshot failed too:', err2);
           hide(loading);
           show(errorEl);
-          state = 'idle'; // allow retry
+          state = 'idle';
           return;
         }
       }
@@ -312,11 +276,6 @@ const approxCount = data.count;
     padding: 0 20px 20px;
   }
 
-  /* ------------------------------------------------------ loading / error */
-
-  /* :not([hidden]) matters. A bare `display: flex` here is an author rule and
-     beats the UA stylesheet's [hidden] { display: none }, so the loading and
-     error blocks would stay on screen even with .hidden = true. */
   .bm-state:not([hidden]) {
     display: flex;
     align-items: center;
@@ -358,8 +317,6 @@ const approxCount = data.count;
     text-underline-offset: 3px;
   }
 
-  /* ---------------------------------------------------------------- table */
-
   .bm-head {
     display: flex;
     gap: 16px;
@@ -394,7 +351,6 @@ const approxCount = data.count;
     padding-bottom: 10px;
   }
 
-  /* 177 rows is a wall of text — cap it and let the table scroll itself. */
   .bm-wrap {
     max-height: 620px;
     overflow: auto;
@@ -402,7 +358,7 @@ const approxCount = data.count;
   .bm-wrap .tbl {
     min-width: 620px;
   }
-  /* Sticky header needs its own fill, or rows scroll through it. */
+
   .bm-wrap thead th {
     position: sticky;
     top: 0;
