@@ -17,3 +17,7 @@ EVENT_TIMEZONE = "America/Chicago"
 [[routes]]
 pattern = "okdmr.chrisgibson.dev"
 custom_domain = true
+
+[observability.logs]
+enabled = false
+invocation_logs = true
