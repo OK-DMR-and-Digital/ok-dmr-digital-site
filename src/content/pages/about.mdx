@@ -8,7 +8,6 @@ navOrder: 5
 ---
 
 import Section from '../../components/Section.astro';
-import Stats from '../../components/Stats.astro';
 import { site, support } from '../../data/site';
 
 export const values = [
@@ -40,10 +39,6 @@ export const timeline = [
   { label: 'Now', text: 'Tactical talkgroups set aside for served-agency and Skywarn traffic.' },
 ];
 
-<Section>
-  <Stats />
-</Section>
-
 <Section alt eyebrow="How we operate" title="Four things we hold to">
   <div class="cols cols-2">
     {values.map((v) => (
@@ -67,9 +62,9 @@ export const timeline = [
 </Section>
 
 <Section alt eyebrow="Find us" title="Come say hello">
-  <div class="cols cols-3">
+  <div class="cols cols-2">
     <div class="card">
-      <div class="eyebrow">Meetings</div>
+      <div class="eyebrow">Meetups</div>
       <p style="font-size:20px;font-weight:600;margin:10px 0 4px">{site.meeting.when}</p>
       <p class="muted" style="margin:0;font-size:16px">{site.meeting.where}</p>
     </div>
@@ -79,13 +74,6 @@ export const timeline = [
         <a href={site.links.discord}>Discord</a> · <a href={site.links.telegram}>Telegram</a>
       </p>
       <p class="muted" style="margin:0;font-size:16px">Fastest way to get an answer, day or night.</p>
-    </div>
-    <div class="card">
-      <div class="eyebrow">Email</div>
-      <p style="font-size:20px;font-weight:600;margin:10px 0 4px">
-        <a href={`mailto:${site.email}`}>{site.email}</a>
-      </p>
-      <p class="muted" style="margin:0;font-size:16px">Site hosting, tower access and EOC coordination.</p>
     </div>
   </div>
 </Section>

@@ -108,12 +108,9 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
           <div>
             <div style="font-size:19px;font-weight:600;color:var(--footer-strong)">{site.name}</div>
             <div>{site.region}</div>
-            <div class="mono" style="font-size:13px;margin-top:6px;opacity:0.75">
-              {site.callsign}
-            </div>
           </div>
           <div>
-            <div class="eyebrow" style="color:var(--footer-accent)">Meetings</div>
+            <div class="eyebrow" style="color:var(--footer-accent)">Meetups</div>
             <div style="margin-top:6px">{site.meeting.when}</div>
             <div>{site.meeting.where}</div>
           </div>
@@ -121,11 +118,6 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
             <div class="eyebrow" style="color:var(--footer-accent)">Elsewhere</div>
             <div style="margin-top:6px"><a href={site.links.discord}>Discord</a></div>
             <div><a href={site.links.telegram}>Telegram</a></div>
-            <div><a href={site.links.map}>Live map</a></div>
-          </div>
-          <div>
-            <div class="eyebrow" style="color:var(--footer-accent)">Contact</div>
-            <div style="margin-top:6px"><a href={`mailto:${site.email}`}>{site.email}</a></div>
           </div>
         </div>
         <div class="footer-bottom">

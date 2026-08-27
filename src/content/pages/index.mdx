@@ -1,80 +1,59 @@
 ---
 title: OK DMR & Digital
-description: DMR, AREDN and LoRa mesh across the Oklahoma City metro.
+description: DMR, AREDN and LoRa based mesh networks in the Oklahoma City metro.
 eyebrow: Oklahoma City metro
 heading: |-
-  Radios that keep
-  working when
-  nothing else does.
-lede: We are a volunteer group of licensed hams and mesh operators around Oklahoma City building resilient communications — four independent radio systems, no ISP, no carrier, no subscription.
+  Radios that work
+  without anybody
+  else's network.
+lede: We are an informal group around Oklahoma City interested in DMR, AREDN and LoRa based mesh networks. No membership, no dues, nothing to sign up for — just people nearby building resilient RF networks that do not depend on anyone else's infrastructure.
 feature: true
 navOrder: 1
 navLabel: Home
 ---
 
 import Section from '../../components/Section.astro';
-import Stats from '../../components/Stats.astro';
 import ModeCards from '../../components/ModeCards.astro';
-import Steps from '../../components/Steps.astro';
-import NetStatus from '../../components/NetStatus.tsx';
 import Faq from '../../components/Faq.tsx';
 import { site } from '../../data/site';
 
 <Section>
-  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:44px">
-    <a class="btn" href="/get-started">Get on the network</a>
-    <a class="btn btn-out" href="/network">See the coverage</a>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+    <a class="btn btn-out" href={site.links.discord}>Join the Discord</a>
+    <a class="btn btn-out" href={site.links.telegram}>Join on Telegram</a>
+    <a class="btn btn-out" href="/get-started">Start from scratch</a>
   </div>
-
-  <Stats />
 </Section>
 
 <Section
   alt
-  eyebrow="What we run"
-  title="Four systems, one network"
-  lede="Each mode fails for different reasons, so we run all four and let them cover for one another. You do not have to learn them all — pick the one that matches what you want to do."
+  eyebrow="What people here run"
+  title="Four modes, different trade-offs"
+  lede="These are the four things that come up most. You do not have to use all of them — start with whichever matches what you actually want to do."
 >
   <ModeCards />
 </Section>
 
 <Section
-  eyebrow="On the air"
-  title="Nets this week"
-  lede="A net is a moderated on-air meeting. Listening counts as attending — nobody expects you to transmit on your first one."
+  eyebrow="When we meet"
+  title="Third Saturday of the month"
+  lede="This is the only thing on the calendar. There are no on-air nets — the conversation lives in Discord and Telegram."
 >
-  <NetStatus client:load />
-</Section>
-
-<Section
-  alt
-  eyebrow="Getting started"
-  title="Joining takes an afternoon"
-  lede="The mesh needs no licence and about thirty dollars of hardware. Voice and AREDN need a Technician licence, which is one afternoon of study."
->
-  <Steps />
-
-  <div style="margin-top:32px">
-    <a class="btn" href="/get-started">Read the full guide</a>
-  </div>
-</Section>
-
-<Section eyebrow="Questions" title="Things people ask us">
-  <Faq client:visible />
-</Section>
-
-<Section alt>
-  <div class="card" style="padding:40px;text-align:center">
-    <h2 style="font-size:clamp(26px,3.6vw,38px);max-width:20ch;margin:0 auto 14px">
-      Come to a meeting. Bring nothing.
-    </h2>
-    <p class="muted" style="max-width:52ch;margin:0 auto 24px;font-size:18px">
-      Third Saturday of the month at Wilshire Gun. We keep loaner radios on hand and
-      somebody will sit down with you and get a node running before you leave.
+  <div class="card" style="padding:28px">
+    <div style="font-size:20px;font-weight:600">{site.meeting.when}</div>
+    <div class="muted" style="margin-top:6px">{site.meeting.where}</div>
+    <p class="muted" style="margin:16px 0 0;max-width:56ch">
+      Turn up with nothing, or bring whatever you are stuck on. It is an informal
+      meetup rather than a club meeting — no agenda, no dues, no sign-up sheet.
+      If you are not sure whether it is for you, ask in Discord first.
     </p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
       <a class="btn" href={site.links.discord}>Join the Discord</a>
-      <a class="btn btn-out" href="mailto:info@example.org">Email us</a>
+      <a class="btn" href={site.links.telegram}>Join on Telegram</a>
     </div>
   </div>
+</Section>
+
+<Section alt eyebrow="Questions" title="Things people ask us">
+  <Faq client:visible />
 </Section>

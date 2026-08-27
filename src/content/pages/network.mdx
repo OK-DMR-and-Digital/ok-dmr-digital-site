@@ -8,16 +8,11 @@ navOrder: 2
 ---
 
 import Section from '../../components/Section.astro';
-import Stats from '../../components/Stats.astro';
 import ModeCards from '../../components/ModeCards.astro';
 import RepeaterTable from '../../components/RepeaterTable.tsx';
 import { site, relatedNetworks } from '../../data/site';
 import BrandmeisterTable from '../../components/BrandmeisterTable.astro';
 import ArednTable from '../../components/ArednTable.astro';
-
-<Section>
-  <Stats />
-</Section>
 
 <Section alt eyebrow="Site register" title="Repeaters and backbone links">
   <RepeaterTable client:load />

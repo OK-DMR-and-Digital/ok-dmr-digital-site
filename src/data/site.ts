@@ -1,19 +1,18 @@
 export const site = {
   name: 'OK DMR & Digital',
   shortName: 'OK DMR',
-  tagline: 'DMR, AREDN and LoRa mesh across the Oklahoma City metro',
+  tagline: 'DMR, AREDN and LoRa based mesh networks in the Oklahoma City metro',
   blurb:
-    'We are a volunteer group of licensed hams and mesh operators around Oklahoma City building resilient communications that keep working when the internet and cell networks do not.',
+    'We are an informal group around Oklahoma City interested in DMR, AREDN and LoRa based mesh networks. We meet once a month and talk the rest of the time on Discord.',
   region: 'Oklahoma City metro',
-  callsign: 'N0CALL', // TODO: real club callsign
-  email: 'info@example.org', // TODO: real address
+
+  // There is no club callsign and no club email address. Discord is the front door.
   links: {
     telegram: 'https://t.me/OK_DMR_digital',
     discord: 'https://discord.gg/m3XqXqBMRW',
 
-    // TODO: all three are placeholders
+    // TODO: placeholders, still unused on any page
     github: 'https://github.com/example',
-    map: 'https://meshmap.example.org',
     donate: 'https://www.gofundme.com/f/example',
   },
 
@@ -27,15 +26,6 @@ export const site = {
     city: 'Oklahoma City',
   },
 } as const;
-
-// TODO: placeholder counts
-// The mesh node count was removed rather than invented — add it back here once
-// there is a real number, and switch Stats.astro back to cols-4.
-export const stats = [
-  { value: '6', label: 'Repeaters', note: 'FM, DMR and AREDN backbone' },
-  { value: '85 mi', label: 'Coverage', note: 'Across the metro, no infrastructure' },
-  { value: '210', label: 'Members', note: 'Licensed and unlicensed welcome' },
-];
 
 export type Mode = 'FM' | 'DMR' | 'AREDN' | 'Mesh';
 
@@ -51,7 +41,7 @@ export const modes: {
     name: 'Analog FM',
     summary: 'The classic. Voice repeaters on 2m and 70cm.',
     detail:
-      'Wide-area FM voice repeaters linked across the metro. This is where most new hams start, and where our weekly nets and emergency traffic live.',
+      'Analog voice on repeaters around the metro. This is where most new hams start — a handheld, a repeater list, and you are on the air.',
     license: 'Technician class or higher',
   },
   {
@@ -59,7 +49,7 @@ export const modes: {
     name: 'DMR',
     summary: 'Digital voice with talkgroups and worldwide linking.',
     detail:
-      'Two time slots per repeater, Brandmeister-connected talkgroups, and clean audio at the edge of coverage. Bring a codeplug or use ours.',
+      'Two time slots per repeater, Brandmeister-connected talkgroups, and clean audio at the edge of coverage. The Oklahoma talkgroup numbers are on the Settings page.',
     license: 'Technician class or higher',
   },
   {
@@ -243,7 +233,7 @@ export const talkgroups: {
 export const relatedNetworks = [
   {
     name: 'Brandmeister',
-    what: 'The DMR network our repeaters link into',
+    what: 'The DMR network the Oklahoma repeaters link into',
     href: 'https://brandmeister.network',
     note: 'Live dashboard of every repeater, talkgroup and active transmission.',
   },
@@ -257,11 +247,11 @@ export const relatedNetworks = [
     name: 'OkieMesh',
     what: 'The statewide Meshtastic community',
     href: 'https://okiemesh.org',
-    note: 'Where Oklahoma LoRa mesh coverage and channel settings actually live. Start here.',
+    note: 'Where Oklahoma’s LoRa based mesh network coverage and channel settings actually live. Start here.',
   },
   {
     name: 'Meshtastic',
-    what: 'The upstream LoRa mesh project',
+    what: 'The upstream LoRa based mesh networking project',
     href: 'https://meshtastic.org',
     note: 'Web flasher, apps and the setup guide we point every new node at.',
   },
@@ -273,45 +263,8 @@ export const relatedNetworks = [
   },
 ];
 
-// TODO: placeholder. Confirm every day, time and frequency.
-export const nets = [
-  {
-    name: 'Weekly Tech Net',
-    day: 'Tuesday',
-    dayIndex: 2,
-    time: '20:00',
-    where: '146.940 (PL 141.3)',
-    mode: 'FM' as Mode,
-    note: 'Open discussion, swap and shop, new-ham Q&A.',
-  },
-  {
-    name: 'Digital Voice Net',
-    day: 'Thursday',
-    dayIndex: 4,
-    time: '20:30',
-    where: 'DMR TG 31401 (OK Central), TS2',
-    mode: 'DMR' as Mode,
-    note: 'Check in from the repeater or a hotspot.',
-  },
-  {
-    name: 'Mesh Check-In',
-    day: 'Sunday',
-    dayIndex: 0,
-    time: '19:00',
-    where: 'Meshtastic OkieMesh + MeshCore public',
-    mode: 'Mesh' as Mode,
-    note: 'Text-only. Post your node name and RF hop count.',
-  },
-  {
-    name: 'AREDN Services Night',
-    day: 'Wednesday',
-    dayIndex: 3,
-    time: '19:30',
-    where: 'AREDN mesh chat + 442.100',
-    mode: 'AREDN' as Mode,
-    note: 'First Wednesday only. Bring a node to link up.',
-  },
-];
+// There are no recurring on-air nets. The monthly meetup in `site.meeting` is the
+// only scheduled thing the group does — do not add a net schedule without one.
 
 export const meshSettings = {
   meshtastic: {
@@ -383,7 +336,7 @@ export const steps = [
   {
     n: 1,
     title: 'Pick your entry point',
-    body: 'No license? Start with a $30 LoRa radio on the mesh today. Want voice? Study for the Technician exam — we run a free class quarterly.',
+    body: 'No license? Start with a $30 LoRa radio on the mesh today. Want voice? Study for the Technician exam — it is a 35-question multiple choice test and the question pool is public.',
   },
   {
     n: 2,
@@ -393,12 +346,12 @@ export const steps = [
   {
     n: 3,
     title: 'Get on the air',
-    body: 'Pair over Bluetooth, join the public channel, and say hello. For voice, program the repeater list and check into the Tuesday net.',
+    body: 'Pair over Bluetooth, join the public channel, and say hello. For voice, program the Oklahoma talkgroups and listen for a while before you key up.',
   },
   {
     n: 4,
-    title: 'Fill a gap',
-    body: 'Coverage grows one node at a time. Check the map for dead zones and put a solar node on a hill. We will help you site it.',
+    title: 'Come to a meetup',
+    body: 'Third Saturday of the month. Bring whatever you are working on — half of what is useful here is finding out what other people nearby have already tried.',
   },
 ];
 
@@ -409,7 +362,7 @@ export const faqs = [
   },
   {
     q: 'How much does it cost to get started?',
-    a: 'About $30 for a basic LoRa node. A capable handheld for FM and DMR runs $80 – 200. AREDN nodes are often repurposed surplus gear for under $50. Club membership is $20 a year and entirely optional.',
+    a: 'About $30 for a basic LoRa node. A capable handheld for FM and DMR runs $80 – 200. AREDN nodes are often repurposed surplus gear for under $50. The group itself costs nothing — there is no membership and there are no dues.',
   },
   {
     q: 'Is any of this private or secure?',
@@ -417,15 +370,11 @@ export const faqs = [
   },
   {
     q: 'What happens when the power goes out?',
-    a: 'That is the point. Our repeaters have battery and generator backup, the AREDN backbone runs on solar, and mesh nodes run for days on a single cell. The network does not need an ISP or a carrier.',
+    a: 'That is a lot of the appeal. None of these modes need an ISP or a carrier, and a LoRa node will run for days on a single cell. How long any given repeater stays up in an outage depends on whoever owns it — that is worth asking about before you rely on it.',
   },
   {
     q: 'Can I put a node on my roof?',
-    a: 'Please do. Height is everything. Message us on Discord with your rough location and we will tell you what the coverage model predicts and which neighbours you would link to.',
-  },
-  {
-    q: 'Do you help with emergency communications?',
-    a: 'Yes. We run quarterly drills and keep the tactical talkgroups clear for served-agency traffic. Training is open to any member, licensed or not.', // TODO: confirm any formal ARES/RACES affiliation before claiming one
+    a: 'Please do. Height matters more than anything else you can spend money on. Post your rough location in Discord and somebody nearby can tell you who you would likely hear.',
   },
 ];
 
