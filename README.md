@@ -159,6 +159,36 @@ If the API is unreachable it falls back to the committed snapshot and says so in
 caption. `status` (3 or 4) is fetched but never rendered — the mapping to on-air/offline is
 unconfirmed, and guessing would put a wrong badge on 125 repeaters.
 
+## AREDN node list
+
+`/network` lists every AREDN node the public worldmap sees in the OKC metro.
+
+```
+scripts/update-aredn.mjs        fetches, filters and redacts; runs as `prebuild`
+src/data/aredn.json             the safe subset, committed
+src/components/ArednTable.astro renders it server-side
+```
+
+**This deliberately does not work like the Brandmeister table.** That one fetches live
+from the browser, which is fine because the Brandmeister API returns callsigns and
+frequencies. The AREDN worldmap feed does not: across ~2500 nodes it carries interface
+**MAC addresses** (2132 nodes), **private LAN IPs** like `192.168.1.161` (1172 nodes),
+coordinates to about a metre, uptime, and peer hostnames. Shipping that to visitors would
+publish home router addresses for people who never agreed to it.
+
+So the filtering and redaction happen in the update script, and only the result is
+committed. `project()` in that script is an **allowlist** — node name, model, firmware, RF
+status and channel, grid square, gateway/supernode flags, a link *count*, and a last-seen
+date. Anything not named there is dropped. Location is the 6-character grid square only,
+about a 3 × 4 mile box; lat/lon never leave the script.
+
+The filtered list is 61 nodes and ~22 KB, so it renders server-side and the table works
+with JavaScript off. Only the filter box needs JS.
+
+Widen or move the box with `OKC_LAT_MIN` / `OKC_LAT_MAX` / `OKC_LON_MIN` / `OKC_LON_MAX`
+(the default covers OKC, Norman, Edmond, Moore and Yukon; Oklahoma statewide is ~102
+nodes).
+
 ## Deploying
 
 **Cloudflare Workers Static Assets**, at `https://okdmr.chrisgibson.dev`. Config is

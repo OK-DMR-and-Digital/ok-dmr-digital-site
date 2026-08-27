@@ -13,6 +13,7 @@ import ModeCards from '../../components/ModeCards.astro';
 import RepeaterTable from '../../components/RepeaterTable.tsx';
 import { site, relatedNetworks } from '../../data/site';
 import BrandmeisterTable from '../../components/BrandmeisterTable.astro';
+import ArednTable from '../../components/ArednTable.astro';
 
 <Section>
   <Stats />
@@ -67,6 +68,14 @@ model and tell you which neighbours you would link to. We can usually supply the
   lede="Not our gear — this is the whole public register, kept here so you can find a repeater anywhere in the state without leaving the site. Ours are in the table above."
 >
   <BrandmeisterTable />
+</Section>
+
+<Section
+  eyebrow="Mesh reference"
+  title="AREDN nodes across the OKC metro"
+  lede="Every AREDN node the public worldmap sees in the metro, ours and everyone else's. Locations are grid squares only."
+>
+  <ArednTable />
 </Section>
 
 <Section

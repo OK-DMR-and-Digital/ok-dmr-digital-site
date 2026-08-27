@@ -21,3 +21,7 @@ yarn-error.log*
 pnpm-debug.log*
 
 .wrangler/
+
+# Raw AREDN worldmap dump — carries MAC addresses and private LAN IPs.
+# Only the redacted subset in src/data/aredn.json is ever committed.
+/aredn.json

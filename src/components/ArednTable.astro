@@ -1,0 +1,199 @@
+---
+// AREDN nodes in the OKC metro, rendered from the committed snapshot.
+// Unlike BrandmeisterTable there is no live fetch: the upstream worldmap feed
+// carries MAC addresses and private LAN IPs, so it is filtered and reduced to a
+// safe subset by scripts/update-aredn.mjs and never sent to a browser.
+import data from '../data/aredn.json';
+
+const nodes = data.nodes;
+const asOf = data.fetchedAt
+  ? new Date(data.fetchedAt).toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    })
+  : '';
+
+const rf = (n: (typeof nodes)[number]) => {
+  if (n.status !== 'on') return '';
+  const ghz = n.freq ? `${(Number(n.freq) / 1000).toFixed(1)} GHz` : '';
+  const ch = n.channel ? `ch ${n.channel}` : '';
+  const bw = n.chanbw ? `${n.chanbw} MHz` : '';
+  return [ghz, ch, bw].filter(Boolean).join(' · ');
+};
+---
+
+<details class="ar" id="ar">
+  <summary class="ar-summary">
+    <span class="ar-chev" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </span>
+    <span class="ar-summary-text">
+      <strong>Browse AREDN nodes in the OKC metro</strong>
+      <span class="ar-sub faint">{data.count} nodes · snapshot from {asOf}</span>
+    </span>
+  </summary>
+
+  <div class="ar-panel">
+    <div class="ar-head">
+      <label class="ar-search">
+        <span class="ar-label">Filter</span>
+        <input type="search" id="ar-q" placeholder="Callsign, node name, model or grid…" autocomplete="off" />
+      </label>
+      <div class="ar-count mono"><span id="ar-shown">{data.count}</span> of {data.count}</div>
+    </div>
+
+    <div class="ar-wrap">
+      <table class="tbl" id="ar-table">
+        <thead>
+          <tr>
+            <th>Node</th>
+            <th>Model</th>
+            <th>RF</th>
+            <th>Grid</th>
+            <th>Links</th>
+            <th>Last seen</th>
+          </tr>
+        </thead>
+        <tbody id="ar-body">
+          {
+            nodes.map((n) => (
+              <tr data-s={`${n.node} ${n.model} ${n.gridsquare} ${n.ssid}`.toLowerCase()}>
+                <td class="mono ar-node">
+                  {n.node}
+                  {n.supernode && <span class="pill pill-Mesh ar-tag">supernode</span>}
+                  {!n.supernode && n.gateway && <span class="pill ar-tag">gateway</span>}
+                </td>
+                <td class="muted">{n.model}</td>
+                <td class="mono muted">
+                  {n.status === 'on' ? rf(n) : <span class="faint">RF off</span>}
+                </td>
+                <td class="mono muted">{n.gridsquare || <span class="faint">—</span>}</td>
+                <td class="mono muted">{n.links}</td>
+                <td class="mono faint">{n.lastSeen}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="ar-empty muted" id="ar-empty" hidden>Nothing matches that filter.</p>
+    </div>
+
+    <p class="ar-note faint">
+      Snapshot of the public AREDN worldmap, filtered to the OKC metro. Location is shown as
+      a grid square only — roughly a 3 × 4 mile box, never a street address. Node names,
+      hardware and RF settings are what each operator chose to publish to the mesh. Listing
+      a node here is not a claim that we run it.
+    </p>
+  </div>
+</details>
+
+<script>
+  const q = document.getElementById('ar-q') as HTMLInputElement | null;
+  const body = document.getElementById('ar-body');
+  const shown = document.getElementById('ar-shown');
+  const empty = document.getElementById('ar-empty');
+
+  q?.addEventListener('input', () => {
+    if (!body || !shown || !empty) return;
+    const needle = q.value.trim().toLowerCase();
+    let n = 0;
+    for (const row of Array.from(body.children) as HTMLElement[]) {
+      const hit = !needle || (row.dataset.s ?? '').includes(needle);
+      row.hidden = !hit;
+      if (hit) n++;
+    }
+    shown.textContent = String(n);
+    empty.hidden = n !== 0;
+  });
+</script>
+
+<style>
+  .ar {
+    border: 1px solid var(--panel-edge);
+    border-radius: var(--r);
+    background: var(--panel);
+  }
+  .ar-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  .ar-summary::-webkit-details-marker {
+    display: none;
+  }
+  .ar-chev svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.15s ease;
+  }
+  .ar[open] .ar-chev svg {
+    transform: rotate(90deg);
+  }
+  .ar-summary-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ar-sub {
+    font-size: 13px;
+  }
+  .ar-panel {
+    padding: 0 20px 20px;
+  }
+  .ar-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .ar-search {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 260px;
+  }
+  .ar-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--fg-2, inherit);
+  }
+  .ar-search input {
+    font: inherit;
+    padding: 8px 10px;
+    border: 1px solid var(--panel-edge);
+    border-radius: var(--r);
+    background: var(--surface, transparent);
+    color: inherit;
+  }
+  .ar-count {
+    font-size: 13px;
+  }
+  .ar-wrap {
+    overflow-x: auto;
+  }
+  .ar-node {
+    white-space: nowrap;
+  }
+  .ar-tag {
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .ar-empty {
+    padding: 16px 0;
+  }
+  .ar-note {
+    margin: 14px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+</style>
