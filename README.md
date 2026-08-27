@@ -184,14 +184,28 @@ The Worker's name in the dashboard **must** be `okdmr` — it has to match `name
 creates the DNS record on first deploy. `chrisgibson.dev` is already a zone on the account,
 which is what makes that work without touching DNS by hand.
 
-Local preview of the real thing, Worker and all:
+## Local development
 
 ```bash
-npm run build && npx wrangler dev
+npm run dev          # Astro dev server, with a stand-in /api/event
+npm run dev:worker   # builds, then runs the real Worker under wrangler
 ```
 
-`npm run dev` still runs plain Astro, which is faster — but `/api/event` only exists under
-`wrangler dev`.
+Use `npm run dev` for essentially everything — HMR, fast reloads, and `/api/event` answers
+with live Discord data. The endpoint is a Vite dev middleware defined in
+`astro.config.mjs`, marked `apply: 'serve'`, so it exists only while the dev server is
+running: nothing is emitted to `dist/` and production is served by `worker/index.js`. It
+calls the same `src/lib/discord-event.mjs` the Worker calls, so the JSON is identical, and
+it caches for 60s so editing a component does not hammer Discord.
+
+Use `npm run dev:worker` when the thing you are changing **is** the Worker — routing,
+response headers, the edge cache, `run_worker_first` behaviour. That runs the real
+`worker/index.js` under `workerd` and is the only way to test it, but there is no HMR and
+you must rebuild to see markup changes.
+
+What the dev middleware does **not** cover: it is a plain Node handler, so it does not
+exercise the Worker's `caches.default` usage, its `Cache-Control` headers, or its
+GET/HEAD/405 method handling. Those need `dev:worker`.
 
 ## Design history
 

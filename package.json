@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
+    "dev:worker": "npm run build && wrangler dev",
     "prebuild": "node scripts/update-discord-event.mjs",
     "build": "astro build",
     "preview": "astro preview"
