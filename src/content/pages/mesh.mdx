@@ -11,7 +11,7 @@ navLabel: Mesh
 import Section from '../../components/Section.astro';
 import SettingsTabs from '../../components/SettingsTabs.tsx';
 import RelatedNetworks from '../../components/RelatedNetworks.astro';
-import { site } from '../../data/site';
+import NodeTable from '../../components/NodeTable.astro';
 
 <Section eyebrow="The two networks" title="Meshtastic and MeshCore">
 
@@ -19,13 +19,22 @@ Two separate projects, two separate networks, same idea and often the same hardw
 A node speaks one or the other — running both means two radios.
 
 **Meshtastic** is the larger of the two and the one most people around here start with.
-Oklahoma coverage is organised statewide through [OkieMesh](https://okiemesh.org), so
-that is where the authoritative channel settings live and where you should look for
-who is on the air near you.
+It has the bigger installed base, the more mature apps, and the shorter path from
+unboxing a board to sending a message.
 
 **MeshCore** is newer, uses a different routing approach, and has a smaller footprint
 locally. Several people here run it alongside Meshtastic to compare the two.
 
+Both encrypt traffic over the air — and because this runs on unlicensed ISM spectrum
+rather than the amateur bands, encryption is actually allowed here. That is the one
+thing the mesh can do that DMR and AREDN cannot.
+
+  <div class="card card-moss" style="margin-top:28px">
+    <strong>Everything is encrypted, but not everything is private.</strong> Direct
+    messages and private channels are both. Public channels are encrypted too — just with
+    a key that everyone has, which is what makes them public. Anyone on the network can
+    read them, so treat what you send on one as public.
+  </div>
 </Section>
 
 <Section
@@ -46,10 +55,22 @@ locally. Several people here run it alongside Meshtastic to compare the two.
 The buying guide, with prices and trade-offs for the boards people around here actually
 use, is on the Get Started page.
 
+Both projects flash from the browser over USB — no toolchain, no command line. Use the
+flasher that matches the firmware you want; a board runs one or the other, not both.
+
   <div style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap">
     <a class="btn" href="/get-started">Hardware guide</a>
-    <a class="btn btn-out" href="https://meshtastic.org/docs/getting-started/flashing-firmware/" rel="noopener">Web flasher</a>
+    <a class="btn btn-out" href="https://flasher.meshtastic.org/" rel="noopener">Meshtastic flasher</a>
+    <a class="btn btn-out" href="https://flasher.meshcore.io/" rel="noopener">MeshCore flasher</a>
   </div>
+</Section>
+
+<Section
+  eyebrow="On the air"
+  title="Nodes we run"
+  lede="Most of what is on the air around here belongs to individual members. These are the ones the group has put up itself, or is in the middle of putting up — sited for what they can reach rather than for convenience."
+>
+  <NodeTable />
 </Section>
 
 <Section alt eyebrow="Siting" title="Height beats power, every time">
@@ -61,11 +82,8 @@ hilltop — that is worth more to the network than anything you can buy.
 Post your rough location in Discord and somebody nearby can tell you who you would
 likely reach.
 
-  <div style="margin-top:28px">
-    <a class="btn" href={site.links.discord}>Ask in Discord</a>
-  </div>
 </Section>
 
-<Section eyebrow="Elsewhere" title="Where the mesh actually lives">
+<Section eyebrow="Elsewhere" title="The upstream project">
   <RelatedNetworks for="mesh" />
 </Section>

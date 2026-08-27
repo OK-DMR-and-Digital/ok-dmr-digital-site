@@ -24,6 +24,8 @@
   --tint-aredn: #f6e2d5;
   --tint-mesh: #e9e1f2;
   --violet: #62468a;
+  --tint-meshcore: #f4e2e9;
+  --rose: #8f3b5e;
 
   --footer-bg: #2c2419;
   --footer-fg: #cdc3b2;
@@ -68,6 +70,8 @@
     --tint-aredn: #33220f;
     --tint-mesh: #251d33;
     --violet: #b9a0dd;
+    --tint-meshcore: #331e27;
+    --rose: #e39ab5;
 
     --footer-bg: #100f0d;
     --footer-fg: #a09c93;
@@ -107,6 +111,8 @@
   --tint-aredn: #33220f;
   --tint-mesh: #251d33;
   --violet: #b9a0dd;
+  --tint-meshcore: #331e27;
+  --rose: #e39ab5;
 
   --footer-bg: #100f0d;
   --footer-fg: #a09c93;
@@ -435,6 +441,23 @@ section {
 .pill-Mesh {
   background: var(--tint-mesh);
   color: var(--violet);
+}
+/* The two LoRa projects get their own tints so a list of nodes is scannable by
+   network. Both sit at the same contrast as each other, ~6:1 light and ~7:1 dark. */
+.pill-Meshtastic {
+  background: var(--tint-mesh);
+  color: var(--violet);
+}
+.pill-MeshCore {
+  background: var(--tint-meshcore);
+  color: var(--rose);
+}
+
+/* Node status. Only a live node gets the accent — everything else stays neutral so
+   "on the air" is never confused with "planned". */
+.pill-deployed {
+  background: var(--moss-light);
+  color: var(--moss-2);
 }
 
 .tbl {

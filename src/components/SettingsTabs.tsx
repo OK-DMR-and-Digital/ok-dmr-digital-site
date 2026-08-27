@@ -53,8 +53,8 @@ export default function SettingsTabs() {
                 borderRadius: 999,
                 border: 0,
                 cursor: 'pointer',
-                background: active === k ? 'var(--surface)' : 'transparent',
-                color: active === k ? 'var(--bark)' : 'var(--bark-3)',
+                background: active === k ? 'var(--moss)' : 'transparent',
+                color: active === k ? 'var(--on-accent)' : 'var(--bark-2)',
                 boxShadow: active === k ? 'var(--shadow-lift)' : 'none',
               }}
             >
@@ -97,7 +97,10 @@ export default function SettingsTabs() {
             {set.rows.map((r) => (
               <tr key={r.key}>
                 <td className="muted">{r.key}</td>
-                <td className="mono" style={{ fontWeight: 500 }}>
+                <td
+                  className={'prose' in r && r.prose ? undefined : 'mono'}
+                  style={{ fontWeight: 500 }}
+                >
                   {r.value}
                 </td>
               </tr>

@@ -26,8 +26,9 @@ repeaters, AREDN nodes).
 - the `about` page timeline and `support` block
 - `/get-started` claims a free quarterly study class, a self-hosted exam session and
   `mailto:info@example.org`, none of which exist — that page has not had its pass yet
-- `meshSettings` — the Meshtastic values follow the OkieMesh standard, but the MeshCore
-  parameters have not been checked against anything
+- `meshSettings` — Meshtastic region/preset/channel/PSK are confirmed defaults, but
+  `Frequency slot: 20` is non-default and unsourced, and the MeshCore parameters have
+  not been checked against anything
 
 **Deliberately not listed:** there is no repeater register. The group owns no repeaters,
 and RepeaterBook — the obvious source — moved to token auth in March 2026 with terms

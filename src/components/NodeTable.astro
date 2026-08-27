@@ -1,0 +1,180 @@
+---
+import { nodes } from '../data/site';
+---
+
+<div class="node-table">
+  <table>
+    <thead>
+      <tr>
+        <th>Node</th>
+        <th>Network</th>
+        <th>Role</th>
+        <th>City</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        nodes.map((n) => (
+          <tr class={n.status === 'Deployed' ? 'is-live' : 'is-pending'}>
+            <td data-label="Node">
+              <span class="n-name">{n.name}</span>
+            </td>
+            <td data-label="Network">
+              <span class={`pill pill-${n.network}`}>{n.network}</span>
+            </td>
+            <td data-label="Role" class="mono n-role">
+              {n.role}
+            </td>
+            <td data-label="City">{n.city}</td>
+            <td data-label="Status">
+              <span class="n-stat">
+                <span class="n-dot" aria-hidden="true" />
+                {n.status}
+              </span>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .node-table {
+    background: var(--surface);
+    border: 1px solid var(--edge);
+    border-radius: var(--r);
+    overflow: hidden;
+    box-shadow: var(--shadow-lift);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  th {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: left;
+    font-weight: 500;
+    color: var(--bark-3);
+    padding: 13px 18px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--edge);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 18px;
+    border-bottom: 1px solid var(--edge);
+    vertical-align: top;
+    color: var(--bark-2);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr {
+    transition: background 0.15s ease;
+  }
+  tbody tr:hover {
+    background: var(--sand-2);
+  }
+
+  /* A colour rail on the leading edge, so state reads before any text does. */
+  td:first-child {
+    border-left: 3px solid transparent;
+  }
+  .is-live td:first-child {
+    border-left-color: var(--moss);
+  }
+  .is-pending td:first-child {
+    border-left-color: var(--edge);
+  }
+
+  .n-name {
+    display: block;
+    font-weight: 600;
+    font-size: 17px;
+    color: var(--bark);
+    letter-spacing: -0.015em;
+  }
+  .n-role {
+    white-space: nowrap;
+  }
+
+  .n-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  /* Filled dot for live, hollow ring for pending — state is not carried by colour alone. */
+  .n-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex: none;
+    border: 2px solid var(--bark-3);
+  }
+  .is-live .n-dot {
+    background: var(--moss);
+    border-color: var(--moss);
+  }
+  .is-live .n-stat {
+    color: var(--moss-2);
+    font-weight: 600;
+  }
+
+  /* Below the breakpoint the table stops being a grid and each node becomes a block,
+     with the column headers reappearing as inline labels. */
+  @media (max-width: 720px) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    tbody tr {
+      display: block;
+      border-bottom: 1px solid var(--edge);
+      border-left: 3px solid transparent;
+      padding: 6px 0;
+    }
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+    .is-live {
+      border-left-color: var(--moss);
+    }
+    .is-pending {
+      border-left-color: var(--edge);
+    }
+    td,
+    td:first-child {
+      display: flex;
+      gap: 14px;
+      align-items: baseline;
+      border: none;
+      padding: 7px 18px;
+    }
+    td::before {
+      content: attr(data-label);
+      flex: none;
+      width: 68px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--bark-3);
+    }
+  }
+</style>

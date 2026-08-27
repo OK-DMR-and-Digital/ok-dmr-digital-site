@@ -70,62 +70,47 @@ export const modes: {
   },
 ];
 
-// Numbers and names are from the published Oklahoma list.
-// TODO: `slot`, `kind` and every `note` are not sourced — confirm against the club codeplug.
+// Numbers and names are from the published Oklahoma list — public network data.
+// Timeslot and static/dynamic are deliberately absent: they are set per repeater, so
+// there is no single correct value to publish. /voice says to check with the owner.
 export const talkgroups: {
   tg: string;
   name: string;
-  slot: 1 | 2;
-  kind: 'static' | 'dynamic';
   note: string;
 }[] = [
   {
     tg: '3140',
     name: 'Oklahoma',
-    slot: 1,
-    kind: 'static',
     note: 'Statewide. Ten minute limit per conversation — keep it moving.',
   },
   {
     tg: '31400',
     name: 'OK TAC',
-    slot: 2,
-    kind: 'dynamic',
     note: 'Tactical. Kept clear for drills and incidents — move here off the statewide group.',
   },
   {
     tg: '31401',
     name: 'OK Central',
-    slot: 2,
-    kind: 'static',
     note: 'The Oklahoma City metro group. This is the one to leave scanning.',
   },
   {
     tg: '31402',
     name: 'OK East',
-    slot: 2,
-    kind: 'dynamic',
     note: 'Eastern Oklahoma regional traffic.',
   },
   {
     tg: '31403',
     name: 'YSF Oklahoma Link',
-    slot: 2,
-    kind: 'dynamic',
     note: 'Bridged to the Oklahoma System Fusion reflector. Cross-mode, so allow for delay.',
   },
   {
     tg: '31404',
     name: 'SE OK EM TAC',
-    slot: 2,
-    kind: 'dynamic',
     note: 'Southeast Oklahoma emergency tactical.',
   },
   {
     tg: '31408',
     name: 'Oklahoma WX',
-    slot: 2,
-    kind: 'dynamic',
     note: 'Skywarn spotter traffic during active warnings only.',
   },
 ];
@@ -153,18 +138,18 @@ export const relatedNetworks: {
     note: 'Supported hardware list, firmware images and the tunnel directory.',
   },
   {
-    name: 'OkieMesh',
-    for: 'mesh',
-    what: 'The statewide Meshtastic community',
-    href: 'https://okiemesh.org',
-    note: 'Where Oklahoma’s LoRa based mesh network coverage and channel settings actually live. Start here.',
-  },
-  {
     name: 'Meshtastic',
     for: 'mesh',
-    what: 'The upstream LoRa based mesh networking project',
+    what: 'The larger of the two LoRa mesh projects',
     href: 'https://meshtastic.org',
     note: 'Web flasher, apps and the setup guide we point every new node at.',
+  },
+  {
+    name: 'MeshCore',
+    for: 'mesh',
+    what: 'The other LoRa mesh firmware',
+    href: 'https://meshcore.io',
+    note: 'Web flasher, companion apps for every platform, and the supported hardware list. End-to-end encrypted, and a different routing approach to Meshtastic.',
   },
   {
     name: 'RadioID.net',
@@ -178,33 +163,66 @@ export const relatedNetworks: {
 // There are no recurring on-air nets. The monthly meetup in `site.meeting` is the
 // only scheduled thing the group does — do not add a net schedule without one.
 
+// Nodes the group has put up as a group, as opposed to the many run by individual
+// members. Add rows as more go up; `status` is a closed set so a typo fails the build.
+export type NodeStatus =
+  | 'Deployed'
+  | 'Awaiting installation'
+  | 'Building hardware'
+  | 'Acquiring hardware';
+
+export const nodes: {
+  name: string;
+  network: 'Meshtastic' | 'MeshCore';
+  role: string;
+  city: string;
+  status: NodeStatus;
+}[] = [
+  {
+    name: 'Physical Science Building',
+    network: 'Meshtastic',
+    role: 'Router',
+    city: 'Norman',
+    status: 'Deployed',
+  },
+  {
+    name: 'Phy Sci Bldg',
+    network: 'MeshCore',
+    role: 'Repeater',
+    city: 'Norman',
+    status: 'Awaiting installation',
+  },
+];
+
 export const meshSettings = {
   meshtastic: {
     label: 'Meshtastic',
-    blurb: 'Match these exactly or your radio will not see the network.',
+    blurb:
+      'Position precision is the one judgement call here — it is yours to make, but the more precise people are, the better our coverage map gets.',
     rows: [
       { key: 'Region', value: 'US' },
       { key: 'Modem preset', value: 'LONG_FAST' },
       { key: 'Frequency slot', value: '20' },
-      { key: 'Primary channel', value: 'OkieMesh' },
+      { key: 'Primary channel', value: 'LongFast' },
       { key: 'Channel PSK', value: 'AQ== (default)' },
       { key: 'Hop limit', value: '5' },
-      { key: 'MQTT uplink', value: 'Disabled' },
-      { key: 'Position precision', value: 'Low (~1 km)' },
+      {
+        key: 'Position precision',
+        value: 'As precise as you are comfortable with',
+        prose: true, // rendered as text, not monospace — see SettingsTabs
+      },
     ],
   },
   meshcore: {
     label: 'MeshCore',
-    blurb: 'Companion and repeater nodes share the same RF parameters.',
+    blurb:
+      'Use the built-in USA/Canada (Recommended) preset rather than setting these by hand. It is what everyone else defaults to, so picking it is what puts you on the same network. The values below are what that preset selects.',
     rows: [
+      { key: 'Preset', value: 'USA/Canada (Recommended)', prose: true },
       { key: 'Frequency', value: '910.525 MHz' },
-      { key: 'Bandwidth', value: '250 kHz' },
-      { key: 'Spreading factor', value: '11' },
-      { key: 'Coding rate', value: '5' },
-      { key: 'TX power', value: '22 dBm' },
-      { key: 'Public channel', value: 'OKDD-public' },
-      { key: 'Repeater name prefix', value: 'OKDD-' },
-      { key: 'Flood advert interval', value: '240 min' },
+      { key: 'Spreading factor', value: 'SF7' },
+      { key: 'Bandwidth', value: '62.5 kHz' },
+      { key: 'Coding rate', value: 'CR5' },
     ],
   },
 };
