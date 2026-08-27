@@ -161,33 +161,42 @@ unconfirmed, and guessing would put a wrong badge on 125 repeaters.
 
 ## AREDN node list
 
-`/network` lists every AREDN node the public worldmap sees in the OKC metro.
+`/network` has a collapsed section listing AREDN nodes in the OKC metro, fetched **live**
+when expanded — same pattern as the Brandmeister table.
 
 ```
-scripts/update-aredn.mjs        fetches, filters and redacts; runs as `prebuild`
-src/data/aredn.json             the safe subset, committed
-src/components/ArednTable.astro renders it server-side
+src/lib/aredn.mjs                fetch + filter + redact — one copy
+worker/index.js                  serves it live at /api/aredn
+scripts/update-aredn.mjs         refreshes the fallback snapshot; runs as `prebuild`
+src/data/aredn.json              that snapshot, rendered server-side
+src/components/ArednTable.astro  renders it, then swaps in live data on expand
 ```
 
-**This deliberately does not work like the Brandmeister table.** That one fetches live
-from the browser, which is fine because the Brandmeister API returns callsigns and
-frequencies. The AREDN worldmap feed does not: across ~2500 nodes it carries interface
-**MAC addresses** (2132 nodes), **private LAN IPs** like `192.168.1.161` (1172 nodes),
-coordinates to about a metre, uptime, and peer hostnames. Shipping that to visitors would
+**The one difference from Brandmeister: the browser fetches our Worker, not upstream.**
+Brandmeister can be called straight from the browser because its API returns callsigns and
+frequencies. The AREDN worldmap feed cannot: across ~2500 nodes it carries interface **MAC
+addresses** (2132 nodes), **private LAN IPs** like `192.168.1.161` (1172 nodes),
+coordinates to about a metre, uptime and peer hostnames. Handing that to visitors would
 publish home router addresses for people who never agreed to it.
 
-So the filtering and redaction happen in the update script, and only the result is
-committed. `project()` in that script is an **allowlist** — node name, model, firmware, RF
-status and channel, grid square, gateway/supernode flags, a link *count*, and a last-seen
-date. Anything not named there is dropped. Location is the 6-character grid square only,
-about a 3 × 4 mile box; lat/lon never leave the script.
+So `/api/aredn` fetches the feed at the edge and returns only the reduced subset. `project()`
+in `src/lib/aredn.mjs` is an **allowlist** — node name, model, firmware, RF status and
+channel, grid square, gateway/supernode flags, a link *count*, and a last-seen date.
+Anything not named there is dropped, so a new upstream field cannot leak by default.
+Location is the 6-character grid square only, about a 3 × 4 mile box; lat/lon never leave
+the Worker.
 
-The filtered list is 61 nodes and ~22 KB, so it renders server-side and the table works
-with JavaScript off. Only the filter box needs JS.
+That also shrinks 4.4 MB of upstream JSON to ~15 KB on the wire, and the response is cached
+at the edge for 15 minutes so the worldmap is hit once per colo rather than once per
+visitor.
 
-Widen or move the box with `OKC_LAT_MIN` / `OKC_LAT_MAX` / `OKC_LON_MIN` / `OKC_LON_MAX`
-(the default covers OKC, Norman, Edmond, Moore and Yukon; Oklahoma statewide is ~102
-nodes).
+Same two layers as the event: the committed snapshot renders server-side, so the table has
+rows before any JavaScript and still works with JS off; expanding the section swaps in live
+data, and any failure leaves the snapshot in place.
+
+Widen or move the box with `OKC_LAT_MIN` / `OKC_LAT_MAX` / `OKC_LON_MIN` / `OKC_LON_MAX` —
+as Worker vars in `wrangler.toml`, or env vars for the script. The default covers OKC,
+Norman, Edmond, Moore and Yukon; Oklahoma statewide is ~102 nodes.
 
 ## Deploying
 

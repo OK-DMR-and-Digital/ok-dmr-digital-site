@@ -1,8 +1,10 @@
 ---
-// AREDN nodes in the OKC metro, rendered from the committed snapshot.
-// Unlike BrandmeisterTable there is no live fetch: the upstream worldmap feed
-// carries MAC addresses and private LAN IPs, so it is filtered and reduced to a
-// safe subset by scripts/update-aredn.mjs and never sent to a browser.
+// AREDN nodes in the OKC metro, fetched live from /api/aredn when the section
+// is expanded, with the committed snapshot rendered server-side as the fallback.
+//
+// The browser never touches the upstream worldmap feed: it carries MAC
+// addresses and private LAN IPs, so the Worker fetches it and returns only the
+// allowlisted subset from src/lib/aredn.mjs.
 import data from '../data/aredn.json';
 
 const nodes = data.nodes;
@@ -32,7 +34,7 @@ const rf = (n: (typeof nodes)[number]) => {
     </span>
     <span class="ar-summary-text">
       <strong>Browse AREDN nodes in the OKC metro</strong>
-      <span class="ar-sub faint">{data.count} nodes · snapshot from {asOf}</span>
+      <span class="ar-sub faint" id="ar-sub">{data.count} nodes · fetched live when you open this</span>
     </span>
   </summary>
 
@@ -42,7 +44,7 @@ const rf = (n: (typeof nodes)[number]) => {
         <span class="ar-label">Filter</span>
         <input type="search" id="ar-q" placeholder="Callsign, node name, model or grid…" autocomplete="off" />
       </label>
-      <div class="ar-count mono"><span id="ar-shown">{data.count}</span> of {data.count}</div>
+      <div class="ar-count mono"><span id="ar-shown">{data.count}</span> of <span id="ar-total">{data.count}</span></div>
     </div>
 
     <div class="ar-wrap">
@@ -82,7 +84,7 @@ const rf = (n: (typeof nodes)[number]) => {
     </div>
 
     <p class="ar-note faint">
-      Snapshot of the public AREDN worldmap, filtered to the OKC metro. Location is shown as
+      <span id="ar-source">Snapshot from {asOf}</span>, filtered to the OKC metro. Location is shown as
       a grid square only — roughly a 3 × 4 mile box, never a street address. Node names,
       hardware and RF settings are what each operator chose to publish to the mesh. Listing
       a node here is not a claim that we run it.
@@ -91,13 +93,106 @@ const rf = (n: (typeof nodes)[number]) => {
 </details>
 
 <script>
+  type Node = {
+    node: string;
+    model: string;
+    status: string;
+    ssid: string;
+    freq: string;
+    channel: string;
+    chanbw: string;
+    gridsquare: string;
+    gateway: boolean;
+    supernode: boolean;
+    links: number;
+    lastSeen: string;
+  };
+
+  const root = document.getElementById('ar') as HTMLDetailsElement | null;
   const q = document.getElementById('ar-q') as HTMLInputElement | null;
   const body = document.getElementById('ar-body');
   const shown = document.getElementById('ar-shown');
+  const total = document.getElementById('ar-total');
   const empty = document.getElementById('ar-empty');
+  const source = document.getElementById('ar-source');
+  const sub = document.getElementById('ar-sub');
+
+  const rf = (n: Node) => {
+    if (n.status !== 'on') return '';
+    const ghz = n.freq ? `${(Number(n.freq) / 1000).toFixed(1)} GHz` : '';
+    const ch = n.channel ? `ch ${n.channel}` : '';
+    const bw = n.chanbw ? `${n.chanbw} MHz` : '';
+    return [ghz, ch, bw].filter(Boolean).join(' · ');
+  };
+
+  function render(nodes: Node[]) {
+    if (!body) return;
+    const frag = document.createDocumentFragment();
+
+    for (const n of nodes) {
+      const tr = document.createElement('tr');
+      tr.dataset.s = `${n.node} ${n.model} ${n.gridsquare} ${n.ssid}`.toLowerCase();
+
+      const name = document.createElement('td');
+      name.className = 'mono ar-node';
+      name.textContent = n.node;
+      if (n.supernode || n.gateway) {
+        const tag = document.createElement('span');
+        tag.className = n.supernode ? 'pill pill-Mesh ar-tag' : 'pill ar-tag';
+        tag.textContent = n.supernode ? 'supernode' : 'gateway';
+        name.appendChild(tag);
+      }
+      tr.appendChild(name);
+
+      const cells: [string, string][] = [
+        ['muted', n.model],
+        ['mono muted', n.status === 'on' ? rf(n) : 'RF off'],
+        ['mono muted', n.gridsquare || '—'],
+        ['mono muted', String(n.links)],
+        ['mono faint', n.lastSeen],
+      ];
+      for (const [cls, val] of cells) {
+        const td = document.createElement('td');
+        td.className = cls;
+        td.textContent = val;
+        tr.appendChild(td);
+      }
+      frag.appendChild(tr);
+    }
+
+    body.replaceChildren(frag);
+    if (shown) shown.textContent = String(nodes.length);
+    if (total) total.textContent = String(nodes.length);
+    if (empty) empty.hidden = nodes.length !== 0;
+    if (q) q.value = '';
+  }
+
+  // Server-rendered snapshot is already on screen; this swaps in live data the
+  // first time the section is opened. Any failure leaves the snapshot alone.
+  let loaded = false;
+  async function load() {
+    if (loaded) return;
+    loaded = true;
+    try {
+      const res = await fetch('/api/aredn', { headers: { Accept: 'application/json' } });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!Array.isArray(data?.nodes)) return;
+
+      render(data.nodes);
+      if (source) source.textContent = 'Live from the AREDN worldmap';
+      if (sub) sub.textContent = `${data.nodes.length} nodes · live`;
+    } catch {
+      loaded = false;
+    }
+  }
+
+  root?.addEventListener('toggle', () => {
+    if (root.open) load();
+  });
 
   q?.addEventListener('input', () => {
-    if (!body || !shown || !empty) return;
+    if (!body || !shown || !empty || !q) return;
     const needle = q.value.trim().toLowerCase();
     let n = 0;
     for (const row of Array.from(body.children) as HTMLElement[]) {
