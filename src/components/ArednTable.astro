@@ -34,7 +34,7 @@ const rf = (n: (typeof nodes)[number]) => {
     </span>
     <span class="ar-summary-text">
       <strong>Browse AREDN nodes in the OKC metro</strong>
-      <span class="ar-sub faint" id="ar-sub">{data.count} nodes · fetched live when you open this</span>
+      <span class="ar-sub faint" id="ar-sub">Fetched live from the worldmap when you open this</span>
     </span>
   </summary>
 
@@ -173,17 +173,21 @@ const rf = (n: (typeof nodes)[number]) => {
   async function load() {
     if (loaded) return;
     loaded = true;
+    if (sub) sub.textContent = 'Checking the worldmap…';
     try {
       const res = await fetch('/api/aredn', { headers: { Accept: 'application/json' } });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
-      if (!Array.isArray(data?.nodes)) return;
+      if (!Array.isArray(data?.nodes)) throw new Error('bad payload');
 
       render(data.nodes);
       if (source) source.textContent = 'Live from the AREDN worldmap';
       if (sub) sub.textContent = `${data.nodes.length} nodes · live`;
     } catch {
       loaded = false;
+      // Leave the snapshot on screen and say so, rather than asserting a count
+      // the worldmap has not confirmed.
+      if (sub) sub.textContent = `Worldmap unreachable · showing a saved snapshot`;
     }
   }
 
