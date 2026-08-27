@@ -1,0 +1,90 @@
+---
+title: AREDN
+description: High-speed IP mesh on ham microwave bands across the Oklahoma City metro.
+eyebrow: Technician licence
+heading: An IP network with no ISP under it.
+lede: AREDN turns cheap surplus wifi gear into a self-healing IP mesh running on amateur microwave allocations. It carries anything IP carries — chat, VoIP, cameras, file servers, tunnels — at speeds that make it a real network rather than a message relay.
+navOrder: 4
+navLabel: AREDN
+---
+
+import Section from '../../components/Section.astro';
+import ArednTable from '../../components/ArednTable.astro';
+import RelatedNetworks from '../../components/RelatedNetworks.astro';
+import { site } from '../../data/site';
+
+<Section eyebrow="What it is" title="Wifi hardware, ham spectrum">
+
+The 2.4 and 5.8 GHz bands that consumer wifi uses overlap amateur allocations. Under an
+amateur licence you can run the same hardware with far more power and much narrower
+channels, over distances wifi was never meant to cover — tens of miles on a clear path.
+
+AREDN is the firmware that makes that work. You flash it onto supported gear, usually a
+sector antenna or a dish from Ubiquiti or Mikrotik, and it forms a mesh with every other
+AREDN node it can hear. Routing is automatic and the mesh reroutes itself when a link
+drops, so there is no configuration to maintain once a node is up.
+
+The trade-off against LoRa mesh is bandwidth for effort. AREDN is orders of magnitude
+faster, but every link needs line of sight and an aimed antenna, so a node is a mounting
+and alignment job rather than something you set on a windowsill.
+
+  <div class="card card-moss" style="margin-top:28px">
+    <strong>This is licensed spectrum.</strong> AREDN needs at least a Technician ticket,
+    and unlike the LoRa mesh there is no unlicensed way to participate. Content is subject
+    to the same rules as any amateur transmission — no encryption, and nothing commercial.
+  </div>
+</Section>
+
+<Section
+  alt
+  eyebrow="Conventions"
+  title="Naming and addressing"
+  lede="AREDN handles routing on its own, but names are how anybody finds what you are running. These conventions are the project's, not a local invention."
+>
+  <div class="cols cols-2">
+    <div class="card">
+      <div class="eyebrow">Node names</div>
+      <p class="muted" style="margin:10px 0 0;font-size:16px">
+        Name a node <code>CALLSIGN-location-device</code> using your own callsign — for
+        example <code>W5XYZ-edmond-rocket</code>. Mesh DNS resolves node names across the
+        network automatically, so a well-named node is reachable by name from anywhere on
+        the mesh.
+      </p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Keep it separate</div>
+      <p class="muted" style="margin:10px 0 0;font-size:16px">
+        Do not bridge the mesh to the public internet. Beyond the licence question, an
+        accidental bridge leaks the mesh's address space and can route traffic that has no
+        business on amateur spectrum. AREDN's tunnel feature is the supported way to link
+        distant meshes.
+      </p>
+    </div>
+  </div>
+</Section>
+
+<Section
+  eyebrow="Live"
+  title="AREDN nodes across the OKC metro"
+  lede="Every node the public AREDN worldmap can see in the metro. Locations are shown as grid squares only — roughly a three by four mile box — rather than the precise coordinates the upstream feed carries."
+>
+  <ArednTable />
+</Section>
+
+<Section alt eyebrow="Getting started" title="It is worth asking first">
+
+AREDN is the one mode here where buying before asking usually wastes money. Whether a
+node is worth putting up depends entirely on what you can see from where you would mount
+it, and somebody who already has a node nearby can tell you that in a couple of minutes.
+
+Post where you are and what you can see — a rooftop, a treeline, a clear shot west — and
+start from there rather than from a hardware list.
+
+  <div style="margin-top:24px">
+    <a class="btn" href={site.links.discord}>Ask in Discord</a>
+  </div>
+</Section>
+
+<Section eyebrow="Elsewhere" title="The project itself">
+  <RelatedNetworks for="aredn" />
+</Section>

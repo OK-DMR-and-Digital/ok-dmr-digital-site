@@ -8,20 +8,31 @@ light and dark. It was picked from four explored variations; see [Design history
 
 ## What is real and what is not
 
-**Real:** club name, service area, meeting day/time/venue, Discord invite and guild ID,
-Telegram link, the recurring Discord event, and the Oklahoma Brandmeister talkgroup numbers
-(`3140`, `31400`–`31408` — public network data).
+The group is an **informal monthly meetup with a Discord**, and the site is written to
+say exactly that. Confirmed with the group: there are no on-air nets, no club-owned
+repeaters, no formal membership or dues, no club callsign or email, and no loaner radios,
+classes or battery backup. Copy that implied otherwise has been removed rather than
+softened — see the "Cut the invented claims" commits.
 
-**Still placeholder — every one is marked `TODO` in `src/data/site.ts`:**
+**Real:** group name, service area, meeting day/time/venue, Discord invite and guild ID,
+Telegram link, the recurring Discord event, the Oklahoma Brandmeister talkgroup numbers
+(`3140`, `31400`–`31408` — public network data), and both live feeds (Brandmeister
+repeaters, AREDN nodes).
 
-- `callsign` — still `N0CALL`, the reserved example callsign
-- `email`, and the `github` / `map` / `donate` URLs in `links`
-- the entire `repeaters` register — site names, frequencies, offsets, tones, DMR IDs
-- the entire `nets` schedule
-- `stats` — node/member/coverage counts
-- talkgroup `slot` and `kind` columns — the numbers are right, but timeslot and
-  static/dynamic are set per repeater and need checking against the club codeplug
-- the `about` page timeline
+**Still placeholder:**
+
+- the `github` / `donate` URLs in `links` — both still `example`, and neither is
+  currently rendered on any page
+- the `about` page timeline and `support` block
+- `/get-started` claims a free quarterly study class, a self-hosted exam session and
+  `mailto:info@example.org`, none of which exist — that page has not had its pass yet
+- `meshSettings` — the Meshtastic values follow the OkieMesh standard, but the MeshCore
+  parameters have not been checked against anything
+
+**Deliberately not listed:** there is no repeater register. The group owns no repeaters,
+and RepeaterBook — the obvious source — moved to token auth in March 2026 with terms
+prohibiting "public directories, maps, or competing services". `/voice` points at
+RepeaterBook's own site instead.
 
 ## Running it
 
@@ -34,13 +45,21 @@ npm run build    # static output to dist/
 
 ## Pages
 
-- `/` — hero, the four modes, nets, how to join, FAQ, meeting CTA
-- `/network` — filterable repeater/backbone register (with callsign + DMR ID), coverage
-  map slot, mode explainers, networks we plug into
+The three network pages are organised **by mode**, not by concern. An earlier structure
+split them across `/network` (what exists) and `/settings` (how to configure it), which
+meant every mode's content lived in two places; both pages are gone and each mode page is
+now self-contained. The taxonomy is unlicensed / licensed voice / licensed data.
+
+- `/` — hero, the four modes, when we meet, FAQ
+- `/mesh` — Meshtastic + MeshCore, RF parameter tabs, siting, hardware pointer
+- `/voice` — analog FM primer → DMR, Oklahoma talkgroups, DMR IDs, live Brandmeister table
+- `/aredn` — what AREDN is, naming conventions, live AREDN node table
 - `/get-started` — steps, hardware buying guide, licence tracks, FAQ
-- `/settings` — Meshtastic/MeshCore RF parameters, DMR codeplug, talkgroup table,
-  AREDN conventions
 - `/about` — values, timeline, contact, support/donate
+
+FM and DMR share `/voice` because they are the same bands, the same licence and usually
+the same radio. FM has no live register (see above), so it is a guide that leads into DMR,
+which carries the real data.
 
 ## Theming
 
@@ -55,8 +74,8 @@ colour only.
 
 ## Rebranding
 
-**Edit one file: `src/data/site.ts`.** Club name, callsign, region, links, meeting details,
-repeaters, nets, mesh RF settings, devices, FAQ — all of it lives there, and every page
+**Edit one file: `src/data/site.ts`.** Group name, region, links, meeting details,
+talkgroups, mesh RF settings, devices, FAQ — all of it lives there, and every page
 reads from it. Nothing is hardcoded in a template except prose, and prose lives in
 `src/content/pages/*.mdx` (MDX content collections).
 
@@ -67,10 +86,6 @@ Grep for `TODO` in `site.ts` to find everything still needing real data.
 React islands, hydrated only where needed (`client:load` / `client:visible`). Everything
 else ships as static HTML with zero JS.
 
-- **`NetStatus`** — computes the next occurrence of each weekly net in the visitor's local
-  timezone and counts down to it. Renders a neutral placeholder on the server so there's no
-  hydration mismatch.
-- **`RepeaterTable`** — filter by mode, free-text search across name/frequency/site.
 - **`SettingsTabs`** — Meshtastic ⇄ MeshCore, with copy-to-clipboard.
 - **`Faq`** — accordion.
 
@@ -132,7 +147,7 @@ rather than saying the calendar is empty.
 
 ## Brandmeister repeater list
 
-`/network` has a collapsed section listing every Brandmeister repeater in Oklahoma, fetched
+`/voice` has a collapsed section listing every Brandmeister repeater in Oklahoma, fetched
 **live from the browser** when expanded.
 
 ```
@@ -161,7 +176,7 @@ unconfirmed, and guessing would put a wrong badge on 125 repeaters.
 
 ## AREDN node list
 
-`/network` has a collapsed section listing AREDN nodes in the OKC metro, fetched **live**
+`/aredn` has a collapsed section listing AREDN nodes in the OKC metro, fetched **live**
 when expanded — same pattern as the Brandmeister table.
 
 ```
@@ -275,7 +290,6 @@ knowing are in there if it's ever revisited:
 
 ## Not built yet
 
-- Live map embed — `/network` has a placeholder slot with the iframe left out so pages
-  render without an external call
+- Live map embed — the old `/network` map slot was removed with the page; nothing renders a map now
 - Search (Austin Mesh uses Pagefind)
 - Real images/logo

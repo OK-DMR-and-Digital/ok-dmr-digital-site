@@ -49,7 +49,7 @@ export const modes: {
     name: 'DMR',
     summary: 'Digital voice with talkgroups and worldwide linking.',
     detail:
-      'Two time slots per repeater, Brandmeister-connected talkgroups, and clean audio at the edge of coverage. The Oklahoma talkgroup numbers are on the Settings page.',
+      'Two time slots per repeater, Brandmeister-connected talkgroups, and clean audio at the edge of coverage. The Oklahoma talkgroup numbers are on the Voice page.',
     license: 'Technician class or higher',
   },
   {
@@ -67,106 +67,6 @@ export const modes: {
     detail:
       'Cheap LoRa radios on ISM spectrum relay text messages for miles on a battery. Anyone can join — no license, no subscription, no carrier.',
     license: 'No license required',
-  },
-];
-
-export type Repeater = {
-  name: string;
-
-  callsign: string;
-  mode: Mode;
-  band: string;
-
-  freq: string;
-  offset: string;
-
-  tone: string;
-  location: string;
-  status: 'online' | 'maintenance';
-  note: string;
-
-  dmrId?: string;
-
-  network?: string;
-};
-
-// TODO: placeholder. Every site, frequency, offset, tone and DMR ID below is invented.
-export const repeaters: Repeater[] = [
-  {
-    name: 'OKC Downtown',
-    callsign: 'N0CALL',
-    mode: 'FM',
-    band: '2m',
-    freq: '146.940',
-    offset: '-0.600',
-    tone: 'PL 141.3',
-    location: 'Downtown Oklahoma City',
-    status: 'online',
-    note: 'Primary club repeater. Weekly net Tuesdays.',
-  },
-  {
-    name: 'Edmond UHF',
-    callsign: 'N0CALL',
-    mode: 'FM',
-    band: '70cm',
-    freq: '442.100',
-    offset: '+5.000',
-    tone: 'PL 141.3',
-    location: 'Edmond',
-    status: 'online',
-    note: 'Links to OKC Downtown during emergencies.',
-  },
-  {
-    name: 'OKC Metro DMR',
-    callsign: 'N0CALL',
-    mode: 'DMR',
-    band: '70cm',
-    freq: '443.2250',
-    offset: '+5.000',
-    tone: 'CC1',
-    location: 'Oklahoma City',
-    status: 'online',
-    note: 'TS1 statewide and worldwide, TS2 metro local.',
-    dmrId: '314001',
-    network: 'Brandmeister',
-  },
-  {
-    name: 'Norman DMR',
-    callsign: 'N0CALL',
-    mode: 'DMR',
-    band: '70cm',
-    freq: '444.5875',
-    offset: '+5.000',
-    tone: 'CC1',
-    location: 'Norman',
-    status: 'maintenance',
-    note: 'Antenna replacement scheduled — intermittent.',
-    dmrId: '314002',
-    network: 'Brandmeister',
-  },
-  {
-    name: 'Metro Backbone',
-    callsign: 'N0CALL',
-    mode: 'AREDN',
-    band: '5.8 GHz',
-    freq: '5825',
-    offset: '—',
-    tone: 'AREDN 3.24',
-    location: 'Oklahoma City',
-    status: 'online',
-    note: 'Backbone sector. 10 dB fade margin to Edmond.',
-  },
-  {
-    name: 'Edmond Mesh AP',
-    callsign: 'N0CALL',
-    mode: 'AREDN',
-    band: '2.4 GHz',
-    freq: '2397',
-    offset: '—',
-    tone: 'AREDN 3.24',
-    location: 'Edmond',
-    status: 'online',
-    note: 'Open access point for portable AREDN nodes.',
   },
 ];
 
@@ -230,33 +130,45 @@ export const talkgroups: {
   },
 ];
 
-export const relatedNetworks = [
+// `for` decides which network page each link appears on.
+export const relatedNetworks: {
+  name: string;
+  for: 'mesh' | 'voice' | 'aredn';
+  what: string;
+  href: string;
+  note: string;
+}[] = [
   {
     name: 'Brandmeister',
+    for: 'voice',
     what: 'The DMR network the Oklahoma repeaters link into',
     href: 'https://brandmeister.network',
     note: 'Live dashboard of every repeater, talkgroup and active transmission.',
   },
   {
     name: 'AREDN',
+    for: 'aredn',
     what: 'Firmware and docs for the high-speed mesh',
     href: 'https://www.arednmesh.org',
     note: 'Supported hardware list, firmware images and the tunnel directory.',
   },
   {
     name: 'OkieMesh',
+    for: 'mesh',
     what: 'The statewide Meshtastic community',
     href: 'https://okiemesh.org',
     note: 'Where Oklahoma’s LoRa based mesh network coverage and channel settings actually live. Start here.',
   },
   {
     name: 'Meshtastic',
+    for: 'mesh',
     what: 'The upstream LoRa based mesh networking project',
     href: 'https://meshtastic.org',
     note: 'Web flasher, apps and the setup guide we point every new node at.',
   },
   {
     name: 'RadioID.net',
+    for: 'voice',
     what: 'Where DMR IDs come from',
     href: 'https://radioid.net',
     note: 'Free, one per operator, issued in a day or two. Needed before you transmit.',
@@ -341,7 +253,7 @@ export const steps = [
   {
     n: 2,
     title: 'Flash and configure',
-    body: 'Use the web flasher, load the firmware, then copy our channel and RF settings exactly. Everything you need is on the Settings page.',
+    body: 'Use the web flasher, load the firmware, then copy the channel and RF settings exactly. Everything you need is on the Mesh page.',
   },
   {
     n: 3,
@@ -389,10 +301,4 @@ export const support = {
   ],
 };
 
-export const nav = [
-  { href: '/', label: 'Home' },
-  { href: '/network', label: 'Network' },
-  { href: '/get-started', label: 'Get Started' },
-  { href: '/settings', label: 'Settings' },
-  { href: '/about', label: 'About' },
-];
+// Nav is derived from `navOrder` in each page's frontmatter — see BaseLayout.astro.

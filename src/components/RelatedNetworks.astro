@@ -1,0 +1,28 @@
+---
+import { relatedNetworks } from '../data/site';
+
+interface Props {
+  for: 'mesh' | 'voice' | 'aredn';
+}
+
+const { for: mode } = Astro.props;
+const links = relatedNetworks.filter((n) => n.for === mode);
+---
+
+<div class="cols cols-2">
+  {
+    links.map((n) => (
+      <div class="card">
+        <h3 style="font-size:20px;margin:0 0 4px">
+          <a href={n.href} rel="noopener">
+            {n.name}
+          </a>
+        </h3>
+        <div class="muted" style="font-size:15px;font-weight:600">{n.what}</div>
+        <p class="muted" style="font-size:15px;margin:10px 0 0">
+          {n.note}
+        </p>
+      </div>
+    ))
+  }
+</div>

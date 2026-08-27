@@ -1,0 +1,71 @@
+---
+title: Mesh
+description: Meshtastic and MeshCore in the Oklahoma City metro — no licence, about thirty dollars.
+eyebrow: No licence required
+heading: Text messaging with no carrier involved.
+lede: LoRa radios on unlicensed ISM spectrum relay text messages between each other for miles, on a battery, with no tower and no subscription. It is the cheapest way onto any of this and the only one you can do today without an exam.
+navOrder: 2
+navLabel: Mesh
+---
+
+import Section from '../../components/Section.astro';
+import SettingsTabs from '../../components/SettingsTabs.tsx';
+import RelatedNetworks from '../../components/RelatedNetworks.astro';
+import { site } from '../../data/site';
+
+<Section eyebrow="The two networks" title="Meshtastic and MeshCore">
+
+Two separate projects, two separate networks, same idea and often the same hardware.
+A node speaks one or the other — running both means two radios.
+
+**Meshtastic** is the larger of the two and the one most people around here start with.
+Oklahoma coverage is organised statewide through [OkieMesh](https://okiemesh.org), so
+that is where the authoritative channel settings live and where you should look for
+who is on the air near you.
+
+**MeshCore** is newer, uses a different routing approach, and has a smaller footprint
+locally. Several people here run it alongside Meshtastic to compare the two.
+
+</Section>
+
+<Section
+  alt
+  eyebrow="Configuration"
+  title="RF parameters"
+  lede="Match these exactly. A node with one wrong digit is invisible rather than degraded, and that is the single most common reason a new station cannot see anybody."
+>
+  <SettingsTabs client:load />
+</Section>
+
+<Section
+  eyebrow="Hardware"
+  title="What to buy"
+  lede="Any supported LoRa board will get you on the air. Buy the cheap one first — the mesh does not care what your node cost, and height matters far more than hardware."
+>
+
+The buying guide, with prices and trade-offs for the boards people around here actually
+use, is on the Get Started page.
+
+  <div style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap">
+    <a class="btn" href="/get-started">Hardware guide</a>
+    <a class="btn btn-out" href="https://meshtastic.org/docs/getting-started/flashing-firmware/" rel="noopener">Web flasher</a>
+  </div>
+</Section>
+
+<Section alt eyebrow="Siting" title="Height beats power, every time">
+
+A node on a two-storey roof will outperform one sitting on a desk with a bigger antenna,
+and a ridge site beats both. If you have somewhere with a view — a roof, a barn, a
+hilltop — that is worth more to the network than anything you can buy.
+
+Post your rough location in Discord and somebody nearby can tell you who you would
+likely reach.
+
+  <div style="margin-top:28px">
+    <a class="btn" href={site.links.discord}>Ask in Discord</a>
+  </div>
+</Section>
+
+<Section eyebrow="Elsewhere" title="Where the mesh actually lives">
+  <RelatedNetworks for="mesh" />
+</Section>
