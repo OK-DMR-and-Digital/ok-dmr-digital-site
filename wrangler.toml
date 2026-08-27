@@ -1,4 +1,4 @@
-name = "okdmr"
+name = 'ok-dmr-digital-site'
 main = "worker/index.js"
 compatibility_date = "2026-08-26"
 

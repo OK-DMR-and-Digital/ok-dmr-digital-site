@@ -223,7 +223,7 @@ Deploys run through **Cloudflare's own Git integration (Workers Builds)** — no
 Action — so there is no API token in GitHub secrets and no deploy workflow to maintain.
 Cloudflare watches `main` and builds on push.
 
-Connect it once, in the dashboard under **Workers & Pages → okdmr → Settings → Builds**:
+Connect it once, in the dashboard under **Workers & Pages → ok-dmr-digital-site → Settings → Builds**:
 
 | Setting | Value |
 |---|---|
@@ -232,8 +232,20 @@ Connect it once, in the dashboard under **Workers & Pages → okdmr → Settings
 | Root directory | `/` |
 | Production branch | `main` |
 
-The Worker's name in the dashboard **must** be `okdmr` — it has to match `name` in
-`wrangler.toml` or the build fails.
+The Worker's name in the dashboard and `name` in `wrangler.toml` must match. Workers
+Builds named the Worker `ok-dmr-digital-site` after the repo when it was connected, and
+the **CI name wins**: when the two disagreed, the build logged
+
+```
+[WARNING] Failed to match Worker name. Your config file is using the Worker name
+"okdmr", but the CI system expected "ok-dmr-digital-site". Overriding using the CI
+provided Worker name.
+```
+
+and deployed under the CI name anyway (it will also offer to open a PR fixing the
+config). So a mismatch is a warning rather than a failed build — but `wrangler deploy`
+run by hand from a laptop would target the *other* name, which is why the config now
+says `ok-dmr-digital-site`.
 
 `okdmr.chrisgibson.dev` is declared as a custom domain in `wrangler.toml`, so Cloudflare
 creates the DNS record on first deploy. `chrisgibson.dev` is already a zone on the account,
