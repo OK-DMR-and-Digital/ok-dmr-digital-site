@@ -29,8 +29,9 @@ export const site = {
 } as const;
 
 // TODO: placeholder counts
+// The mesh node count was removed rather than invented — add it back here once
+// there is a real number, and switch Stats.astro back to cols-4.
 export const stats = [
-  { value: '140+', label: 'Mesh nodes', note: 'Meshtastic + MeshCore combined' },
   { value: '6', label: 'Repeaters', note: 'FM, DMR and AREDN backbone' },
   { value: '85 mi', label: 'Coverage', note: 'Across the metro, no infrastructure' },
   { value: '210', label: 'Members', note: 'Licensed and unlicensed welcome' },
