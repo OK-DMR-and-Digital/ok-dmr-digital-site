@@ -149,31 +149,42 @@ rather than saying the calendar is empty.
 ## Brandmeister repeater list
 
 `/voice` has a collapsed section listing every Brandmeister repeater in Oklahoma, fetched
-**live from the browser** when expanded.
+**live** when expanded — same shape as the AREDN table below.
 
 ```
-src/components/BrandmeisterTable.astro   <details> + vanilla JS, no framework
-src/data/brandmeister.json               the fallback snapshot (177 rows) — source of truth
+src/lib/brandmeister.mjs                 fetch + filter + project — one copy
+worker/index.js                          serves it live at /api/brandmeister
+scripts/update-brandmeister.mjs          refreshes the snapshot; runs as `prebuild`
+src/data/brandmeister.json               that snapshot — source of truth
 src/pages/brandmeister.json.ts           serves it at /brandmeister.json
-scripts/update-brandmeister.sh           refreshes the snapshot
+src/components/BrandmeisterTable.astro   <details> + vanilla JS, no framework
 ```
+
+**The browser fetches our Worker, not Brandmeister.** It used to call the API directly:
+there is no server-side filter (`?state=` returns 400), so the browser pulled all ~33,000
+repeaters worldwide — 9.8 MB raw, **1.2 MB gzipped** — and filtered to an Oklahoma bounding
+box itself. Moving that to the edge takes the client's download to about **19 KB**, roughly
+a 60× reduction, and the response is cached for an hour so upstream is hit once per colo
+rather than once per visitor.
+
+Filtering is geographic rather than by the `3140` ID prefix, because plenty of repeaters
+sitting in Oklahoma carry an ID issued elsewhere — the prefix finds ~90, the bounding box
+finds 179. Widen or move the box with `OK_LAT_MIN` / `OK_LAT_MAX` / `OK_LNG_MIN` /
+`OK_LNG_MAX` as Worker vars, or env vars for the script.
+
+`project()` in the lib carries only the six fields the table renders. Coordinates are used
+for the filter and then dropped — the client no longer filters, so it has no use for them.
+`status` (3 or 4) is not carried either: the mapping to on-air/offline is unconfirmed, and
+guessing would put a wrong badge on most of the list.
 
 The snapshot is committed **once**, in `src/data/`. It is imported at build time for the
 row count in the collapsed summary, and a static endpoint re-emits it at
-`/brandmeister.json` for the browser fallback to fetch. It used to be two committed copies
-kept in sync by a `cp` — deriving the served file removes the chance of drift.
+`/brandmeister.json` for the fallback to fetch. If `/api/brandmeister` is unreachable the
+table falls back to that snapshot and says so in the caption.
 
-The API sends `Access-Control-Allow-Origin` reflecting the caller, so a browser call works.
-There is no server-side filter — `?state=` returns 400 — so it pulls all ~33,000 repeaters
-worldwide (9.8 MB raw, **1.2 MB gzipped**) and filters to an Oklahoma bounding box client
-side. That is why it is behind a collapsed section: nobody pays that download unless they
-ask. Filtering is geographic rather than by the `3140` ID prefix, because plenty of
-repeaters sitting in Oklahoma carry an ID issued elsewhere — prefix finds ~90, the bounding
-box finds 177.
-
-If the API is unreachable it falls back to the committed snapshot and says so in the
-caption. `status` (3 or 4) is fetched but never rendered — the mapping to on-air/offline is
-unconfirmed, and guessing would put a wrong badge on 125 repeaters.
+The old `update-brandmeister.sh` reimplemented the bounding box and the projection in `jq`.
+It is gone: the script and the Worker now share `src/lib/brandmeister.mjs`, so the snapshot
+and the live response cannot drift apart in shape, and `curl`/`jq` are no longer needed.
 
 ## AREDN node list
 
@@ -254,16 +265,16 @@ which is what makes that work without touching DNS by hand.
 ## Local development
 
 ```bash
-npm run dev          # Astro dev server, with a stand-in /api/event
+npm run dev          # Astro dev server, with stand-ins for all three /api/* routes
 npm run dev:worker   # builds, then runs the real Worker under wrangler
 ```
 
-Use `npm run dev` for essentially everything — HMR, fast reloads, and `/api/event` answers
-with live Discord data. The endpoint is a Vite dev middleware defined in
-`astro.config.mjs`, marked `apply: 'serve'`, so it exists only while the dev server is
-running: nothing is emitted to `dist/` and production is served by `worker/index.js`. It
-calls the same `src/lib/discord-event.mjs` the Worker calls, so the JSON is identical, and
-it caches for 60s so editing a component does not hammer Discord.
+Use `npm run dev` for essentially everything — HMR, fast reloads, and `/api/event`,
+`/api/aredn` and `/api/brandmeister` all answer with live upstream data. They are Vite dev
+middleware defined in `astro.config.mjs`, marked `apply: 'serve'`, so they exist only while
+the dev server is running: nothing is emitted to `dist/` and production is served by
+`worker/index.js`. Each one calls the same `src/lib/*.mjs` module the Worker calls, so the
+JSON is identical, and they cache for 60s so editing a component does not hammer upstream.
 
 Use `npm run dev:worker` when the thing you are changing **is** the Worker — routing,
 response headers, the edge cache, `run_worker_first` behaviour. That runs the real

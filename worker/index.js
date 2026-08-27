@@ -1,12 +1,14 @@
-// Serves the static site, plus the two live endpoints the pages fetch.
+// Serves the static site, plus the three live endpoints the pages fetch.
 // wrangler.toml sets run_worker_first = ["/api/*"], so page requests are served
 // straight from the asset store and never invoke this Worker.
 
 import { fetchEvent, NO_EVENT } from '../src/lib/discord-event.mjs';
 import { fetchNodes, OKC_BOX } from '../src/lib/aredn.mjs';
+import { fetchRepeaters, OK_BOX } from '../src/lib/brandmeister.mjs';
 
 const EVENT_TTL = 600;
 const AREDN_TTL = 900;
+const BM_TTL = 3600;
 
 const json = (body, ttl) =>
   Response.json(body, {
@@ -66,9 +68,31 @@ async function handleAredn(request, env, ctx) {
   });
 }
 
+// Pulls the worldwide device list and returns only the Oklahoma subset. The ~9.8 MB
+// upstream response is never proxied through — src/lib/brandmeister.mjs filters and
+// projects it down to roughly 15 KB, so a visitor no longer pays for the whole planet.
+// Cached for an hour: the register changes on the order of days, not minutes.
+async function handleBrandmeister(request, env, ctx) {
+  return cached(request, ctx, BM_TTL, async () => {
+    const box = {
+      latMin: Number(env.OK_LAT_MIN ?? OK_BOX.latMin),
+      latMax: Number(env.OK_LAT_MAX ?? OK_BOX.latMax),
+      lngMin: Number(env.OK_LNG_MIN ?? OK_BOX.lngMin),
+      lngMax: Number(env.OK_LNG_MAX ?? OK_BOX.lngMax),
+    };
+    try {
+      return json(await fetchRepeaters(box), BM_TTL);
+    } catch (err) {
+      console.error('Brandmeister fetch failed:', err);
+      return json({ error: 'upstream unavailable' }, 0);
+    }
+  });
+}
+
 const ROUTES = {
   '/api/event': handleEvent,
   '/api/aredn': handleAredn,
+  '/api/brandmeister': handleBrandmeister,
 };
 
 export default {

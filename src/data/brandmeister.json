@@ -1,2130 +1,1438 @@
 {
-  "fetchedAt": "2026-08-24T01:05:07Z",
-  "count": 177,
+  "fetchedAt": "2026-08-27T04:32:33.275Z",
+  "count": 179,
   "repeaters": [
     {
-      "id": 3140090,
+      "id": "3140090",
       "callsign": "AA5KD",
       "tx": "446.0400",
       "rx": "446.0400",
-      "colorcode": 1,
-      "city": "Oklahoma City, EM15",
-      "lat": 35.3852,
-      "lng": -97.4291,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Oklahoma City, EM15"
     },
     {
-      "id": 3140753,
+      "id": "3140753",
       "callsign": "AB5CC",
       "tx": "446.1250",
       "rx": "446.1250",
-      "colorcode": 1,
-      "city": "Durant, EM14tb",
-      "lat": 33.9997,
-      "lng": -96.3847,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Durant, EM14tb"
     },
     {
-      "id": 314007,
+      "id": "3116470",
+      "callsign": "AD5TK",
+      "tx": "444.4450",
+      "rx": "444.4450",
+      "colorcode": "1",
+      "city": "Blanchard, United St"
+    },
+    {
+      "id": "314007",
       "callsign": "AE5DN-Stillwater",
       "tx": "444.4750",
       "rx": "449.4750",
-      "colorcode": 1,
-      "city": "Stillwater",
-      "lat": 36.10849,
-      "lng": -97.19637,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Stillwater"
     },
     {
-      "id": 3140057,
+      "id": "3140057",
       "callsign": "AE5MM",
       "tx": "445.9500",
       "rx": "445.9500",
-      "colorcode": 1,
-      "city": "Claremore OK USofA",
-      "lat": 36.313,
-      "lng": -95.638,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Claremore OK USofA"
     },
     {
-      "id": 314010801,
-      "callsign": "AE5QL",
-      "tx": "430.1000",
-      "rx": "430.1000",
-      "colorcode": 1,
-      "city": "Tulsa, EM26",
-      "lat": 36.11537,
-      "lng": -95.8768,
-      "status": 4,
-      "lastSeen": "2026-08-23 14:10:31"
-    },
-    {
-      "id": 314008605,
+      "id": "314008605",
       "callsign": "AF5LW",
       "tx": "446.8125",
       "rx": "433.0125",
-      "colorcode": 5,
-      "city": "Tulsa",
-      "lat": 36.0126,
-      "lng": -95.9122,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "5",
+      "city": "Tulsa"
     },
     {
-      "id": 3131609,
+      "id": "3131609",
       "callsign": "AF5YW",
       "tx": "431.1500",
       "rx": "431.1500",
-      "colorcode": 1,
-      "city": "Town, L0C4T0R",
-      "lat": 35.22692,
-      "lng": -97.62838,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Town, L0C4T0R"
     },
     {
-      "id": 3140302,
+      "id": "3140302",
       "callsign": "AG5DV",
       "tx": "446.8000",
       "rx": "446.8000",
-      "colorcode": 1,
-      "city": "Norman",
-      "lat": 35.214,
-      "lng": -97.4562,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Norman"
     },
     {
-      "id": 318288703,
-      "callsign": "AI5HV",
-      "tx": "446.5500",
-      "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Broken Arrow, OK",
-      "lat": 36.0615,
-      "lng": -95.8286,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "id": "314376501",
+      "callsign": "AG5IJ",
+      "tx": "430.1500",
+      "rx": "430.1500",
+      "colorcode": "1",
+      "city": "Moore, Oklahoma"
     },
     {
-      "id": 319510101,
+      "id": "319510101",
       "callsign": "AI5IJ",
       "tx": "434.6750",
       "rx": "439.6750",
-      "colorcode": 1,
-      "city": "Norman. EM15gf",
-      "lat": 35.23072,
-      "lng": -97.49057,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Norman. EM15gf"
     },
     {
-      "id": 3171516,
+      "id": "3171516",
       "callsign": "AI5Q",
       "tx": "431.2000",
       "rx": "431.2000",
-      "colorcode": 1,
-      "city": "Tulsa, OK",
-      "lat": 36.02139,
-      "lng": -95.9152,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tulsa, OK"
     },
     {
-      "id": 3214889,
+      "id": "3214889",
       "callsign": "K1RFG",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Tulsa",
-      "lat": 36.0615,
-      "lng": -95.82859,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tulsa"
     },
     {
-      "id": 3190937,
+      "id": "3190937",
       "callsign": "K5AVF",
       "tx": "445.8000",
       "rx": "445.8000",
-      "colorcode": 1,
-      "city": "Glenpool, EM25ax",
-      "lat": 35.96591,
-      "lng": -95.98549,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Glenpool, EM25ax"
     },
     {
-      "id": 3162824,
+      "id": "3162824",
       "callsign": "K5CCP",
       "tx": "432.7500",
       "rx": "432.7500",
-      "colorcode": 1,
-      "city": "Broken Arrow, EM13cw",
-      "lat": 36.05656,
-      "lng": -95.7835,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Broken Arrow, EM13cw"
     },
     {
-      "id": 3161452,
+      "id": "3175299",
+      "callsign": "K5DPK",
+      "tx": "446.5250",
+      "rx": "446.5250",
+      "colorcode": "1",
+      "city": "Dora EM25sk"
+    },
+    {
+      "id": "3161452",
       "callsign": "K5GTE",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Stillwater, OK",
-      "lat": 36.1158,
-      "lng": -97.1854,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Stillwater, OK"
     },
     {
-      "id": 3173798,
+      "id": "3173798",
       "callsign": "K5GUD",
       "tx": "442.9250",
       "rx": "447.9250",
-      "colorcode": 1,
-      "city": "Mooreland",
-      "lat": 36.4348,
-      "lng": -99.1924,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Mooreland"
     },
     {
-      "id": 3202119,
+      "id": "3202119",
       "callsign": "K5JLN",
       "tx": "433.5500",
       "rx": "433.5500",
-      "colorcode": 1,
-      "city": "Claremore, Oklahoma",
-      "lat": 36.3086,
-      "lng": -95.6887,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Claremore, Oklahoma"
     },
     {
-      "id": 322061901,
+      "id": "322061901",
       "callsign": "K5MBR",
       "tx": "421.0000",
       "rx": "421.0000",
-      "colorcode": 1,
-      "city": "Town, L0C4T0R",
-      "lat": 35.4662,
-      "lng": -97.5168,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Town, L0C4T0R"
     },
     {
-      "id": 3148076,
+      "id": "3148076",
       "callsign": "K5NOC",
       "tx": "446.2188",
       "rx": "446.2188",
-      "colorcode": 1,
-      "city": "Amarillo, USA",
-      "lat": 35.145,
-      "lng": -101.875,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Amarillo, USA"
     },
     {
-      "id": 314807605,
+      "id": "314807605",
       "callsign": "K5NOC",
       "tx": "145.0000",
       "rx": "145.0000",
-      "colorcode": 1,
-      "city": "Amarillo, Texas",
-      "lat": 35,
-      "lng": -102,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Amarillo, Texas"
     },
     {
-      "id": 321126611,
+      "id": "321126611",
       "callsign": "K5NOC",
       "tx": "441.8500",
       "rx": "441.8500",
-      "colorcode": 1,
-      "city": "Amarillo, Texas",
-      "lat": 35.193,
-      "lng": -101.8369,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Amarillo, Texas"
     },
     {
-      "id": 314036602,
+      "id": "314036602",
       "callsign": "K5NOV",
       "tx": "432.2000",
       "rx": "432.2000",
-      "colorcode": 1,
-      "city": "Oklahoma",
-      "lat": 36.29931,
-      "lng": -97.28874,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Oklahoma"
     },
     {
-      "id": 3101881,
+      "id": "3101881",
       "callsign": "K5RPG",
       "tx": "446.2250",
       "rx": "446.2250",
-      "colorcode": 1,
-      "city": "OKC",
-      "lat": 35.65729,
-      "lng": -97.47824,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "OKC"
     },
     {
-      "id": 3116561,
+      "id": "3116561",
       "callsign": "K5RPG",
       "tx": "446.0250",
       "rx": "446.0250",
-      "colorcode": 1,
-      "city": "Edmond, OK",
-      "lat": 35.65729,
-      "lng": -97.47824,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Edmond, OK"
     },
     {
-      "id": 311500,
+      "id": "311500",
       "callsign": "K5THS",
       "tx": "448.3750",
       "rx": "443.3750",
-      "colorcode": 1,
-      "city": "Tecumseh EM15mg",
-      "lat": 35.2592,
-      "lng": -96.9455,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tecumseh EM15mg"
     },
     {
-      "id": 3208065,
+      "id": "3208065",
       "callsign": "K9LES",
       "tx": "433.6500",
       "rx": "433.6500",
-      "colorcode": 1,
-      "city": "NORMAN",
-      "lat": 35.2387,
-      "lng": -97.4125,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "NORMAN"
     },
     {
-      "id": 321813301,
+      "id": "3218133",
+      "callsign": "K9OSU",
+      "tx": "448.2500",
+      "rx": "448.2500",
+      "colorcode": "1",
+      "city": "Norman, OK"
+    },
+    {
+      "id": "321813301",
       "callsign": "K9OSU",
       "tx": "446.5000",
       "rx": "441.5000",
-      "colorcode": 1,
-      "city": "Norman",
-      "lat": 35.246,
-      "lng": -97.5338,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Norman"
     },
     {
-      "id": 314009201,
+      "id": "314009201",
       "callsign": "KA5OUG",
       "tx": "443.4500",
       "rx": "443.4500",
-      "colorcode": 1,
-      "city": "Tulsa, OK",
-      "lat": 36.2,
-      "lng": -95.98999,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tulsa, OK"
     },
     {
-      "id": 3140130,
+      "id": "3140130",
       "callsign": "KA9MLL",
       "tx": "434.0000",
       "rx": "434.0000",
-      "colorcode": 1,
-      "city": "Broken Arrow, OK",
-      "lat": 36.0835,
-      "lng": -95.798,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Broken Arrow, OK"
     },
     {
-      "id": 312921503,
+      "id": "312921503",
       "callsign": "KB0DXS",
       "tx": "434.3000",
       "rx": "434.3000",
-      "colorcode": 1,
-      "city": "Neosho, Mo.",
-      "lat": 36.87139,
-      "lng": -94.52111,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Neosho, Mo."
     },
     {
-      "id": 3140749,
+      "id": "3140477",
+      "callsign": "KB0OZV",
+      "tx": "441.0000",
+      "rx": "441.0000",
+      "colorcode": "1",
+      "city": "DICKSON, EM66gc"
+    },
+    {
+      "id": "3140749",
       "callsign": "KB5BLZ",
       "tx": "434.9500",
       "rx": "434.9500",
-      "colorcode": 1,
-      "city": "TULSA, OK",
-      "lat": 36.11299,
-      "lng": -95.80699,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "TULSA, OK"
     },
     {
-      "id": 314074801,
+      "id": "314074801",
       "callsign": "KB5BLZ",
       "tx": "434.9000",
       "rx": "434.9000",
-      "colorcode": 1,
-      "city": "Tulsa, Oklahoma USA",
-      "lat": 36.113,
-      "lng": -95.807,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tulsa, Oklahoma USA"
     },
     {
-      "id": 3156298,
+      "id": "3156298",
       "callsign": "KB5HXT",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Oklahoma City, EM15g",
-      "lat": 35.3775,
-      "lng": -97.4288,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Oklahoma City, EM15g"
     },
     {
-      "id": 314018,
+      "id": "314018",
       "callsign": "KB5KWV",
       "tx": "443.1750",
       "rx": "448.1750",
-      "colorcode": 1,
-      "city": "Oklahoma City East",
-      "lat": 35.38796,
-      "lng": -97.21476,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Oklahoma City East"
     },
     {
-      "id": 3114843,
+      "id": "3114843",
       "callsign": "KB5SR",
       "tx": "443.9800",
       "rx": "448.9800",
-      "colorcode": 1,
-      "city": "Abernathy, DM93bu",
-      "lat": 33.8391,
-      "lng": -101.8475,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Abernathy, DM93bu"
     },
     {
-      "id": 3191596,
+      "id": "3191596",
       "callsign": "KB5SR",
       "tx": "446.5000",
       "rx": "446.5000",
-      "colorcode": 3,
-      "city": "Abernathy, DM93bu",
-      "lat": 33.8391,
-      "lng": -101.8475,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "3",
+      "city": "Abernathy, DM93bu"
     },
     {
-      "id": 315046701,
+      "id": "315046701",
       "callsign": "KB5TWG",
       "tx": "446.1250",
       "rx": "446.1250",
-      "colorcode": 1,
-      "city": "Wichita Falls, EM03s",
-      "lat": 33.82,
-      "lng": -98.48999,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Wichita Falls, EM03s"
     },
     {
-      "id": 315046710,
+      "id": "315046710",
       "callsign": "KB5TWG",
       "tx": "446.2250",
       "rx": "446.2250",
-      "colorcode": 1,
-      "city": "Wichita Falls, TX EM",
-      "lat": 33.82,
-      "lng": -98.49,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Wichita Falls, TX EM"
     },
     {
-      "id": 3120911,
+      "id": "3120911",
       "callsign": "KC0GO",
       "tx": "438.7000",
       "rx": "438.7000",
-      "colorcode": 1,
-      "city": "Wichita, EM17",
-      "lat": 37,
-      "lng": -97,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Wichita, EM17"
     },
     {
-      "id": 322293701,
+      "id": "322293701",
       "callsign": "KC0MNX",
       "tx": "439.5500",
       "rx": "433.5500",
-      "colorcode": 1,
-      "city": "Bixby, OK",
-      "lat": 35.942,
-      "lng": -95.8833,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Bixby, OK"
     },
     {
-      "id": 3158993,
+      "id": "3158993",
       "callsign": "KC1KCE",
       "tx": "449.0000",
       "rx": "438.5000",
-      "colorcode": 1,
-      "city": "Sapulpa, EM15ww",
-      "lat": 35.9478,
-      "lng": -96.1497,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Sapulpa, EM15ww"
     },
     {
-      "id": 314056501,
+      "id": "314056501",
       "callsign": "KC5DBH",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Leach OK",
-      "lat": 36.1977,
-      "lng": -94.91,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Leach OK"
     },
     {
-      "id": 3220650,
+      "id": "3220650",
       "callsign": "KC5FCA",
       "tx": "438.8000",
       "rx": "438.8000",
-      "colorcode": 1,
-      "city": "Broken Arrow",
-      "lat": 36.08369,
-      "lng": -95,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Broken Arrow"
     },
     {
-      "id": 3205670,
+      "id": "3205670",
       "callsign": "KC5LOH",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Oklahoma City OK",
-      "lat": 35.3836,
-      "lng": -97.6377,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Oklahoma City OK"
     },
     {
-      "id": 3207646,
+      "id": "3207646",
       "callsign": "KC5ONK",
       "tx": "439.5750",
       "rx": "439.5750",
-      "colorcode": 1,
-      "city": "Wichita Falls, Texas",
-      "lat": 33.8758,
-      "lng": -98.5199,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Wichita Falls, Texas"
     },
     {
-      "id": 311546519,
+      "id": "311546519",
       "callsign": "KC5RBG",
       "tx": "431.1500",
       "rx": "431.1500",
-      "colorcode": 1,
-      "city": "Town, L0C4T0R",
-      "lat": 36.1262,
-      "lng": -95.9408,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Town, L0C4T0R"
     },
     {
-      "id": 3120363,
+      "id": "3120363",
       "callsign": "KC5YTI",
       "tx": "446.1000",
       "rx": "446.1000",
-      "colorcode": 1,
-      "city": "Stillwater, Ok",
-      "lat": 36.0278,
-      "lng": -96.985,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Stillwater, Ok"
     },
     {
-      "id": 310593104,
+      "id": "310593104",
       "callsign": "KD5FIP",
       "tx": "434.8500",
       "rx": "434.8500",
-      "colorcode": 1,
-      "city": "Preston, OK",
-      "lat": 35.6975,
-      "lng": -95.9981,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Preston, OK"
     },
     {
-      "id": 3114956,
+      "id": "3114956",
       "callsign": "KD5JAY",
       "tx": "442.0000",
       "rx": "447.0000",
-      "colorcode": 1,
-      "city": "Gentry, EM26rh",
-      "lat": 36.3049,
-      "lng": -94.529,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Gentry, EM26rh"
     },
     {
-      "id": 3140395,
+      "id": "3140395",
       "callsign": "KD5MUY",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Bartlesville OK",
-      "lat": 36.74729,
-      "lng": -95.98079,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Bartlesville OK"
     },
     {
-      "id": 314026001,
+      "id": "314026001",
       "callsign": "KD5TDK",
       "tx": "443.4000",
       "rx": "448.4000",
-      "colorcode": 1,
-      "city": "Duncan",
-      "lat": 34.98,
-      "lng": -97.56,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Duncan"
     },
     {
-      "id": 322568201,
+      "id": "322568201",
       "callsign": "KD5WUB",
       "tx": "434.0000",
       "rx": "427.0000",
-      "colorcode": 1,
-      "city": "Owasso, OK",
-      "lat": 36.26926,
-      "lng": -95.8516,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Owasso, OK"
     },
     {
-      "id": 3221696,
+      "id": "3221696",
       "callsign": "KE0RJL",
       "tx": "439.5500",
       "rx": "444.5500",
-      "colorcode": 1,
-      "city": "MWC, EM15hl",
-      "lat": 35.4632,
-      "lng": -97.4045,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "MWC, EM15hl"
     },
     {
-      "id": 322659601,
+      "id": "322659601",
       "callsign": "KE5LSK",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Iowa Park TX",
-      "lat": 33.96,
-      "lng": -98.68,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Iowa Park TX"
     },
     {
-      "id": 318173201,
+      "id": "318173201",
       "callsign": "KE5RHJ",
       "tx": "431.7350",
       "rx": "431.7350",
-      "colorcode": 1,
-      "city": "Amarillo, Texas  DM9",
-      "lat": 35.17557,
-      "lng": -101.862,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Amarillo, Texas  DM9"
     },
     {
-      "id": 318173202,
+      "id": "318173202",
       "callsign": "KE5RHJ",
       "tx": "434.4500",
       "rx": "439.4500",
-      "colorcode": 1,
-      "city": "Amarillo Texas, DM95",
-      "lat": 35.1756,
-      "lng": -101.862,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Amarillo Texas, DM95"
     },
     {
-      "id": 3154923,
+      "id": "3154923",
       "callsign": "KE5UIT",
       "tx": "446.5250",
       "rx": "446.5250",
-      "colorcode": 1,
-      "city": "Westville OK",
-      "lat": 35.99259,
-      "lng": -94.568,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Westville OK"
     },
     {
-      "id": 314006002,
+      "id": "314006002",
       "callsign": "KE5WPH",
       "tx": "436.6000",
       "rx": "436.6000",
-      "colorcode": 1,
-      "city": "Bartlesville, Ok USA",
-      "lat": 36.743,
-      "lng": -95.976,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Bartlesville, Ok USA"
     },
     {
-      "id": 3123849,
+      "id": "3123849",
       "callsign": "KE5WXL",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Ardmore OK",
-      "lat": 34.1743,
-      "lng": -97.1436,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Ardmore OK"
     },
     {
-      "id": 3194594,
+      "id": "3207888",
+      "callsign": "KF0QAE",
+      "tx": "438.5000",
+      "rx": "438.5000",
+      "colorcode": "1",
+      "city": "Muldrow, United Stat"
+    },
+    {
+      "id": "3194594",
       "callsign": "KF4UXZ",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Sheppard AFB TX",
-      "lat": 33.9686,
-      "lng": -98.51069,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Sheppard AFB TX"
     },
     {
-      "id": 3158939,
-      "callsign": "KF5WFX",
-      "tx": "446.3000",
-      "rx": "446.3000",
-      "colorcode": 6,
-      "city": "Amarillo. Tx",
-      "lat": 35.1059,
-      "lng": -101.8351,
-      "status": 4,
-      "lastSeen": "2026-08-23 21:54:27"
-    },
-    {
-      "id": 3171760,
+      "id": "3171760",
       "callsign": "KF5WRO",
       "tx": "446.5250",
       "rx": "446.5250",
-      "colorcode": 1,
-      "city": "Oklahoma City OK",
-      "lat": 35.4676,
-      "lng": -97.5164,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Oklahoma City OK"
     },
     {
-      "id": 314011125,
+      "id": "314011125",
       "callsign": "KF5XK",
       "tx": "446.9000",
       "rx": "446.9000",
-      "colorcode": 1,
-      "city": "Broken Arrow, OK USA",
-      "lat": 36.078,
-      "lng": -95.778,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Broken Arrow, OK USA"
     },
     {
-      "id": 320852801,
+      "id": "320852801",
       "callsign": "KF5YEP",
       "tx": "433.0250",
       "rx": "438.0250",
-      "colorcode": 10,
-      "city": "Edmond, Oklahoma, US",
-      "lat": 35.64802,
-      "lng": -97.5239,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "10",
+      "city": "Edmond, Oklahoma, US"
     },
     {
-      "id": 3187927,
+      "id": "3187927",
       "callsign": "KF5YYV",
       "tx": "439.0000",
       "rx": "439.0000",
-      "colorcode": 1,
-      "city": "Edmond",
-      "lat": 35.3958,
-      "lng": -97.4781,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Edmond"
     },
     {
-      "id": 319904702,
+      "id": "319904702",
       "callsign": "KF7QFL",
       "tx": "446.5250",
       "rx": "446.5250",
-      "colorcode": 1,
-      "city": "OK, USA",
-      "lat": 36.5937,
-      "lng": -94.76909,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "OK, USA"
     },
     {
-      "id": 320767501,
+      "id": "320767501",
       "callsign": "KG5AMD",
       "tx": "439.4500",
       "rx": "439.4500",
-      "colorcode": 1,
-      "city": "Wichita Falls,Em03rv",
-      "lat": 33.8654,
-      "lng": -98.5252,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Wichita Falls,Em03rv"
     },
     {
-      "id": 3181114,
+      "id": "3181114",
       "callsign": "KG5DGO",
       "tx": "434.3000",
       "rx": "434.3000",
-      "colorcode": 1,
-      "city": "TEMPLE, EM04UG",
-      "lat": 34.27,
-      "lng": -98.262,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "TEMPLE, EM04UG"
     },
     {
-      "id": 3140276,
+      "id": "3140276",
       "callsign": "KG5DIR",
       "tx": "434.7500",
       "rx": "439.7500",
-      "colorcode": 1,
-      "city": "Temple, EM04vg",
-      "lat": 34.26799,
-      "lng": -98.24098,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Temple, EM04vg"
     },
     {
-      "id": 3202152,
+      "id": "3202152",
       "callsign": "KG5HWE",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Ponca City OK",
-      "lat": 36.652,
-      "lng": -97.0315,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Ponca City OK"
     },
     {
-      "id": 316521501,
-      "callsign": "KG5LXV",
-      "tx": "446.1000",
-      "rx": "446.1000",
-      "colorcode": 1,
-      "city": "Oklahoma City OK",
-      "lat": 35.4676,
-      "lng": -97.5164,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
-    },
-    {
-      "id": 316521502,
-      "callsign": "KG5LXV",
-      "tx": "446.5500",
-      "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Oklahoma City OK",
-      "lat": 35.4676,
-      "lng": -97.5164,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
-    },
-    {
-      "id": 316521503,
-      "callsign": "KG5LXV",
-      "tx": "446.1750",
-      "rx": "446.1750",
-      "colorcode": 1,
-      "city": "Oklahoma City OK",
-      "lat": 35.4676,
-      "lng": -97.5164,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
-    },
-    {
-      "id": 3213889,
+      "id": "3213889",
       "callsign": "KG5RYN",
       "tx": "439.0000",
       "rx": "439.0000",
-      "colorcode": 1,
-      "city": "Hooker",
-      "lat": 36.83,
-      "lng": -101.43,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Hooker"
     },
     {
-      "id": 3130979,
+      "id": "3130979",
       "callsign": "KI5DIT",
       "tx": "443.6000",
       "rx": "448.6000",
-      "colorcode": 1,
-      "city": "Perkins, Ok.",
-      "lat": 35.58,
-      "lng": -97.01,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Perkins, Ok."
     },
     {
-      "id": 3167732,
+      "id": "3167732",
       "callsign": "KI5GBQ",
       "tx": "432.2500",
       "rx": "432.2500",
-      "colorcode": 1,
-      "city": "Kingfisher",
-      "lat": 36,
-      "lng": -98,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Kingfisher"
     },
     {
-      "id": 313558,
+      "id": "313558",
       "callsign": "KI5GXD",
       "tx": "145.3100",
       "rx": "144.7100",
-      "colorcode": 1,
-      "city": "Weatherford, OK",
-      "lat": 35.52619,
-      "lng": -98.7076,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Weatherford, OK"
     },
     {
-      "id": 3220447,
+      "id": "3220447",
       "callsign": "KI5HCR",
       "tx": "439.0000",
       "rx": "434.0000",
-      "colorcode": 1,
-      "city": "CHOCTAW",
-      "lat": 35.4807,
-      "lng": -97.2584,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "CHOCTAW"
     },
     {
-      "id": 3193374,
+      "id": "3193374",
       "callsign": "KI5IVD",
       "tx": "442.5000",
       "rx": "447.5000",
-      "colorcode": 1,
-      "city": "DUNCAN, EM14AM",
-      "lat": 34.5154,
-      "lng": -97.9802,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "DUNCAN, EM14AM"
     },
     {
-      "id": 3174032,
+      "id": "3174032",
       "callsign": "KI5KFN",
       "tx": "446.5250",
       "rx": "446.5250",
-      "colorcode": 1,
-      "city": "TULSA",
-      "lat": 36.1759,
-      "lng": -95.8993,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "TULSA"
     },
     {
-      "id": 3175941,
+      "id": "3175941",
       "callsign": "KI5NHD",
       "tx": "432.7000",
       "rx": "432.7000",
-      "colorcode": 1,
-      "city": "Woodward, OK",
-      "lat": 36.4411,
-      "lng": -99.4292,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Woodward, OK"
     },
     {
-      "id": 316431901,
+      "id": "316431901",
       "callsign": "KI5OX",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Westville, OK",
-      "lat": 35.9926,
-      "lng": -94.568,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Westville, OK"
     },
     {
-      "id": 3204667,
+      "id": "3204667",
       "callsign": "KI5THV",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Checotah, OK",
-      "lat": 35.4646,
-      "lng": -95.5293,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Checotah, OK"
     },
     {
-      "id": 318909903,
+      "id": "318909903",
       "callsign": "KI5TKD",
       "tx": "440.0000",
       "rx": "440.0000",
-      "colorcode": 1,
-      "city": "Nicoma Park, EM15il",
-      "lat": 35.48952,
-      "lng": -97.32827,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Nicoma Park, EM15il"
     },
     {
-      "id": 319251701,
+      "id": "319251701",
       "callsign": "KI5VAG",
       "tx": "433.6000",
       "rx": "438.6000",
-      "colorcode": 1,
-      "city": "Tulsa, EM16xb",
-      "lat": 36.0122,
-      "lng": -96.0472,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Tulsa, EM16xb"
     },
     {
-      "id": 319251702,
+      "id": "319251702",
       "callsign": "KI5VAG",
       "tx": "145.5100",
       "rx": "145.5100",
-      "colorcode": 1,
-      "city": "Tulsa, EM16xb",
-      "lat": 36.0122,
-      "lng": -96.0472,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Tulsa, EM16xb"
     },
     {
-      "id": 319251703,
+      "id": "319251703",
       "callsign": "KI5VAG",
       "tx": "438.8000",
       "rx": "438.8000",
-      "colorcode": 1,
-      "city": "Tulsa, EM16xb",
-      "lat": 36.0122,
-      "lng": -96.0472,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Tulsa, EM16xb"
     },
     {
-      "id": 319186801,
+      "id": "319186801",
       "callsign": "KI5VMF",
       "tx": "434.5000",
       "rx": "447.0000",
-      "colorcode": 1,
-      "city": "Moore, OK",
-      "lat": 35.327,
-      "lng": -97.4628,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Moore, OK"
     },
     {
-      "id": 320175401,
+      "id": "321691702",
+      "callsign": "KI5WTH",
+      "tx": "433.0000",
+      "rx": "433.0000",
+      "colorcode": "1",
+      "city": "Tulsa, Oklahoma"
+    },
+    {
+      "id": "320175401",
       "callsign": "KI5YWF",
       "tx": "441.6500",
       "rx": "441.6500",
-      "colorcode": 1,
-      "city": "Oklahoma City EM15fm",
-      "lat": 35.5087,
-      "lng": -97.5789,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Oklahoma City EM15fm"
     },
     {
-      "id": 319726001,
+      "id": "320175402",
+      "callsign": "KI5YWF",
+      "tx": "445.0000",
+      "rx": "438.8000",
+      "colorcode": "1",
+      "city": "OklahomaCity,OK EM15"
+    },
+    {
+      "id": "319726001",
       "callsign": "KI5ZMB",
       "tx": "439.4500",
       "rx": "434.4500",
-      "colorcode": 1,
-      "city": "Broken Arrow, EM26ca",
-      "lat": 36.0255,
-      "lng": -95.8002,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Broken Arrow, EM26ca"
     },
     {
-      "id": 320684401,
+      "id": "320684401",
       "callsign": "KJ5CHD",
       "tx": "432.1250",
       "rx": "432.1250",
-      "colorcode": 1,
-      "city": "Newcastle EM15ef",
-      "lat": 35.2025,
-      "lng": -97.4835,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Newcastle EM15ef"
     },
     {
-      "id": 3132858,
+      "id": "3132858",
       "callsign": "KJ5CRW",
       "tx": "146.6200",
       "rx": "146.6200",
-      "colorcode": 1,
-      "city": "IDABEL",
-      "lat": 33.89498,
-      "lng": -94.82511,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "IDABEL"
     },
     {
-      "id": 3206503,
+      "id": "3206151",
+      "callsign": "KJ5CSG",
+      "tx": "446.5500",
+      "rx": "446.5500",
+      "colorcode": "1",
+      "city": "McAlester,EM24fv"
+    },
+    {
+      "id": "320490601",
+      "callsign": "KJ5DWY",
+      "tx": "431.8000",
+      "rx": "431.8000",
+      "colorcode": "1",
+      "city": "Coweta, EM25ew"
+    },
+    {
+      "id": "3206503",
       "callsign": "KJ5EWC",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Edmond OK",
-      "lat": 35.632,
-      "lng": -97.4355,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Edmond OK"
     },
     {
-      "id": 320951610,
+      "id": "320951610",
       "callsign": "KJ5FTE",
       "tx": "439.5000",
       "rx": "439.5000",
-      "colorcode": 1,
-      "city": "Oklahoma City, EM15f",
-      "lat": 35.5038,
-      "lng": -97.548,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Oklahoma City, EM15f"
     },
     {
-      "id": 3216358,
+      "id": "3216358",
       "callsign": "KJ5GEY",
       "tx": "433.3000",
       "rx": "433.3000",
-      "colorcode": 1,
-      "city": "Indian Country",
-      "lat": 35.46889,
-      "lng": -97.5195,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Indian Country"
     },
     {
-      "id": 3224166,
-      "callsign": "KJ5HEW",
-      "tx": "438.8000",
-      "rx": "438.8000",
-      "colorcode": 1,
-      "city": "Moore, OK",
-      "lat": 35.3395,
-      "lng": -97.4867,
-      "status": 4,
-      "lastSeen": "2026-08-23 02:15:08"
-    },
-    {
-      "id": 3150394,
+      "id": "3150394",
       "callsign": "KJ5HHA",
       "tx": "146.6200",
       "rx": "146.6200",
-      "colorcode": 1,
-      "city": "Valliant, Oklahoma",
-      "lat": 34.00352,
-      "lng": -95.09375,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Valliant, Oklahoma"
     },
     {
-      "id": 3103554,
-      "callsign": "KJ5IUW",
-      "tx": "433.4500",
-      "rx": "438.4500",
-      "colorcode": 1,
-      "city": "FAIRAX",
-      "lat": 36.5736,
-      "lng": -96.69609,
-      "status": 3,
-      "lastSeen": "2026-08-23 14:31:22"
+      "id": "321204003",
+      "callsign": "KJ5JBX",
+      "tx": "441.5000",
+      "rx": "446.5000",
+      "colorcode": "1",
+      "city": "Owasso, OK"
     },
     {
-      "id": 3215438,
+      "id": "3215438",
       "callsign": "KJ5JMR",
       "tx": "438.7000",
       "rx": "438.7000",
-      "colorcode": 1,
-      "city": "Newcastle, United St",
-      "lat": 35.247,
-      "lng": -97.6,
-      "status": 4,
-      "lastSeen": "2026-08-23 23:41:04"
+      "colorcode": "1",
+      "city": "Newcastle, United St"
     },
     {
-      "id": 321581401,
+      "id": "321581401",
       "callsign": "KJ5KUJ",
       "tx": "440.5000",
       "rx": "440.5000",
-      "colorcode": 1,
-      "city": "Town, L0C4T0R",
-      "lat": 35.5223,
-      "lng": -97.60119,
-      "status": 4,
-      "lastSeen": "2026-08-23 20:07:13"
+      "colorcode": "1",
+      "city": "Town, L0C4T0R"
     },
     {
-      "id": 3224475,
-      "callsign": "KJ5LBP",
-      "tx": "431.1500",
-      "rx": "431.1500",
-      "colorcode": 1,
-      "city": "Arcadia, OK",
-      "lat": 35.664,
-      "lng": -97.1997,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
-    },
-    {
-      "id": 312219701,
+      "id": "312219701",
       "callsign": "KJ5LKJ",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Fairfax, OK",
-      "lat": 36.5723,
-      "lng": -96.7068,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Fairfax, OK"
     },
     {
-      "id": 321850701,
+      "id": "321850701",
       "callsign": "KJ5LTC",
       "tx": "431.1500",
       "rx": "431.1500",
-      "colorcode": 6,
-      "city": "Town, L0C4T0R",
-      "lat": 36.1021,
-      "lng": -97.0636,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "6",
+      "city": "Town, L0C4T0R"
     },
     {
-      "id": 3218805,
+      "id": "3218805",
       "callsign": "KJ5MEY",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Broken Arrow OK",
-      "lat": 36.0976,
-      "lng": -95.807,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Broken Arrow OK"
     },
     {
-      "id": 321927701,
+      "id": "321927701",
       "callsign": "KJ5MPH",
       "tx": "439.5500",
       "rx": "433.5500",
-      "colorcode": 1,
-      "city": "Oklahoma City, OK",
-      "lat": 35.443,
-      "lng": -97.5955,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Oklahoma City, OK"
     },
     {
-      "id": 3220222,
+      "id": "3220222",
       "callsign": "KJ5NEV",
       "tx": "434.7000",
       "rx": "439.7000",
-      "colorcode": 1,
-      "city": "Oklahoma City",
-      "lat": 35.4819,
-      "lng": -97.5085,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Oklahoma City"
     },
     {
-      "id": 3222457,
+      "id": "3222457",
       "callsign": "KJ5OOK",
       "tx": "433.5555",
       "rx": "433.5555",
-      "colorcode": 1,
-      "city": "Oklahoma City",
-      "lat": 35.48109,
-      "lng": -97.5622,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Oklahoma City"
     },
     {
-      "id": 3214802,
+      "id": "3214802",
       "callsign": "KJ5YZ",
       "tx": "438.8000",
       "rx": "438.8000",
-      "colorcode": 1,
-      "city": "Lindsay, OK",
-      "lat": 34,
-      "lng": -97,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Lindsay, OK"
     },
     {
-      "id": 3114900,
+      "id": "3114900",
       "callsign": "KL7MA",
       "tx": "432.8500",
       "rx": "432.8500",
-      "colorcode": 1,
-      "city": "Perry, Oklahoma",
-      "lat": 36,
-      "lng": -97,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Perry, Oklahoma"
     },
     {
-      "id": 3194416,
+      "id": "3194416",
       "callsign": "KM4QKI",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Edmond, OK",
-      "lat": 35.65,
-      "lng": -97.47,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Edmond, OK"
     },
     {
-      "id": 313045,
+      "id": "313045",
       "callsign": "KM5CL",
       "tx": "442.8250",
       "rx": "447.8250",
-      "colorcode": 1,
-      "city": "Maud, OK",
-      "lat": 35.11818,
-      "lng": -96.74748,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Maud, OK"
     },
     {
-      "id": 318460001,
+      "id": "318460001",
       "callsign": "KO4TDB",
       "tx": "441.0000",
       "rx": "441.0000",
-      "colorcode": 1,
-      "city": "Blanchard, ok",
-      "lat": 35.06747,
-      "lng": -97.68337,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Blanchard, ok"
     },
     {
-      "id": 310973,
+      "id": "310973",
       "callsign": "KP4DJT",
       "tx": "443.0250",
       "rx": "448.0250",
-      "colorcode": 7,
-      "city": "Edmond OK",
-      "lat": 35.61161,
-      "lng": -97.52494,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "7",
+      "city": "Edmond OK"
     },
     {
-      "id": 313060,
+      "id": "313060",
       "callsign": "KP4DJT",
       "tx": "424.0000",
       "rx": "429.0000",
-      "colorcode": 7,
-      "city": "Edmond OK",
-      "lat": 35.6116,
-      "lng": -97.5249,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "7",
+      "city": "Edmond OK"
     },
     {
-      "id": 314059822,
+      "id": "314059822",
       "callsign": "KP4DJT",
       "tx": "424.5125",
       "rx": "429.5125",
-      "colorcode": 1,
-      "city": "Portable",
-      "lat": 35.61,
-      "lng": -97.51999,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Portable"
     },
     {
-      "id": 3224364,
+      "id": "3224364",
       "callsign": "KR4LXZ",
       "tx": "443.0250",
       "rx": "443.0250",
-      "colorcode": 1,
-      "city": "Aberdeen,NC",
-      "lat": 36.2757,
-      "lng": -94.6758,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Aberdeen,NC"
     },
     {
-      "id": 3220315,
+      "id": "3220315",
       "callsign": "KU5KW",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Sapulpa Ok",
-      "lat": 36.0496,
-      "lng": -95.8858,
-      "status": 4,
-      "lastSeen": "2026-08-23 14:36:15"
+      "colorcode": "1",
+      "city": "Sapulpa Ok"
     },
     {
-      "id": 313046,
+      "id": "313046",
       "callsign": "KW5CCC",
       "tx": "442.7500",
       "rx": "447.7500",
-      "colorcode": 3,
-      "city": "Seminole, OK",
-      "lat": 35.34895,
-      "lng": -96.62197,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "3",
+      "city": "Seminole, OK"
     },
     {
-      "id": 314477,
+      "id": "314477",
       "callsign": "KX5MOT Rpt",
       "tx": "444.6750",
       "rx": "449.6750",
-      "colorcode": 5,
-      "city": "Chandler",
-      "lat": 35.74922,
-      "lng": -96.88087,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "5",
+      "city": "Chandler"
     },
     {
-      "id": 315075,
+      "id": "315075",
       "callsign": "N0DJR",
       "tx": "439.9875",
       "rx": "439.9875",
-      "colorcode": 1,
-      "city": "Lincoln, Arkansas",
-      "lat": 35.9502,
-      "lng": -94.41,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Lincoln, Arkansas"
     },
     {
-      "id": 3190607,
+      "id": "3190607",
       "callsign": "N0ESB",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Newcastle, OK",
-      "lat": 35.2715,
-      "lng": -97.6028,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Newcastle, OK"
     },
     {
-      "id": 316494605,
+      "id": "316494605",
       "callsign": "N5ABN",
       "tx": "443.4500",
       "rx": "448.4500",
-      "colorcode": 1,
-      "city": "Chandler, Oklahoma",
-      "lat": 35.7031,
-      "lng": -96.9572,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Chandler, Oklahoma"
     },
     {
-      "id": 3140214,
+      "id": "3140214",
       "callsign": "N5CEL",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Owasso, OK",
-      "lat": 36.2861,
-      "lng": -95.8316,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Owasso, OK"
     },
     {
-      "id": 312748,
+      "id": "312748",
       "callsign": "N5CH",
       "tx": "147.2250",
       "rx": "147.8250",
-      "colorcode": 1,
-      "city": "Elk City",
-      "lat": 35.45988,
-      "lng": -99.45874,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Elk City"
     },
     {
-      "id": 3163634,
+      "id": "3163634",
       "callsign": "N5DHG",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Wichita Falls, TX",
-      "lat": 33.8684,
-      "lng": -98.514,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Wichita Falls, TX"
     },
     {
-      "id": 318611901,
+      "id": "318611901",
       "callsign": "N5DMK",
       "tx": "439.1000",
       "rx": "439.1000",
-      "colorcode": 1,
-      "city": "Tulsa, OK",
-      "lat": 36.129,
-      "lng": -95.943,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tulsa, OK"
     },
     {
-      "id": 3173472,
+      "id": "3173472",
       "callsign": "N5JRO",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Gruver TX",
-      "lat": 36.26499,
-      "lng": -101.4063,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Gruver TX"
     },
     {
-      "id": 3174421,
+      "id": "3174421",
       "callsign": "N5MAK",
       "tx": "446.5250",
       "rx": "446.5250",
-      "colorcode": 1,
-      "city": "Tuttle EM15ch",
-      "lat": 35.31037,
-      "lng": -97.79583,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tuttle EM15ch"
     },
     {
-      "id": 3100849,
+      "id": "3100849",
       "callsign": "N5MMK",
       "tx": "439.1000",
       "rx": "439.1000",
-      "colorcode": 1,
-      "city": "Tulsa, OK",
-      "lat": 36.067,
-      "lng": -95.898,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tulsa, OK"
     },
     {
-      "id": 314016,
+      "id": "314016",
       "callsign": "N5MS - Norman",
       "tx": "443.8250",
       "rx": "448.8250",
-      "colorcode": 1,
-      "city": "Norman",
-      "lat": 35.20927,
-      "lng": -97.44735,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Norman"
     },
     {
-      "id": 314033701,
+      "id": "314033701",
       "callsign": "N5NOQ",
       "tx": "438.6000",
       "rx": "438.6000",
-      "colorcode": 1,
-      "city": "Edmond",
-      "lat": 35.69886,
-      "lng": -97.51582,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Edmond"
     },
     {
-      "id": 3220985,
+      "id": "3220985",
       "callsign": "N5NTU",
       "tx": "441.5000",
       "rx": "441.5000",
-      "colorcode": 1,
-      "city": "Tulsa, OK",
-      "lat": 36.0496,
-      "lng": -95.8858,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tulsa, OK"
     },
     {
-      "id": 316723813,
+      "id": "316723810",
       "callsign": "N5OBC",
       "tx": "433.3000",
       "rx": "433.3000",
-      "colorcode": 0,
-      "city": "Sand Springs, OK",
-      "lat": 36.1921,
-      "lng": -96.2138,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "0",
+      "city": "Sand Springs, OK"
     },
     {
-      "id": 3179664,
-      "callsign": "N5OTV",
-      "tx": "446.5500",
-      "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Miami, OK",
-      "lat": 36.8818,
-      "lng": -94.8717,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "id": "316723813",
+      "callsign": "N5OBC",
+      "tx": "433.3000",
+      "rx": "433.3000",
+      "colorcode": "0",
+      "city": "Sand Springs, OK"
     },
     {
-      "id": 314004,
+      "id": "314004",
       "callsign": "N5QP-OK-MKO",
       "tx": "442.1250",
       "rx": "447.1250",
-      "colorcode": 1,
-      "city": "NE of Fort Gibson",
-      "lat": 35.84972,
-      "lng": -95.17442,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "NE of Fort Gibson"
     },
     {
-      "id": 3208332,
+      "id": "3208332",
       "callsign": "N5TRG",
       "tx": "444.7500",
       "rx": "449.7500",
-      "colorcode": 7,
-      "city": "Wichita Falls, TX  E",
-      "lat": 33.945,
-      "lng": -98.545,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "7",
+      "city": "Wichita Falls, TX  E"
     },
     {
-      "id": 320833220,
+      "id": "320833220",
       "callsign": "N5TRG",
       "tx": "449.7500",
       "rx": "449.7500",
-      "colorcode": 1,
-      "city": "Wichita Falls, Texas",
-      "lat": 33.82,
-      "lng": -98.48999,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Wichita Falls, Texas"
     },
     {
-      "id": 3146137,
+      "id": "3146137",
       "callsign": "N5TYO",
       "tx": "446.5250",
       "rx": "446.5250",
-      "colorcode": 1,
-      "city": "Edmond, OK",
-      "lat": 35.6528,
-      "lng": -97.4781,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Edmond, OK"
     },
     {
-      "id": 3116792,
+      "id": "3116792",
       "callsign": "N5WGA",
       "tx": "441.0000",
       "rx": "441.0000",
-      "colorcode": 1,
-      "city": "VALLIANT,OK",
-      "lat": 34,
-      "lng": -95.12999,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "VALLIANT,OK"
     },
     {
-      "id": 314043901,
+      "id": "314043901",
       "callsign": "N5YEI",
       "tx": "438.5000",
       "rx": "438.5000",
-      "colorcode": 1,
-      "city": "Jay, OK",
-      "lat": 36.3708,
-      "lng": -94.7304,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Jay, OK"
     },
     {
-      "id": 313523,
+      "id": "313523",
       "callsign": "N5ZQ",
       "tx": "424.5000",
       "rx": "429.5000",
-      "colorcode": 1,
-      "city": "Guthrie, OK",
-      "lat": 35.77877,
-      "lng": -97.39926,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Guthrie, OK"
     },
     {
-      "id": 314052811,
+      "id": "314052811",
       "callsign": "N6YSC",
       "tx": "433.8000",
       "rx": "433.8000",
-      "colorcode": 1,
-      "city": "Yukon, OK, EM15dn",
-      "lat": 35.34,
-      "lng": -97.43,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Yukon, OK, EM15dn"
     },
     {
-      "id": 314113401,
+      "id": "314113401",
       "callsign": "N7DOD",
       "tx": "432.9000",
       "rx": "432.9000",
-      "colorcode": 1,
-      "city": "Lawton, OK EM04so",
-      "lat": 34.6128,
-      "lng": -98.4703,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Lawton, OK EM04so"
     },
     {
-      "id": 314113402,
+      "id": "314113402",
       "callsign": "N7DOD",
       "tx": "438.7000",
       "rx": "438.7000",
-      "colorcode": 2,
-      "city": "Lawton, OK USA",
-      "lat": 34.602,
-      "lng": -98.379,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "2",
+      "city": "Lawton, OK USA"
     },
     {
-      "id": 314113404,
+      "id": "314113404",
       "callsign": "N7DOD",
       "tx": "438.0000",
       "rx": "438.0000",
-      "colorcode": 4,
-      "city": "Lawton, OK USA",
-      "lat": 34.604,
-      "lng": -98.375,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "4",
+      "city": "Lawton, OK USA"
     },
     {
-      "id": 3158702,
+      "id": "3158702",
       "callsign": "N7JAG",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Holliday TX",
-      "lat": 33.8162,
-      "lng": -98.6951,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Holliday TX"
     },
     {
-      "id": 3147959,
-      "callsign": "N7WFK",
-      "tx": "438.1600",
-      "rx": "438.1600",
-      "colorcode": 1,
-      "city": "Yukon, EM15DK",
-      "lat": 35.4971,
-      "lng": -97.733,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
-    },
-    {
-      "id": 314891255,
+      "id": "314891255",
       "callsign": "NA5V",
       "tx": "441.5500",
       "rx": "441.5500",
-      "colorcode": 1,
-      "city": "Fairview, TX",
-      "lat": 33.73329,
-      "lng": -95.3999,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Fairview, TX"
     },
     {
-      "id": 3209615,
+      "id": "3209615",
       "callsign": "NB5Z",
       "tx": "433.0250",
       "rx": "433.0250",
-      "colorcode": 1,
-      "city": "Grandfield, Okla",
-      "lat": 34.223,
-      "lng": -98.681,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Grandfield, Okla"
     },
     {
-      "id": 317306602,
+      "id": "317306602",
       "callsign": "NZ4B",
       "tx": "441.0750",
       "rx": "441.0750",
-      "colorcode": 1,
-      "city": "Locust, NC USA",
-      "lat": 35.4399,
-      "lng": -97.6999,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Locust, NC USA"
     },
     {
-      "id": 3204921,
+      "id": "3216621",
+      "callsign": "W3AWX",
+      "tx": "446.5500",
+      "rx": "446.5500",
+      "colorcode": "1",
+      "city": "Canyon TX"
+    },
+    {
+      "id": "3204921",
       "callsign": "W4IPD",
       "tx": "431.1500",
       "rx": "431.1500",
-      "colorcode": 1,
-      "city": "Edmond, OK",
-      "lat": 35.7511,
-      "lng": -97.4583,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Edmond, OK"
     },
     {
-      "id": 3140175,
+      "id": "3140175",
       "callsign": "W4NFD",
       "tx": "431.1500",
       "rx": "431.1500",
-      "colorcode": 3,
-      "city": "Porum, OK",
-      "lat": 35.3324,
-      "lng": -95.2934,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "3",
+      "city": "Porum, OK"
     },
     {
-      "id": 313883,
+      "id": "313883",
       "callsign": "W5AOK",
       "tx": "444.8750",
       "rx": "449.8750",
-      "colorcode": 1,
-      "city": "Woodward , OK",
-      "lat": 36.40281,
-      "lng": -99.4281,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Woodward , OK"
     },
     {
-      "id": 3140787,
+      "id": "3140787",
       "callsign": "W5BE",
       "tx": "445.6750",
       "rx": "445.6750",
-      "colorcode": 10,
-      "city": "Ponca City, Oklahoma",
-      "lat": 36.7138,
-      "lng": -97.069,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "10",
+      "city": "Ponca City, Oklahoma"
     },
     {
-      "id": 3221008,
+      "id": "3221008",
       "callsign": "W5BE",
       "tx": "444.6000",
       "rx": "449.6000",
-      "colorcode": 10,
-      "city": "Ponca City, Oklahoma",
-      "lat": 36.7138,
-      "lng": -97.069,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "10",
+      "city": "Ponca City, Oklahoma"
     },
     {
-      "id": 314043701,
+      "id": "314043701",
       "callsign": "W5BM",
       "tx": "445.9500",
       "rx": "445.9500",
-      "colorcode": 1,
-      "city": "Claremore OK, EM26eh",
-      "lat": 36.31309,
-      "lng": -95.6377,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Claremore OK, EM26eh"
     },
     {
-      "id": 314837031,
+      "id": "314837031",
       "callsign": "W5CBT",
       "tx": "447.1250",
       "rx": "447.1250",
-      "colorcode": 1,
-      "city": "Denison T, United St",
-      "lat": 33.718,
-      "lng": -96.509,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Denison T, United St"
     },
     {
-      "id": 314014101,
+      "id": "314014101",
       "callsign": "W5CGP",
       "tx": "441.6500",
       "rx": "441.6500",
-      "colorcode": 1,
-      "city": "Oklahoma City,OK EM1",
-      "lat": 35.52375,
-      "lng": -97.57283,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Oklahoma City,OK EM1"
     },
     {
-      "id": 315048201,
+      "id": "315048201",
       "callsign": "W5DBJ",
       "tx": "447.5950",
       "rx": "447.5950",
-      "colorcode": 1,
-      "city": "Portales NM, DM84ie",
-      "lat": 34,
-      "lng": -103,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Portales NM, DM84ie"
     },
     {
-      "id": 314012,
+      "id": "314012",
       "callsign": "W5GDL-OKC DT",
       "tx": "443.2250",
       "rx": "448.2250",
-      "colorcode": 1,
-      "city": "Oklahoma City",
-      "lat": 35.47237,
-      "lng": -97.51602,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Oklahoma City"
     },
     {
-      "id": 314943,
+      "id": "314943",
       "callsign": "W5HZZ",
       "tx": "444.7500",
       "rx": "449.7500",
-      "colorcode": 1,
-      "city": "Ponca City, Oklahoma",
-      "lat": 36.68963,
-      "lng": -97.16855,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Ponca City, Oklahoma"
     },
     {
-      "id": 314005,
+      "id": "314005",
       "callsign": "W5IAS",
       "tx": "442.4750",
       "rx": "447.4750",
-      "colorcode": 2,
-      "city": "Tulsa",
-      "lat": 36.11687,
-      "lng": -96.02445,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "2",
+      "city": "Tulsa"
     },
     {
-      "id": 314008,
+      "id": "314008",
       "callsign": "W5IAS",
       "tx": "444.4500",
       "rx": "449.4500",
-      "colorcode": 1,
-      "city": "Mannford",
-      "lat": 36.12453,
-      "lng": -96.35995,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Mannford"
     },
     {
-      "id": 314010,
+      "id": "314010",
       "callsign": "W5IAS",
       "tx": "444.8500",
       "rx": "449.8500",
-      "colorcode": 1,
-      "city": "Mounds",
-      "lat": 35.85069,
-      "lng": -96.12797,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Mounds"
     },
     {
-      "id": 314078902,
+      "id": "314078902",
       "callsign": "W5JHC",
       "tx": "434.8500",
       "rx": "434.8500",
-      "colorcode": 1,
-      "city": "Owasso, EM26CG",
-      "lat": 36.29033,
-      "lng": -95.81433,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Owasso, EM26CG"
     },
     {
-      "id": 3170563,
+      "id": "3170563",
       "callsign": "W5NDN",
       "tx": "433.0950",
       "rx": "433.0950",
-      "colorcode": 1,
-      "city": "Tulsa, Oklahoma, Em1",
-      "lat": 36.08,
-      "lng": -96,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tulsa, Oklahoma, Em1"
     },
     {
-      "id": 314006,
+      "id": "314006",
       "callsign": "W5RAB",
       "tx": "442.3500",
       "rx": "447.3500",
-      "colorcode": 1,
-      "city": "Keetonville",
-      "lat": 36.32163,
-      "lng": -95.73562,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Keetonville"
     },
     {
-      "id": 314013,
+      "id": "314013",
       "callsign": "W5RAB",
       "tx": "444.4750",
       "rx": "449.4750",
-      "colorcode": 2,
-      "city": "Bartlesville",
-      "lat": 36.75837,
-      "lng": -95.93592,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "2",
+      "city": "Bartlesville"
     },
     {
-      "id": 314014,
+      "id": "314014",
       "callsign": "W5RAB",
       "tx": "443.8250",
       "rx": "448.8250",
-      "colorcode": 1,
-      "city": "Big Cabin",
-      "lat": 36.5689,
-      "lng": -95.23833,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Big Cabin"
     },
     {
-      "id": 314021,
+      "id": "314021",
       "callsign": "W5RAB",
       "tx": "443.6500",
       "rx": "448.6500",
-      "colorcode": 1,
-      "city": "Leonard",
-      "lat": 35.90427,
-      "lng": -95.81551,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Leonard"
     },
     {
-      "id": 314020,
+      "id": "314020",
       "callsign": "W5RLW-EDMD NORTH",
       "tx": "442.3250",
       "rx": "447.3250",
-      "colorcode": 1,
-      "city": "Edmond, OK",
-      "lat": 35.72722,
-      "lng": -97.48102,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Edmond, OK"
     },
     {
-      "id": 3140230,
+      "id": "3140230",
       "callsign": "W5WBB",
       "tx": "439.4500",
       "rx": "434.4500",
-      "colorcode": 1,
-      "city": "Ada",
-      "lat": 34.784,
-      "lng": -96.64859,
-      "status": 3,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Ada"
     },
     {
-      "id": 3148672,
+      "id": "3148672",
       "callsign": "WA0URJ",
       "tx": "431.1500",
       "rx": "431.1500",
-      "colorcode": 1,
-      "city": "Sherman, EM13qq",
-      "lat": 33.6767,
-      "lng": -96.616,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:16"
+      "colorcode": "1",
+      "city": "Sherman, EM13qq"
     },
     {
-      "id": 314030501,
+      "id": "314030501",
       "callsign": "WA5MA",
       "tx": "446.5500",
       "rx": "446.5500",
-      "colorcode": 1,
-      "city": "Tulsa, OK",
-      "lat": 36.1551,
-      "lng": -95.9895,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tulsa, OK"
     },
     {
-      "id": 314001003,
+      "id": "314001003",
       "callsign": "WD5ETD",
       "tx": "445.2000",
       "rx": "445.2000",
-      "colorcode": 1,
-      "city": "Tulsa, OK",
-      "lat": 36.05429,
-      "lng": -95.91673,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tulsa, OK"
     },
     {
-      "id": 312259402,
+      "id": "312259402",
       "callsign": "WG5F",
       "tx": "433.0250",
       "rx": "433.0250",
-      "colorcode": 1,
-      "city": "Tulsa, EM26bd",
-      "lat": 36.14171,
-      "lng": -95.86881,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "1",
+      "city": "Tulsa, EM26bd"
     },
     {
-      "id": 3140015,
+      "id": "3140015",
       "callsign": "WX5UIF",
       "tx": "438.6000",
       "rx": "438.6000",
-      "colorcode": 5,
-      "city": "Broken Arrow, OK",
-      "lat": 36,
-      "lng": -95,
-      "status": 4,
-      "lastSeen": "2026-08-24 00:41:15"
+      "colorcode": "5",
+      "city": "Broken Arrow, OK"
     }
   ]
 }

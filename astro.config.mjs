@@ -3,6 +3,7 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import { fetchEvent, NO_EVENT } from './src/lib/discord-event.mjs';
 import { fetchNodes } from './src/lib/aredn.mjs';
+import { fetchRepeaters } from './src/lib/brandmeister.mjs';
 
 // Stands in for the Worker's /api/* routes during `astro dev`, which otherwise
 // has no such routes. `apply: 'serve'` keeps this out of the build entirely —
@@ -14,6 +15,7 @@ function devApi() {
   const routes = {
     '/api/event': async () => (await fetchEvent()).data,
     '/api/aredn': async () => await fetchNodes(),
+    '/api/brandmeister': async () => await fetchRepeaters(),
   };
 
   return {

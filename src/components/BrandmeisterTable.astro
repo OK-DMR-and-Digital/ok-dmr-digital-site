@@ -15,7 +15,7 @@ const approxCount = data.count;
     <span class="bm-summary-text">
       <strong>Browse every Oklahoma repeater on Brandmeister</strong>
       <span class="bm-sub faint">
-        ~{approxCount} sites · fetched live from Brandmeister when you open this
+        ~{approxCount} sites · fetched live when you open this
       </span>
     </span>
   </summary>
@@ -24,7 +24,7 @@ const approxCount = data.count;
 
     <div class="bm-state" id="bm-loading">
       <span class="bm-spinner" aria-hidden="true"></span>
-      <span id="bm-loading-text">Contacting Brandmeister…</span>
+      <span id="bm-loading-text">Fetching the Oklahoma repeater list…</span>
     </div>
 
     <div class="bm-state" id="bm-error" hidden>
@@ -85,10 +85,11 @@ const approxCount = data.count;
     const root = document.getElementById('bm');
     if (!root) return;
 
-    const API = 'https://api.brandmeister.network/v2/device/';
+    // Our Worker, not Brandmeister directly. It pulls the ~9.8 MB worldwide list at
+    // the edge, filters it to Oklahoma and caches for an hour, so this fetch is a
+    // few tens of KB and the bounding box lives in one place server-side.
+    const API = '/api/brandmeister';
     const SNAPSHOT = '/brandmeister.json';
-
-    const BOX = { latMin: 33.6, latMax: 37.0, lngMin: -103.0, lngMax: -94.4 };
 
     const loading = document.getElementById('bm-loading');
     const loadingText = document.getElementById('bm-loading-text');
@@ -107,14 +108,6 @@ const approxCount = data.count;
     const show = (el) => el && (el.hidden = false);
     const hide = (el) => el && (el.hidden = true);
     const say = (msg) => loadingText && (loadingText.textContent = msg);
-
-    const inOklahoma = (r) =>
-      typeof r.lat === 'number' &&
-      typeof r.lng === 'number' &&
-      r.lat >= BOX.latMin &&
-      r.lat <= BOX.latMax &&
-      r.lng >= BOX.lngMin &&
-      r.lng <= BOX.lngMax;
 
     function render(rows) {
       const frag = document.createDocumentFragment();
@@ -146,19 +139,16 @@ const approxCount = data.count;
     }
 
     async function loadLive() {
-      say('Contacting Brandmeister…');
+      say('Fetching the Oklahoma repeater list…');
       const res = await fetch(API, { headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-      say('Downloading the repeater list…');
-      const all = await res.json();
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
 
-      say(`Filtering ${all.length.toLocaleString()} repeaters to Oklahoma…`);
-      const rows = all.filter(inOklahoma).sort((a, b) => a.callsign.localeCompare(b.callsign));
-
-      render(rows);
+      render(data.repeaters);
       if (source) source.textContent = 'Live from the Brandmeister device list';
-      return rows.length;
+      return data.repeaters.length;
     }
 
     async function loadSnapshot() {
