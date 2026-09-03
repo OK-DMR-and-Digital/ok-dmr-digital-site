@@ -137,3 +137,22 @@ export async function fetchRate(env, metric, { hours = 24, node = null } = {}) {
 
   return groupByNode(rows);
 }
+
+// The response shaping for /api/metrics, shared by the Worker and the dev
+// server (astro.config.mjs) so local development cannot drift from production.
+export async function metricsResponse(env, params) {
+  const series = params.get('series');
+  const node = params.get('node');
+  const hours = Math.min(Math.max(Number(params.get('hours')) || 24, 1), 720);
+
+  if (params.has('nodes')) return { nodes: await fetchNodes(env) };
+  if (!series) return { nodes: await fetchLatest(env, node) };
+  if (!isMetric(series)) return { error: 'unknown metric' };
+
+  return {
+    metric: series,
+    hours,
+    ...METRICS[series],
+    series: await fetchSeries(env, series, { hours, node }),
+  };
+}

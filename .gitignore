@@ -8,6 +8,9 @@ dist/
 .env.local
 .env.*.local
 
+# Local dev credentials, read by both `wrangler dev` and the astro dev server.
+.dev.vars
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

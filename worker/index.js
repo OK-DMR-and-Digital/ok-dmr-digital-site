@@ -5,13 +5,7 @@
 import { fetchEvent, NO_EVENT } from '../src/lib/discord-event.mjs';
 import { fetchNodes, OKC_BOX } from '../src/lib/aredn.mjs';
 import { fetchRepeaters, OK_BOX } from '../src/lib/brandmeister.mjs';
-import {
-  fetchLatest,
-  fetchNodes as fetchMetricNodes,
-  fetchSeries,
-  isMetric,
-  METRICS,
-} from '../src/lib/metrics.mjs';
+import { isMetric, metricsResponse } from '../src/lib/metrics.mjs';
 
 const EVENT_TTL = 600;
 const AREDN_TTL = 900;
@@ -112,26 +106,19 @@ async function handleBrandmeister(request, env, ctx) {
 async function handleMetrics(request, env, ctx) {
   const params = new URL(request.url).searchParams;
   const series = params.get('series');
-  const node = params.get('node');
-  const hours = Math.min(Math.max(Number(params.get('hours')) || 24, 1), 720);
 
+  // Checked before the cache so a bad key is never stored.
   if (series && !isMetric(series)) return json({ error: 'unknown metric' }, 0);
 
   return cached(request, ctx, METRICS_TTL, async () => {
     try {
-      if (params.has('nodes')) return json({ nodes: await fetchMetricNodes(env) }, METRICS_TTL);
-
-      if (!series) return json({ nodes: await fetchLatest(env, node) }, METRICS_TTL);
-
-      const series_ = await fetchSeries(env, series, { hours, node });
-      return json({ metric: series, hours, ...METRICS[series], series: series_ }, METRICS_TTL);
+      return json(await metricsResponse(env, params), METRICS_TTL);
     } catch (err) {
       console.error('Turso query failed:', err);
       return json({ error: 'upstream unavailable' }, 0);
     }
   });
 }
-
 
 const ROUTES = {
   '/api/event': handleEvent,

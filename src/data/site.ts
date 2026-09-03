@@ -177,6 +177,9 @@ export const nodes: {
   role: string;
   city: string;
   status: NodeStatus;
+  // Matches the `node` column in Turso, written by the ESP32 poller. Only nodes
+  // that actually report get an expandable row; the rest have nothing to show.
+  metricsNode?: string;
 }[] = [
   {
     name: 'Physical Science Building',
@@ -184,6 +187,7 @@ export const nodes: {
     role: 'Router',
     city: 'Norman',
     status: 'Deployed',
+    metricsNode: 'phy-sci-mt',
   },
   {
     name: 'Phy Sci Bldg',

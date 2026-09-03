@@ -1,5 +1,6 @@
 ---
 import { nodes } from '../data/site';
+import NodeMetrics from './NodeMetrics';
 ---
 
 <div class="node-table">
@@ -15,10 +16,32 @@ import { nodes } from '../data/site';
     </thead>
     <tbody>
       {
-        nodes.map((n) => (
+        nodes.map((n, i) => (
+          <Fragment>
           <tr class={n.status === 'Deployed' ? 'is-live' : 'is-pending'}>
             <td data-label="Node">
-              <span class="n-name">{n.name}</span>
+              {n.metricsNode ? (
+                <button
+                  type="button"
+                  class="n-toggle"
+                  aria-expanded="false"
+                  aria-controls={`nd-${i}`}
+                >
+                  <svg class="n-caret" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+                    <path
+                      d="M2 1 L7 5 L2 9"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span class="n-name">{n.name}</span>
+                </button>
+              ) : (
+                <span class="n-name">{n.name}</span>
+              )}
             </td>
             <td data-label="Network">
               <span class={`pill pill-${n.network}`}>{n.network}</span>
@@ -34,11 +57,34 @@ import { nodes } from '../data/site';
               </span>
             </td>
           </tr>
+          {n.metricsNode && (
+            <tr class="n-detail" id={`nd-${i}`} data-node={n.metricsNode} hidden>
+              <td colspan="5">
+                <div class="n-panel">
+                  <NodeMetrics node={n.metricsNode} client:idle />
+                </div>
+              </td>
+            </tr>
+          )}
+          </Fragment>
         ))
       }
     </tbody>
   </table>
 </div>
+
+<script>
+  // Only the disclosure lives here. Everything inside the row is the
+  // NodeMetrics island, hydrated by client:visible the first time it is shown.
+  document.querySelectorAll('.n-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const row = document.getElementById(btn.getAttribute('aria-controls'));
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      row.hidden = open;
+    });
+  });
+</script>
 
 <style>
   .node-table {
@@ -166,6 +212,19 @@ import { nodes } from '../data/site';
       border: none;
       padding: 7px 18px;
     }
+
+    /* The detail row is already a block; it must not grow a data-label. */
+    .n-detail td,
+    .n-detail td:first-child {
+      display: block;
+      padding: 0 18px 20px;
+    }
+    .n-detail td::before {
+      content: none;
+    }
+    .n-toggle {
+      width: auto;
+    }
     td::before {
       content: attr(data-label);
       flex: none;
@@ -175,6 +234,197 @@ import { nodes } from '../data/site';
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--bark-3);
+    }
+  }
+</style>
+
+<style is:global>
+  /* ---- expandable rows ---------------------------------------------------- */
+
+  /* --chart-line is clay: the site's warm accent, semantically right for heat,
+     and it leaves --moss free to keep meaning "live". The dark step is chosen
+     against the dark surface (OKLCH L inside the dark band) rather than being
+     the light value flipped. */
+  .node-table {
+    --chart-line: #c2622f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .node-table {
+      --chart-line: #d07a40;
+    }
+  }
+  :root[data-theme='dark'] .node-table {
+    --chart-line: #d07a40;
+  }
+
+  .n-toggle {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .n-toggle:focus-visible {
+    outline: 2px solid var(--moss);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .n-caret {
+    flex: none;
+    color: var(--bark-3);
+    transition: transform 0.18s ease;
+    transform: translateY(1px);
+  }
+  .n-toggle[aria-expanded='true'] .n-caret {
+    transform: translateY(1px) rotate(90deg);
+  }
+  .n-toggle:hover .n-name {
+    color: var(--moss-2);
+  }
+
+  .n-detail > td {
+    padding: 0 18px 20px;
+    background: var(--sand);
+    border-bottom: 1px solid var(--edge);
+  }
+  .n-panel {
+    overflow: hidden;
+  }
+  .n-tsc {
+    display: block;
+    width: 100%;
+  }
+
+  .n-msg {
+    margin: 0;
+    padding: 14px 0;
+    font-size: 14px;
+    color: var(--bark-3);
+  }
+  .n-err {
+    color: var(--clay);
+  }
+
+  .n-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px 0 4px;
+  }
+  .n-tile {
+    flex: 1 1 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 13px;
+    background: var(--surface);
+    border: 1px solid var(--edge);
+    border-radius: 9px;
+  }
+  .n-tk {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--bark-3);
+  }
+  .n-tv {
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--bark);
+    letter-spacing: -0.02em;
+  }
+  .n-tv abbr {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--bark-3);
+    margin-left: 2px;
+    text-decoration: none;
+  }
+
+  .n-fig {
+    margin: 12px 0 0;
+  }
+  .n-fig figcaption span {
+    color: var(--bark-3);
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: var(--sans);
+    font-size: 11px;
+  }
+  .n-fig figcaption {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--bark-3);
+    margin-bottom: 4px;
+  }
+
+
+
+  /* TanStack renders the tooltip itself; this only dresses its container in
+     the site's surface so it does not arrive as a default dark box. */
+  .n-tip {
+    background: var(--surface);
+    color: var(--bark);
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    box-shadow: var(--shadow-lift);
+    font-family: var(--sans);
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+
+  .n-data {
+    margin-top: 12px;
+  }
+  .n-data summary {
+    font-size: 13px;
+    color: var(--bark-2);
+    cursor: pointer;
+  }
+  .n-data summary:focus-visible {
+    outline: 2px solid var(--moss);
+    outline-offset: 3px;
+  }
+  .n-scroll {
+    max-height: 260px;
+    overflow: auto;
+    margin-top: 9px;
+    border: 1px solid var(--edge);
+    border-radius: 9px;
+    background: var(--surface);
+  }
+  .n-dt {
+    font-size: 13px;
+  }
+  .n-dt th,
+  .n-dt td {
+    padding: 6px 12px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .n-dt th:first-child,
+  .n-dt td:first-child {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .n-dt thead th {
+    position: sticky;
+    top: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .n-caret {
+      transition: none;
     }
   }
 </style>

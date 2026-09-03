@@ -1,0 +1,15 @@
+# Local development secrets. Copy to .dev.vars and fill in.
+#
+#   .dev.vars           gitignored; read by `wrangler dev` AND the astro dev
+#                       server (see devVars() in astro.config.mjs)
+#   wrangler.toml       [vars] holds NON-secret config only, e.g. TURSO_URL
+#   wrangler secret put production secrets, stored encrypted by Cloudflare
+#
+# Without these, /api/metrics falls back to the fixture in
+# src/lib/metrics-dev.mjs, so the site still runs offline.
+#
+# Use a READ-ONLY token. The site never writes; only the ESP32 poller does:
+#   turso db tokens create <db> --read-only
+
+TURSO_URL=https://<db>-<org>.turso.io
+TURSO_TOKEN=
