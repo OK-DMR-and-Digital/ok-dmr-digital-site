@@ -5,10 +5,18 @@
 import { fetchEvent, NO_EVENT } from '../src/lib/discord-event.mjs';
 import { fetchNodes, OKC_BOX } from '../src/lib/aredn.mjs';
 import { fetchRepeaters, OK_BOX } from '../src/lib/brandmeister.mjs';
+import {
+  fetchLatest,
+  fetchNodes as fetchMetricNodes,
+  fetchSeries,
+  isMetric,
+  METRICS,
+} from '../src/lib/metrics.mjs';
 
 const EVENT_TTL = 600;
 const AREDN_TTL = 900;
 const BM_TTL = 3600;
+const METRICS_TTL = 300;
 
 const json = (body, ttl) =>
   Response.json(body, {
@@ -89,10 +97,47 @@ async function handleBrandmeister(request, env, ctx) {
   });
 }
 
+// Node health timeseries out of Turso. Cached for the full poll interval: the
+// pollers only write every 5 minutes, so a shorter TTL just buys repeat reads
+// of identical rows.
+//
+// Every shape is multi-node. `node` is optional and narrows to one; omitting it
+// returns all of them. `series` is checked against the METRICS allowlist before
+// any query runs, so the public endpoint cannot be pointed at arbitrary keys.
+//
+//   /api/metrics                     snapshot of every node
+//   /api/metrics?node=X              snapshot of one
+//   /api/metrics?series=soc_temp     history, one series per node
+//   /api/metrics?nodes=1             just the roster
+async function handleMetrics(request, env, ctx) {
+  const params = new URL(request.url).searchParams;
+  const series = params.get('series');
+  const node = params.get('node');
+  const hours = Math.min(Math.max(Number(params.get('hours')) || 24, 1), 720);
+
+  if (series && !isMetric(series)) return json({ error: 'unknown metric' }, 0);
+
+  return cached(request, ctx, METRICS_TTL, async () => {
+    try {
+      if (params.has('nodes')) return json({ nodes: await fetchMetricNodes(env) }, METRICS_TTL);
+
+      if (!series) return json({ nodes: await fetchLatest(env, node) }, METRICS_TTL);
+
+      const series_ = await fetchSeries(env, series, { hours, node });
+      return json({ metric: series, hours, ...METRICS[series], series: series_ }, METRICS_TTL);
+    } catch (err) {
+      console.error('Turso query failed:', err);
+      return json({ error: 'upstream unavailable' }, 0);
+    }
+  });
+}
+
+
 const ROUTES = {
   '/api/event': handleEvent,
   '/api/aredn': handleAredn,
   '/api/brandmeister': handleBrandmeister,
+  '/api/metrics': handleMetrics,
 };
 
 export default {

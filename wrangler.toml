@@ -14,6 +14,11 @@ DISCORD_INVITE_CODE = "m3XqXqBMRW"
 DISCORD_EVENT_ID = "1395879065944068217"
 EVENT_TIMEZONE = "America/Chicago"
 
+# Turso database for the Meshtastic node metrics. The token is NOT a var --
+# set it with: wrangler secret put TURSO_TOKEN   (use a read-only token, the
+# site never writes; only the ESP32 poller does).
+TURSO_URL = "https://node-metrics-chrisgibson.aws-us-east-1.turso.io"
+
 [[routes]]
 pattern = "okdmr.chrisgibson.dev"
 custom_domain = true
