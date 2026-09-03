@@ -9,9 +9,26 @@ import { fetchRepeaters } from './src/lib/brandmeister.mjs';
 import { metricsResponse } from './src/lib/metrics.mjs';
 import { devMetrics } from './src/lib/metrics-dev.mjs';
 
-// Credentials for the dev server, from the same .dev.vars that `wrangler dev`
-// reads — so one gitignored file serves both, and neither needs exporting by
-// hand. Absent or unreadable, /api/metrics falls back to the fixture.
+// Non-secret config, read from wrangler.toml's [vars] so it has exactly one
+// home. The astro dev server does not read wrangler.toml on its own, and
+// copying values into .dev.vars would mean a change here silently had no
+// effect there — while also shadowing [vars] under `wrangler dev`.
+function wranglerVars() {
+  try {
+    const raw = readFileSync('wrangler.toml', 'utf8');
+    // Everything after the [vars] header up to the next table header.
+    const body = (raw.split(/^\[vars\]\s*$/m)[1] ?? '').split(/^\[/m)[0];
+    return Object.fromEntries(
+      [...body.matchAll(/^\s*([A-Za-z0-9_]+)\s*=\s*["']([^"']*)["']/gm)].map((m) => [m[1], m[2]]),
+    );
+  } catch {
+    return {};
+  }
+}
+
+// Secrets only, from the same .dev.vars that `wrangler dev` reads — one
+// gitignored file serves both and neither needs exporting by hand. Absent or
+// unreadable, /api/metrics falls back to the fixture.
 function devVars() {
   try {
     return Object.fromEntries(
@@ -42,7 +59,9 @@ function devApi() {
   // credentials, and matches production exactly when you have them.
   const metrics = async (req) => {
     const search = req.url.split('?')[1] ?? '';
-    const { TURSO_URL, TURSO_TOKEN } = { ...devVars(), ...process.env };
+    // Same precedence wrangler uses: [vars], overridden by .dev.vars,
+    // overridden by the real environment.
+    const { TURSO_URL, TURSO_TOKEN } = { ...wranglerVars(), ...devVars(), ...process.env };
     if (!TURSO_URL || !TURSO_TOKEN) return devMetrics(search);
     return metricsResponse({ TURSO_URL, TURSO_TOKEN }, new URLSearchParams(search));
   };

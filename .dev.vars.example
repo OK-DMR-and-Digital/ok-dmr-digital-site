@@ -1,4 +1,8 @@
-# Local development secrets. Copy to .dev.vars and fill in.
+# Local development SECRETS only. Copy to .dev.vars and fill in.
+#
+# Non-secret config such as TURSO_URL belongs in wrangler.toml [vars]; the
+# astro dev server reads it from there. Do not copy it here — .dev.vars
+# overrides [vars], so a stale copy would silently shadow the real value.
 #
 #   .dev.vars           gitignored; read by `wrangler dev` AND the astro dev
 #                       server (see devVars() in astro.config.mjs)
@@ -11,5 +15,4 @@
 # Use a READ-ONLY token. The site never writes; only the ESP32 poller does:
 #   turso db tokens create <db> --read-only
 
-TURSO_URL=https://<db>-<org>.turso.io
 TURSO_TOKEN=
