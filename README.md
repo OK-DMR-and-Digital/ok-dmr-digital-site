@@ -185,10 +185,11 @@ sites. Points on the Census boundary are included, points inside polygon holes a
 excluded. This is a geographic listing based on self-reported device locations and a
 cartographic boundary, not a guarantee of location accuracy or on-air status.
 
-`project()` carries only the six existing table fields. Coordinates are used for
-filtering and then dropped. `status` is also omitted because its on-air/offline meaning
-has not been verified. Both `/api/brandmeister` and `/brandmeister.json` retain the
-`{ fetchedAt, count, repeaters }` response shape.
+`project()` carries the six table fields plus numeric `lat` and `lng` for the map.
+`status` is omitted because its on-air/offline meaning has not been verified. Both
+`/api/brandmeister` and `/brandmeister.json` retain the `{ fetchedAt, count, repeaters }`
+response shape. The map deployment uses a new cache version to bypass older responses
+without coordinates.
 
 Malformed non-array upstream responses throw, allowing the updater to preserve the
 previous snapshot and the browser to use its fallback. A valid empty array remains a
@@ -205,6 +206,20 @@ The old `update-brandmeister.sh` reimplemented the bounding box and the projecti
 It is gone: the script and the Worker now share `src/lib/brandmeister.mjs`, so the snapshot
 and the live response cannot drift apart in shape, and `curl`/`jq` are no longer needed.
 
+### Repeater map
+
+The expandable section loads Leaflet 1.9.4 and its CSS only when opened. The map and
+table use the same fetched data and search results. The map starts at Oklahoma;
+**Fit results** zooms to matches and **Reset to Oklahoma** restores the statewide view.
+Markers at identical coordinates share a popup listing each repeater. Missing
+coordinates leave the table row available. Map or tile failures do not disable the table.
+
+Standard OpenStreetMap tiles stay light in both site themes, retaining streets and POIs.
+Tiles load directly from `tile.openstreetmap.org` with visible attribution and normal
+browser caching; there is no prefetch or offline download. The tile URL and attribution
+are defined in `src/scripts/brandmeister-map.mjs`. Follow the
+[OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/).
+
 ### Checking repeater changes
 
 `npm test` runs deterministic upstream-query, geography, snapshot-contract, and Worker-cache
@@ -213,8 +228,7 @@ the diff and retain only intentional snapshot changes. To build without refreshi
 feeds, use `npm exec astro build`.
 
 For a repeater update, run `node scripts/update-brandmeister.mjs` with upstream access
-and confirm it reports a successful write. The old snapshot has no coordinates, so
-filtering its IDs alone cannot establish geographic membership. In the browser, verify
+and confirm it reports a successful write. Refresh from upstream so the snapshot contains current coordinates as well as table data. In the browser, verify
 live loading, saved-snapshot fallback, both-source failure and retry, search, empty
 results, and the collapsed count. Check mobile and both themes. After deployment,
 verify the live and static endpoints and confirm the versioned Worker cache is used.
@@ -346,6 +360,5 @@ knowing are in there if it's ever revisited:
 
 ## Not built yet
 
-- Oklahoma Brandmeister map — deferred; the corrected searchable list is the first iteration
 - Search (Austin Mesh uses Pagefind)
 - Real images/logo

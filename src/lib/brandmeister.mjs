@@ -24,10 +24,7 @@ function inOklahoma(r, box) {
     pointInGeometry([lng, lat], oklahoma.geometry);
 }
 
-// An allowlist, and deliberately only what the table renders. Coordinates are used
-// for filtering and then dropped — the client no longer filters, so it has no use
-// for them. `status` (3 or 4) is not carried either: the mapping to on-air/offline
-// is unconfirmed, and guessing would put a wrong badge on most of the list.
+// Omit status: its on-air/offline meaning is unconfirmed.
 export function project(r) {
   return {
     id: String(r.id ?? ''),
@@ -36,6 +33,8 @@ export function project(r) {
     rx: r.rx ?? '',
     colorcode: r.colorcode == null ? '' : String(r.colorcode),
     city: r.city ?? '',
+    lat: coordinate(r.lat),
+    lng: coordinate(r.lng),
   };
 }
 

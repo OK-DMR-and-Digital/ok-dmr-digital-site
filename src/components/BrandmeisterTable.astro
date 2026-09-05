@@ -50,6 +50,17 @@ const approxCount = data.count;
         </div>
       </div>
 
+      <div class="bm-map-section">
+        <div class="bm-map-toolbar">
+          <button type="button" class="bm-map-button" id="bm-fit" disabled>Fit results</button>
+          <button type="button" class="bm-map-button" id="bm-reset" disabled>Reset to Oklahoma</button>
+        </div>
+        <div class="bm-map" id="bm-map" role="region" aria-label="Map of Brandmeister repeaters in Oklahoma" aria-describedby="bm-map-help"></div>
+        <p class="bm-map-help faint" id="bm-map-help">Select a marker for radio settings. Drag to pan; use + / − or pinch to zoom.</p>
+        <p class="bm-map-status faint" id="bm-map-status" role="status">Loading map…</p>
+        <button type="button" class="bm-retry" id="bm-map-retry" hidden>Retry map</button>
+      </div>
+
       <div class="bm-wrap">
         <table class="tbl" id="bm-table">
           <thead>
@@ -73,14 +84,14 @@ const approxCount = data.count;
       Listing a repeater here is not a claim that we run it or that it
       is currently on the air.
       <noscript>
-        This table needs JavaScript. The last snapshot is at
+        The map and table need JavaScript. The last snapshot is at
         <a href="/brandmeister.json">/brandmeister.json</a>.
       </noscript>
     </p>
   </div>
 </details>
 
-<script is:inline>
+<script>
   (() => {
     const root = document.getElementById('bm');
     if (!root) return;
@@ -101,14 +112,25 @@ const approxCount = data.count;
     const empty = document.getElementById('bm-empty');
     const source = document.getElementById('bm-source');
     const summaryCount = document.getElementById('bm-summary-count');
+    const mapContainer = document.getElementById('bm-map');
+    const mapStatus = document.getElementById('bm-map-status');
+    const mapRetry = document.getElementById('bm-map-retry');
+    const fit = document.getElementById('bm-fit');
+    const reset = document.getElementById('bm-reset');
 
     let state = 'idle';
+    let rows = [];
+    let filteredRows = [];
+    let map = null;
+    let mapLoading = false;
+    let tileError = false;
 
     const show = (el) => el && (el.hidden = false);
     const hide = (el) => el && (el.hidden = true);
     const say = (msg) => loadingText && (loadingText.textContent = msg);
 
-    function render(rows) {
+    function render(nextRows) {
+      rows = nextRows;
       const frag = document.createDocumentFragment();
       for (const r of rows) {
         const tr = document.createElement('tr');
@@ -150,6 +172,56 @@ const approxCount = data.count;
         ? 'No Oklahoma repeaters are listed in this data.'
         : 'Nothing matches that filter.';
       empty.hidden = n !== 0;
+      filteredRows = rows.filter((_, i) => !body.children[i].hidden);
+      updateMap();
+    }
+
+    function updateMap() {
+      if (!map) return;
+      const { mapped } = map.setRows(filteredRows);
+      fit.disabled = mapped === 0;
+      const missing = filteredRows.length - mapped;
+      const messages = [];
+      if (tileError) messages.push('Some map tiles could not load. The table is still available.');
+      if (!filteredRows.length) messages.push(rows.length ? 'No repeaters match that filter.' : 'No repeaters are listed in this data.');
+      if (missing) messages.push(`${missing} ${missing === 1 ? 'repeater has' : 'repeaters have'} no map coordinates; see the table below.`);
+      mapStatus.textContent = messages.join(' ');
+      mapStatus.hidden = messages.length === 0;
+    }
+
+    async function ensureMap() {
+      if (!root.open || state !== 'done' || mapLoading) return;
+      if (map) {
+        map.resize();
+        return;
+      }
+      mapLoading = true;
+      show(mapContainer);
+      show(mapStatus);
+      hide(mapRetry);
+      mapStatus.textContent = 'Loading map…';
+      try {
+        const { createRepeaterMap, loadMapStyles } = await import('../scripts/brandmeister-map.mjs');
+        await loadMapStyles();
+        if (!root.open) return;
+        map = createRepeaterMap(mapContainer, {
+          onTileError() {
+            tileError = true;
+            show(mapRetry);
+            updateMap();
+          },
+        });
+        reset.disabled = false;
+        updateMap();
+      } catch (err) {
+        console.warn('Brandmeister map failed:', err);
+        hide(mapContainer);
+        mapStatus.textContent = 'The map could not load. You can still search the table below.';
+        show(mapStatus);
+        show(mapRetry);
+      } finally {
+        mapLoading = false;
+      }
     }
 
     function validate(data) {
@@ -214,14 +286,28 @@ const approxCount = data.count;
       hide(loading);
       show(content);
       state = 'done';
+      ensureMap();
     }
 
     root.addEventListener('toggle', () => {
-      if (root.open) load();
+      if (root.open) {
+        load();
+        ensureMap();
+      }
     });
     retry?.addEventListener('click', load);
 
     q?.addEventListener('input', filterRows);
+    fit?.addEventListener('click', () => map?.fit());
+    reset?.addEventListener('click', () => map?.reset());
+    mapRetry?.addEventListener('click', () => {
+      map?.destroy();
+      map = null;
+      tileError = false;
+      fit.disabled = true;
+      reset.disabled = true;
+      ensureMap();
+    });
   })();
 </script>
 
@@ -356,6 +442,28 @@ const approxCount = data.count;
     max-height: 620px;
     overflow: auto;
   }
+  .bm-map-section { margin-bottom: 22px; }
+  .bm-map-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .bm-map-button {
+    font: inherit;
+    font-size: 13px;
+    padding: 7px 12px;
+    border: 1px solid var(--panel-edge);
+    border-radius: var(--r);
+    background: var(--panel);
+    color: var(--panel-fg);
+    cursor: pointer;
+  }
+  .bm-map-button:disabled { opacity: .5; cursor: default; }
+  .bm-map {
+    height: 420px;
+    border: 1px solid var(--panel-edge);
+    border-radius: var(--r);
+    isolation: isolate;
+    z-index: 0;
+  }
+  .bm-map-help, .bm-map-status { font-size: 13px; margin: 8px 0 0; }
+  @media (max-width: 600px) { .bm-map { height: 320px; } }
   .bm-wrap .tbl {
     min-width: 620px;
   }

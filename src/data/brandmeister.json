@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-09-05T01:05:58.137Z",
+  "fetchedAt": "2026-09-05T01:32:32.942Z",
   "count": 25,
   "repeaters": [
     {
@@ -8,7 +8,9 @@
       "tx": "444.4750",
       "rx": "449.4750",
       "colorcode": "1",
-      "city": "Stillwater"
+      "city": "Stillwater",
+      "lat": 36.10849,
+      "lng": -97.19637
     },
     {
       "id": "311500",
@@ -16,7 +18,9 @@
       "tx": "448.3750",
       "rx": "443.3750",
       "colorcode": "1",
-      "city": "Tecumseh EM15mg"
+      "city": "Tecumseh EM15mg",
+      "lat": 35.2592,
+      "lng": -96.9455
     },
     {
       "id": "314018",
@@ -24,7 +28,9 @@
       "tx": "443.1750",
       "rx": "448.1750",
       "colorcode": "1",
-      "city": "Oklahoma City East"
+      "city": "Oklahoma City East",
+      "lat": 35.38796,
+      "lng": -97.21476
     },
     {
       "id": "313558",
@@ -32,7 +38,9 @@
       "tx": "145.3100",
       "rx": "144.7100",
       "colorcode": "1",
-      "city": "Weatherford, OK"
+      "city": "Weatherford, OK",
+      "lat": 35.52619,
+      "lng": -98.7076
     },
     {
       "id": "313045",
@@ -40,7 +48,9 @@
       "tx": "442.8250",
       "rx": "447.8250",
       "colorcode": "1",
-      "city": "Maud, OK"
+      "city": "Maud, OK",
+      "lat": 35.11818,
+      "lng": -96.74748
     },
     {
       "id": "310973",
@@ -48,7 +58,9 @@
       "tx": "443.0250",
       "rx": "448.0250",
       "colorcode": "7",
-      "city": "Edmond OK"
+      "city": "Edmond OK",
+      "lat": 35.61161,
+      "lng": -97.52494
     },
     {
       "id": "313060",
@@ -56,7 +68,9 @@
       "tx": "424.0000",
       "rx": "429.0000",
       "colorcode": "7",
-      "city": "Edmond OK"
+      "city": "Edmond OK",
+      "lat": 35.6116,
+      "lng": -97.5249
     },
     {
       "id": "313046",
@@ -64,7 +78,9 @@
       "tx": "442.7500",
       "rx": "447.7500",
       "colorcode": "3",
-      "city": "Seminole, OK"
+      "city": "Seminole, OK",
+      "lat": 35.34895,
+      "lng": -96.62197
     },
     {
       "id": "314477",
@@ -72,7 +88,9 @@
       "tx": "444.6750",
       "rx": "449.6750",
       "colorcode": "5",
-      "city": "Chandler"
+      "city": "Chandler",
+      "lat": 35.74922,
+      "lng": -96.88087
     },
     {
       "id": "312748",
@@ -80,7 +98,9 @@
       "tx": "147.2250",
       "rx": "147.8250",
       "colorcode": "1",
-      "city": "Elk City"
+      "city": "Elk City",
+      "lat": 35.45988,
+      "lng": -99.45874
     },
     {
       "id": "314024",
@@ -88,7 +108,9 @@
       "tx": "442.5000",
       "rx": "447.5000",
       "colorcode": "1",
-      "city": "Oklahoma City"
+      "city": "Oklahoma City",
+      "lat": 35.57149,
+      "lng": -97.48588
     },
     {
       "id": "314016",
@@ -96,7 +118,9 @@
       "tx": "443.8250",
       "rx": "448.8250",
       "colorcode": "1",
-      "city": "Norman"
+      "city": "Norman",
+      "lat": 35.20927,
+      "lng": -97.44735
     },
     {
       "id": "314004",
@@ -104,7 +128,9 @@
       "tx": "442.1250",
       "rx": "447.1250",
       "colorcode": "1",
-      "city": "NE of Fort Gibson"
+      "city": "NE of Fort Gibson",
+      "lat": 35.84972,
+      "lng": -95.17442
     },
     {
       "id": "313523",
@@ -112,7 +138,9 @@
       "tx": "424.5000",
       "rx": "429.5000",
       "colorcode": "1",
-      "city": "Guthrie, OK"
+      "city": "Guthrie, OK",
+      "lat": 35.77877,
+      "lng": -97.39926
     },
     {
       "id": "313883",
@@ -120,7 +148,9 @@
       "tx": "444.8750",
       "rx": "449.8750",
       "colorcode": "1",
-      "city": "Woodward , OK"
+      "city": "Woodward , OK",
+      "lat": 36.40281,
+      "lng": -99.4281
     },
     {
       "id": "314012",
@@ -128,7 +158,9 @@
       "tx": "443.2250",
       "rx": "448.2250",
       "colorcode": "1",
-      "city": "Oklahoma City"
+      "city": "Oklahoma City",
+      "lat": 35.47237,
+      "lng": -97.51602
     },
     {
       "id": "314943",
@@ -136,7 +168,9 @@
       "tx": "444.7500",
       "rx": "449.7500",
       "colorcode": "1",
-      "city": "Ponca City, Oklahoma"
+      "city": "Ponca City, Oklahoma",
+      "lat": 36.68963,
+      "lng": -97.16855
     },
     {
       "id": "314005",
@@ -144,7 +178,9 @@
       "tx": "442.4750",
       "rx": "447.4750",
       "colorcode": "2",
-      "city": "Tulsa"
+      "city": "Tulsa",
+      "lat": 36.11687,
+      "lng": -96.02445
     },
     {
       "id": "314008",
@@ -152,7 +188,9 @@
       "tx": "444.4500",
       "rx": "449.4500",
       "colorcode": "1",
-      "city": "Mannford"
+      "city": "Mannford",
+      "lat": 36.12453,
+      "lng": -96.35995
     },
     {
       "id": "314010",
@@ -160,7 +198,9 @@
       "tx": "444.8500",
       "rx": "449.8500",
       "colorcode": "1",
-      "city": "Mounds"
+      "city": "Mounds",
+      "lat": 35.85069,
+      "lng": -96.12797
     },
     {
       "id": "314006",
@@ -168,7 +208,9 @@
       "tx": "442.3500",
       "rx": "447.3500",
       "colorcode": "1",
-      "city": "Keetonville"
+      "city": "Keetonville",
+      "lat": 36.32163,
+      "lng": -95.73562
     },
     {
       "id": "314013",
@@ -176,7 +218,9 @@
       "tx": "444.4750",
       "rx": "449.4750",
       "colorcode": "2",
-      "city": "Bartlesville"
+      "city": "Bartlesville",
+      "lat": 36.75837,
+      "lng": -95.93592
     },
     {
       "id": "314014",
@@ -184,7 +228,9 @@
       "tx": "443.8250",
       "rx": "448.8250",
       "colorcode": "1",
-      "city": "Big Cabin"
+      "city": "Big Cabin",
+      "lat": 36.5689,
+      "lng": -95.23833
     },
     {
       "id": "314021",
@@ -192,7 +238,9 @@
       "tx": "443.6500",
       "rx": "448.6500",
       "colorcode": "1",
-      "city": "Leonard"
+      "city": "Leonard",
+      "lat": 35.90427,
+      "lng": -95.81551
     },
     {
       "id": "314020",
@@ -200,7 +248,9 @@
       "tx": "442.3250",
       "rx": "447.3250",
       "colorcode": "1",
-      "city": "Edmond, OK"
+      "city": "Edmond, OK",
+      "lat": 35.72722,
+      "lng": -97.48102
     }
   ]
 }

@@ -69,8 +69,13 @@ test('preserves the response contract, sorts callsigns and omits upstream-only f
   assert.ok(Number.isFinite(Date.parse(data.fetchedAt)));
   assert.equal(data.count, data.repeaters.length);
   assert.deepEqual(data.repeaters.map((r) => r.callsign), ['Atest', 'zTEST']);
-  assert.deepEqual(Object.keys(data.repeaters[0]), ['id', 'callsign', 'tx', 'rx', 'colorcode', 'city']);
+  assert.deepEqual(Object.keys(data.repeaters[0]), ['id', 'callsign', 'tx', 'rx', 'colorcode', 'city', 'lat', 'lng']);
   assert.equal(data.repeaters[0].colorcode, '1');
+  assert.equal(data.repeaters[0].lat, 36.10849);
+  assert.equal(data.repeaters[0].lng, -97.19637);
+  const [numeric] = reduceFeed([device({ lat: '36.10849', lng: '-97.19637' })]).repeaters;
+  assert.equal(numeric.lat, 36.10849);
+  assert.equal(numeric.lng, -97.19637);
   assert.equal(reduceFeed([]).count, 0);
   for (const body of [null, {}, { error: 'unavailable' }, 'bad']) {
     assert.throws(() => reduceFeed(body), /expected an array/);
@@ -95,4 +100,5 @@ test('committed snapshot has matching counts and string IDs', () => {
   const data = JSON.parse(readFileSync(new URL('../src/data/brandmeister.json', import.meta.url)));
   assert.equal(data.count, data.repeaters.length);
   assert.ok(data.repeaters.every((r) => typeof r.id === 'string'));
+  assert.ok(data.repeaters.every((r) => Number.isFinite(r.lat) && Number.isFinite(r.lng)));
 });

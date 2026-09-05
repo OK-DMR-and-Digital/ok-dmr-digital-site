@@ -75,7 +75,7 @@ async function handleAredn(request, env, ctx) {
 }
 
 // Requests Brandmeister's repeater-only feed, then filters coordinates to Oklahoma.
-// The worldwide repeater feed and coordinates never reach the browser.
+// The browser receives only Oklahoma repeaters, including their map coordinates.
 // Cached for an hour: the register changes on the order of days, not minutes.
 async function handleBrandmeister(request, env, ctx) {
   return cached(request, ctx, BM_TTL, async () => {
@@ -91,7 +91,7 @@ async function handleBrandmeister(request, env, ctx) {
       console.error('Brandmeister fetch failed:', err);
       return json({ error: 'upstream unavailable' }, 0);
     }
-  }, 'ok-repeaters-query-v2');
+  }, 'ok-repeaters-map-v3');
 }
 
 // Node health timeseries out of Turso. Cached for the full poll interval: the
