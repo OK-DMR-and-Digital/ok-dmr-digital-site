@@ -10,9 +10,6 @@ export const site = {
   links: {
     telegram: 'https://t.me/OK_DMR_digital',
     discord: 'https://discord.gg/m3XqXqBMRW',
-
-    // TODO: placeholders, still unused on any page
-    github: 'https://github.com/example',
   },
 
   discordGuildId: '1386106599755743262',

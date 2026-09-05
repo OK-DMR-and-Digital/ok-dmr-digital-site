@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Refreshes the committed AREDN fallback in src/data/aredn.json.
-// Run: node scripts/update-aredn.mjs   (also runs as part of `prebuild`)
+// Run directly or with `npm run data:refresh`.
 // The live list comes from the Worker's /api/aredn; this is what renders
 // server-side and what shows if that endpoint is unreachable.
 

@@ -7,8 +7,9 @@
     "test": "node --test",
     "dev": "astro dev",
     "dev:worker": "npm run build && wrangler dev",
-    "prebuild": "node scripts/update-discord-event.mjs && node scripts/update-aredn.mjs && node scripts/update-brandmeister.mjs",
+    "data:refresh": "node scripts/update-discord-event.mjs && node scripts/update-aredn.mjs && node scripts/update-brandmeister.mjs",
     "build": "astro build",
+    "build:fresh": "npm run data:refresh && npm run build",
     "preview": "astro preview"
   },
   "dependencies": {
