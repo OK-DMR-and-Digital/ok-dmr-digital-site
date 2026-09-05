@@ -11,8 +11,6 @@ import { fetchEvent } from '../src/lib/discord-event.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'event.json');
 
-// Runs as `prebuild`, so it must never fail a deploy. If Discord is unreachable
-// the committed snapshot stays as it is and the build carries on with that.
 try {
   const { data, warning } = await fetchEvent({
     inviteCode: process.env.DISCORD_INVITE_CODE,

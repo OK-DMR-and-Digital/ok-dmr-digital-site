@@ -1,12 +1,27 @@
 ---
 
-import event from '../data/event.json';
+import eventSnapshot from '../data/event.json';
 import { site } from '../data/site';
 
+type EventSnapshot = {
+  hasEvent: boolean;
+  id?: string;
+  name?: string;
+  description?: string;
+  location?: string;
+  locationUrl?: string;
+  startsAtDisplay?: string;
+  startsAtShort?: string;
+  startsAtDay?: string;
+  recurs?: boolean;
+  link?: string;
+};
+
+const event: EventSnapshot = eventSnapshot;
 const where = event.location || site.meeting.where;
 ---
 
-<button class="evt-trigger" onclick="document.getElementById('evt')?.showModal()">
+<button class="evt-trigger" type="button" data-event-trigger aria-controls="evt">
   <span aria-hidden="true">📅</span>
   <span data-evt="label">
     {event.hasEvent ? <>Next meetup {event.startsAtShort}</> : <>No meetup scheduled</>}
@@ -14,71 +29,89 @@ const where = event.location || site.meeting.where;
 </button>
 
 <dialog id="evt" class="evt" data-fallback-where={site.meeting.where} data-event-id={event.hasEvent ? event.id : ''}>
-  {
-    event.hasEvent ? (
-      <>
-        <div class="evt-date">
-          <span class="evt-day" data-evt="day">{event.startsAtDay}</span>
-          <span class="evt-num" data-evt="short">{event.startsAtShort}</span>
-        </div>
-        <div class="evt-body">
-          <h2 data-evt="name">{event.name}</h2>
-          <p class="evt-when" data-evt="when">{event.startsAtDisplay}</p>
-          <p class="evt-where">
-            📍{' '}
-            {event.locationUrl ? (
-              <a href={event.locationUrl} target="_blank" rel="noopener" data-evt="where">
-                {where}
-              </a>
-            ) : (
-              <span data-evt="where">{where}</span>
-            )}
-          </p>
-          {event.description && <p class="muted" data-evt="description">{event.description}</p>}
-          {event.recurs && <p class="muted evt-recurs">Repeats {site.meeting.when}.</p>}
-          <div class="evt-foot">
-            <a class="btn" href={event.link} target="_blank" rel="noopener" data-evt="link">
-              RSVP on Discord
-            </a>
-            <form method="dialog">
-              <button class="btn btn-out" type="submit">
-                Close
-              </button>
-            </form>
-          </div>
-        </div>
-      </>
-    ) : (
-      <div class="evt-body">
-        <h2>{site.meeting.when}</h2>
-        <p class="muted">
-          Nothing is on the Discord calendar right now, but the meeting is standing:{' '}
-          {site.meeting.where}. Dates go out in Discord first — join there and the next one
-          will show up here automatically.
-        </p>
-        <div class="evt-foot">
-          <form method="dialog">
-            <button class="btn" type="submit">
-              Close
-            </button>
-          </form>
-        </div>
-      </div>
-    )
-  }
+  <div class="evt-date" data-evt="date" hidden={!event.hasEvent}>
+    <span class="evt-day" data-evt="day">{event.hasEvent ? event.startsAtDay : ''}</span>
+    <span class="evt-num" data-evt="short">{event.hasEvent ? event.startsAtShort : ''}</span>
+  </div>
+
+  <div class="evt-body" data-evt="event" hidden={!event.hasEvent}>
+    <h2 data-evt="name">{event.hasEvent ? event.name : ''}</h2>
+    <p class="evt-when" data-evt="when">{event.hasEvent ? event.startsAtDisplay : ''}</p>
+    <p class="evt-where">
+      📍{' '}
+      <a
+        href={event.hasEvent && event.locationUrl ? event.locationUrl : undefined}
+        target="_blank"
+        rel="noopener"
+        data-evt="where-link"
+        hidden={!event.hasEvent || !event.locationUrl}
+      >
+        {where}
+      </a>
+      <span data-evt="where-text" hidden={!event.hasEvent || Boolean(event.locationUrl)}>{where}</span>
+    </p>
+    <p class="muted" data-evt="description" hidden={!event.hasEvent || !event.description}>
+      {event.hasEvent ? event.description : ''}
+    </p>
+    <p class="muted evt-recurs" data-evt="recurs" hidden={!event.hasEvent || !event.recurs}>
+      Repeats {site.meeting.when}.
+    </p>
+    <div class="evt-foot">
+      <a
+        class="btn"
+        href={event.hasEvent ? event.link : undefined}
+        target="_blank"
+        rel="noopener"
+        data-evt="link"
+      >
+        RSVP on Discord
+      </a>
+      <form method="dialog">
+        <button class="btn btn-out" type="submit">Close</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="evt-body" data-evt="empty" hidden={event.hasEvent}>
+    <h2>{site.meeting.when}</h2>
+    <p class="muted">
+      Nothing is on the Discord calendar right now, but the meeting is standing:{' '}
+      {site.meeting.where}. Dates go out in Discord first — join there and the next one
+      will show up here automatically.
+    </p>
+    <div class="evt-foot">
+      <form method="dialog">
+        <button class="btn" type="submit">Close</button>
+      </form>
+    </div>
+  </div>
 </dialog>
 
 <script>
-  // Refreshes the header banner from /api/event after the page is interactive.
-  // Everything above is already rendered from the committed snapshot, so this
-  // never blocks paint and a failure simply leaves that snapshot in place.
+  type EventData = {
+    hasEvent: boolean;
+    id?: string;
+    name?: string;
+    description?: string;
+    location?: string;
+    locationUrl?: string;
+    startsAtDisplay?: string;
+    startsAtShort?: string;
+    startsAtDay?: string;
+    recurs?: boolean;
+    link?: string;
+  };
+
   const idle = window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 200));
+  const trigger = document.querySelector<HTMLButtonElement>('[data-event-trigger]');
+  const dialog = document.getElementById('evt') as HTMLDialogElement | null;
+
+  trigger?.addEventListener('click', () => dialog?.showModal());
 
   idle(async () => {
-    const dialog = document.getElementById('evt') as HTMLDialogElement | null;
     if (!dialog) return;
 
-    let data: Record<string, string | boolean> | null = null;
+    let data: EventData;
     try {
       const res = await fetch('/api/event', { headers: { Accept: 'application/json' } });
       if (!res.ok) return;
@@ -87,33 +120,72 @@ const where = event.location || site.meeting.where;
       return;
     }
 
-    if (!data?.hasEvent) return;
-    if (data.id === dialog.dataset.eventId) return;
-    if (dialog.open) return;
+    if (typeof data.hasEvent !== 'boolean') return;
 
-    const set = (key: string, value: string) => {
-      const el = document.querySelector(`[data-evt="${key}"]`);
-      if (el && value) el.textContent = value;
+    const apply = () => {
+      const get = (key: string) => dialog.querySelector<HTMLElement>(`[data-evt="${key}"]`);
+      const set = (key: string, value = '') => {
+        const el = get(key);
+        if (el) el.textContent = value;
+      };
+
+      const label = trigger?.querySelector<HTMLElement>('[data-evt="label"]');
+      const eventPanel = get('event');
+      const emptyPanel = get('empty');
+      const date = get('date');
+
+      if (!data.hasEvent) {
+        if (label) label.textContent = 'No meetup scheduled';
+        if (eventPanel) eventPanel.hidden = true;
+        if (date) date.hidden = true;
+        if (emptyPanel) emptyPanel.hidden = false;
+        dialog.dataset.eventId = '';
+        return;
+      }
+
+      if (label) label.textContent = `Next meetup ${data.startsAtShort ?? ''}`;
+      if (eventPanel) eventPanel.hidden = false;
+      if (date) date.hidden = false;
+      if (emptyPanel) emptyPanel.hidden = true;
+
+      set('day', data.startsAtDay);
+      set('short', data.startsAtShort);
+      set('name', data.name);
+      set('when', data.startsAtDisplay);
+
+      const location = data.location || dialog.dataset.fallbackWhere || '';
+      const whereLink = get('where-link') as HTMLAnchorElement | null;
+      const whereText = get('where-text');
+      if (whereLink) {
+        whereLink.textContent = location;
+        whereLink.hidden = !data.locationUrl;
+        if (data.locationUrl) whereLink.href = data.locationUrl;
+        else whereLink.removeAttribute('href');
+      }
+      if (whereText) {
+        whereText.textContent = location;
+        whereText.hidden = Boolean(data.locationUrl);
+      }
+
+      const description = get('description');
+      if (description) {
+        description.textContent = data.description ?? '';
+        description.hidden = !data.description;
+      }
+      const recurs = get('recurs');
+      if (recurs) recurs.hidden = !data.recurs;
+
+      const link = get('link') as HTMLAnchorElement | null;
+      if (link) {
+        link.hidden = !data.link;
+        if (data.link) link.href = data.link;
+        else link.removeAttribute('href');
+      }
+      dialog.dataset.eventId = data.id ?? '';
     };
 
-    set('label', `Next meetup ${data.startsAtShort}`);
-    set('day', data.startsAtDay as string);
-    set('short', data.startsAtShort as string);
-    set('name', data.name as string);
-    set('when', data.startsAtDisplay as string);
-    set('description', data.description as string);
-    set('where', (data.location as string) || dialog.dataset.fallbackWhere || '');
-
-    const where = document.querySelector('[data-evt="where"]');
-    if (where instanceof HTMLAnchorElement && data.locationUrl) {
-      where.href = data.locationUrl as string;
-    }
-    const link = document.querySelector('[data-evt="link"]');
-    if (link instanceof HTMLAnchorElement && data.link) {
-      link.href = data.link as string;
-    }
-
-    dialog.dataset.eventId = data.id as string;
+    if (dialog.open) dialog.addEventListener('close', apply, { once: true });
+    else apply();
   });
 </script>
 
@@ -163,6 +235,9 @@ const where = event.location || site.meeting.where;
     padding: 18px 26px;
     background: var(--moss);
     color: var(--on-accent);
+  }
+  .evt [hidden] {
+    display: none;
   }
   .evt-day {
     font-family: var(--mono);

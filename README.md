@@ -19,11 +19,8 @@ Telegram link, the recurring Discord event, the Oklahoma Brandmeister talkgroup 
 (`3140`, `31400`–`31408` — public network data), and both live feeds (Brandmeister
 repeaters, AREDN nodes).
 
-**Still placeholder:**
+**Needs verification:**
 
-- the `github` URL in `links` — still `example`, and not currently rendered
-- `/get-started` claims a free quarterly study class, a self-hosted exam session and
-  `mailto:info@example.org`, none of which exist — that page has not had its pass yet
 - `meshSettings` — Meshtastic region/preset/channel/PSK are confirmed defaults, but
   `Frequency slot: 20` is non-default and unsourced, and the MeshCore parameters have
   not been checked against anything
@@ -39,8 +36,6 @@ RepeaterBook's own site instead.
 npm run dev      # http://localhost:4321
 npm run build    # static output to dist/
 ```
-
-`node_modules` is already installed.
 
 ## Pages
 
@@ -95,7 +90,7 @@ Ported from [austinmesh/www](https://github.com/austinmesh/www) — the pattern 
 ```
 src/lib/discord-event.mjs          fetches and shapes the event — one copy
 worker/index.js                    serves it live at /api/event
-scripts/update-discord-event.mjs   refreshes the snapshot; runs as `prebuild`
+scripts/update-discord-event.mjs   refreshes the snapshot via `data:refresh`
 src/data/event.json                the snapshot, rendered at build time
 src/components/EventDialog.astro   renders it, then refreshes from /api/event
 ```
@@ -108,12 +103,11 @@ Two layers, and the order matters:
 2. **Refreshed from `/api/event`.** After the page is interactive, a deferred module script
    fetches the live event from the Worker and patches the already-rendered nodes in place.
 
-There is **no scheduled GitHub Action**. The snapshot is refreshed by the `prebuild` hook,
-so every Cloudflare deploy fetches the current event as part of building — nothing commits
-to `main` on a timer. The hook is fail-open: if Discord is unreachable it warns, keeps the
-committed snapshot and lets the build finish, so an outage at Discord cannot break a
-deploy. The committed `event.json` is what `npm run dev` uses and the last-resort fallback
-if a build cannot reach Discord.
+There is **no scheduled GitHub Action**. `npm run build` uses the committed snapshots and
+does not contact upstream services. Run `npm run data:refresh` when the snapshots should be
+updated, or `npm run build:fresh` to refresh them immediately before a build. Refresh is
+fail-open: an unreachable service leaves its committed snapshot in place. The committed
+`event.json` is what `npm run dev` uses and the last-resort fallback for the live endpoint.
 
 The fetch is deliberately non-blocking: it is a `type="module"` script (deferred by
 default) wrapped in `requestIdleCallback`, it never runs before paint, and every failure
@@ -153,7 +147,7 @@ locations inside Oklahoma, fetched
 ```
 src/lib/brandmeister.mjs                 fetch + filter + project — one copy
 worker/index.js                          serves it live at /api/brandmeister
-scripts/update-brandmeister.mjs          refreshes the snapshot; runs as `prebuild`
+scripts/update-brandmeister.mjs          refreshes the snapshot via `data:refresh`
 src/data/brandmeister.json               that snapshot — source of truth
 src/pages/brandmeister.json.ts           serves it at /brandmeister.json
 src/components/BrandmeisterTable.astro   <details> + vanilla JS, no framework
@@ -223,9 +217,9 @@ are defined in `src/scripts/brandmeister-map.mjs`. Follow the
 ### Checking repeater changes
 
 `npm test` runs deterministic upstream-query, geography, snapshot-contract, and Worker-cache
-tests. `npm run build` refreshes the committed feed snapshots before building; inspect
-the diff and retain only intentional snapshot changes. To build without refreshing
-feeds, use `npm exec astro build`.
+tests. `npm run build` builds with the committed snapshots and does not refresh them. Run
+`npm run data:refresh` explicitly, inspect the resulting diff, and retain only intentional
+snapshot changes. `npm run build:fresh` refreshes all snapshots before building.
 
 For a repeater update, run `node scripts/update-brandmeister.mjs` with upstream access
 and confirm it reports a successful write. Refresh from upstream so the snapshot contains current coordinates as well as table data. In the browser, verify
@@ -241,7 +235,7 @@ when expanded — same pattern as the Brandmeister table.
 ```
 src/lib/aredn.mjs                fetch + filter + redact — one copy
 worker/index.js                  serves it live at /api/aredn
-scripts/update-aredn.mjs         refreshes the fallback snapshot; runs as `prebuild`
+scripts/update-aredn.mjs         refreshes the fallback snapshot via `data:refresh`
 src/data/aredn.json              that snapshot, rendered server-side
 src/components/ArednTable.astro  renders it, then swaps in live data on expand
 ```

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Refreshes the committed Brandmeister fallback in src/data/brandmeister.json.
-// Run: node scripts/update-brandmeister.mjs   (also runs as part of `prebuild`)
+// Run directly or with `npm run data:refresh`.
 // The live list comes from the Worker's /api/brandmeister; this is what the
 // collapsed summary counts and what shows if that endpoint is unreachable.
 //

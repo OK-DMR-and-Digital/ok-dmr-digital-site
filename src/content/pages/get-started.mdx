@@ -10,7 +10,7 @@ navOrder: 5
 import Section from '../../components/Section.astro';
 import Steps from '../../components/Steps.astro';
 import Faq from '../../components/Faq.tsx';
-import { devices } from '../../data/site';
+import { devices, site } from '../../data/site';
 
 <Section eyebrow="The path" title="Four steps">
   <Steps />
@@ -53,11 +53,10 @@ import { devices } from '../../data/site';
       <span class="pill pill-FM">Technician</span>
       <h3 style="font-size:26px;margin:16px 0 10px">Then get licensed</h3>
       <p class="muted" style="font-size:16px">
-        We run a free study class quarterly and host the exam session ourselves. A Technician
-        ticket unlocks the FM repeaters, DMR and the AREDN backbone — and far more power than
-        the mesh will ever have.
+        A Technician ticket unlocks FM repeaters, DMR and the AREDN backbone. The question
+        pool is public; join the Discord if you want help studying or finding an exam session.
       </p>
-      <a class="btn btn-out" href="mailto:info@example.org">Ask about the next class</a>
+      <a class="btn btn-out" href={site.links.discord}>Ask in Discord</a>
     </div>
   </div>
 </Section>
