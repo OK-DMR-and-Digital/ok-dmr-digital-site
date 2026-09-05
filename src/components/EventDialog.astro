@@ -176,7 +176,11 @@ const where = event.location || site.meeting.where;
       if (recurs) recurs.hidden = !data.recurs;
 
       const link = get('link') as HTMLAnchorElement | null;
-      if (link && data.link) link.href = data.link;
+      if (link) {
+        link.hidden = !data.link;
+        if (data.link) link.href = data.link;
+        else link.removeAttribute('href');
+      }
       dialog.dataset.eventId = data.id ?? '';
     };
 
