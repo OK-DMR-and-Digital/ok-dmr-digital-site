@@ -1,12 +1,12 @@
-// Fetches the Brandmeister device list and reduces it to Oklahoma.
+// Fetches Brandmeister's repeater-only list and reduces it to Oklahoma.
 // Used by the Worker (/api/brandmeister) and scripts/update-brandmeister.mjs, so
-// repeater ID check, state boundary and projection are defined once. The upstream
-// device feed includes hotspots; only six-digit IDs qualify for this list.
+// state boundary and projection are defined once. Brandmeister excludes hotspots
+// with repeater=1 and includes repeaters seen during the last seven days.
 
 import oklahoma from '../data/oklahoma-boundary.json' with { type: 'json' };
 import { pointInGeometry } from './geography.mjs';
 
-export const SOURCE = 'https://api.brandmeister.network/v2/device/';
+export const SOURCE = 'https://api.brandmeister.network/v2/device/?repeater=1';
 
 // Enclose the entire Census geometry, including small deviations along the
 // northern and western borders. The polygon supplies the actual state boundary.
@@ -42,7 +42,7 @@ export function project(r) {
 export function reduceFeed(body, box = OK_BOX) {
   if (!Array.isArray(body)) throw new Error('Invalid Brandmeister device list: expected an array');
   const repeaters = body
-    .filter((r) => r && /^[0-9]{6}$/.test(String(r.id ?? '')) &&
+    .filter((r) => r &&
       typeof r.callsign === 'string' && r.callsign.trim() && inOklahoma(r, box))
     .map(project)
     .sort((a, b) => a.callsign.localeCompare(b.callsign, 'en', { sensitivity: 'base' }));

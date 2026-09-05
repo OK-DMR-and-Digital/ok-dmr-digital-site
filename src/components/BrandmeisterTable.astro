@@ -69,8 +69,7 @@ const approxCount = data.count;
     </div>
 
     <p class="bm-note faint">
-      <span id="bm-source">From the Brandmeister device list</span>, limited to six-digit
-      repeater IDs with reported coordinates inside Oklahoma's Census state boundary.
+      <span id="bm-source">From the Brandmeister repeater list</span>, limited to reported coordinates inside Oklahoma's Census state boundary.
       Listing a repeater here is not a claim that we run it or that it
       is currently on the air.
       <noscript>
@@ -86,7 +85,7 @@ const approxCount = data.count;
     const root = document.getElementById('bm');
     if (!root) return;
 
-    // The Worker applies the ID and state-boundary filters and caches for an hour.
+    // Brandmeister excludes hotspots; the Worker filters locations and caches for an hour.
     const API = '/api/brandmeister';
     const SNAPSHOT = '/brandmeister.json';
 
@@ -155,7 +154,7 @@ const approxCount = data.count;
 
     function validate(data) {
       if (!data || data.error || !Array.isArray(data.repeaters) ||
-        !data.repeaters.every((r) => r && /^[0-9]{6}$/.test(String(r.id ?? '')))) {
+        !data.repeaters.every((r) => r && typeof r === 'object' && !Array.isArray(r))) {
         throw new Error('Invalid repeater list');
       }
       return data;
@@ -169,7 +168,7 @@ const approxCount = data.count;
       const data = validate(await res.json());
 
       render(data.repeaters);
-      if (source) source.textContent = 'Live from the Brandmeister device list';
+      if (source) source.textContent = 'Live from the Brandmeister repeater list';
       return data.repeaters.length;
     }
 

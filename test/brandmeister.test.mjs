@@ -10,11 +10,10 @@ const device = (overrides = {}) => ({
   tx: '444.4750', rx: '449.4750', colorcode: 1, city: 'Stillwater', ...overrides,
 });
 
-test('accepts only six-digit numeric or string IDs without requiring the Oklahoma prefix', () => {
-  const ids = [314007, '311500', '3140090', '314008605', '12345', '', null,
-    undefined, '31400x', ' 314007 ', '314007\n', 31400.7];
+test('delegates ID classification to Brandmeister without a local length or prefix filter', () => {
+  const ids = [314007, '311500', '3140090', '314008605', '12345'];
   assert.deepEqual(reduceFeed(ids.map((id) => device({ id }))).repeaters.map((r) => r.id),
-    ['314007', '311500']);
+    ids.map(String));
 });
 
 test('includes Oklahoma cities and panhandle, excludes neighboring states within the box', () => {
@@ -86,12 +85,14 @@ test('fetch failures and malformed upstream responses propagate for snapshot pre
   await assert.rejects(fetchRepeaters(), /expected an array/);
   fetch.mock.mockImplementation(async () => new Response('not JSON'));
   await assert.rejects(fetchRepeaters(), SyntaxError);
-  fetch.mock.mockImplementation(async () => Response.json([device(), device({ id: 3140090 })]));
+  fetch.mock.mockImplementation(async () => Response.json([device(), device({ lat: 35.9495, lng: -94.4235 })]));
   assert.equal((await fetchRepeaters()).count, 1);
+  assert.equal(fetch.mock.calls.at(-1).arguments[0],
+    'https://api.brandmeister.network/v2/device/?repeater=1');
 });
 
-test('committed snapshot has matching counts and only six-digit IDs', () => {
+test('committed snapshot has matching counts and string IDs', () => {
   const data = JSON.parse(readFileSync(new URL('../src/data/brandmeister.json', import.meta.url)));
   assert.equal(data.count, data.repeaters.length);
-  assert.ok(data.repeaters.every((r) => /^[0-9]{6}$/.test(r.id)));
+  assert.ok(data.repeaters.every((r) => typeof r.id === 'string'));
 });

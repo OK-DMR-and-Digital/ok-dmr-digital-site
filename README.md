@@ -160,9 +160,15 @@ src/components/BrandmeisterTable.astro   <details> + vanilla JS, no framework
 ```
 
 **The browser fetches our Worker, not Brandmeister.** The Worker reduces the worldwide
-device feed at the edge and caches the result for an hour. The device feed includes
-hotspots: this list requires an exact six-digit ID, a nonblank callsign, and valid
-reported coordinates inside Oklahoma. IDs need not start with `3140`.
+repeater feed at the edge and caches the result for an hour. Both the Worker and snapshot
+updater request `https://api.brandmeister.network/v2/device/?repeater=1`. Brandmeister
+excludes hotspots and returns repeaters seen in the last seven days (the unfiltered
+endpoint covers only the last day). See the
+[official API specification](https://api.brandmeister.network/api-docs?api-docs.json).
+
+We do not apply a local ID-length or prefix filter. Our shared reducer requires a
+nonblank callsign and valid reported coordinates inside Oklahoma. The browser validates
+the response structure and renders the filtered rows without checking ID length.
 
 The geographic check uses a bounding box followed by the committed Census boundary in
 `src/data/oklahoma-boundary.json`. It is GeoJSON converted from the **2025 Census
@@ -187,7 +193,8 @@ has not been verified. Both `/api/brandmeister` and `/brandmeister.json` retain 
 Malformed non-array upstream responses throw, allowing the updater to preserve the
 previous snapshot and the browser to use its fallback. A valid empty array remains a
 valid empty list. The Brandmeister edge-cache key is versioned independently of the
-other feeds, so the corrected deployment bypasses older hotspot-inclusive responses.
+other feeds, so this deployment bypasses responses cached from the older unfiltered
+upstream request.
 
 The snapshot is committed **once**, in `src/data/`. It is imported at build time for the
 row count in the collapsed summary, and a static endpoint re-emits it at
@@ -200,7 +207,7 @@ and the live response cannot drift apart in shape, and `curl`/`jq` are no longer
 
 ### Checking repeater changes
 
-`npm test` runs deterministic filtering, geography, snapshot-contract, and Worker-cache
+`npm test` runs deterministic upstream-query, geography, snapshot-contract, and Worker-cache
 tests. `npm run build` refreshes the committed feed snapshots before building; inspect
 the diff and retain only intentional snapshot changes. To build without refreshing
 feeds, use `npm exec astro build`.

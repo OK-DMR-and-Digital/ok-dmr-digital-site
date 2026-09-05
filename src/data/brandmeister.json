@@ -1,6 +1,6 @@
 {
-  "fetchedAt": "2026-09-05T00:50:35.305Z",
-  "count": 24,
+  "fetchedAt": "2026-09-05T01:05:58.137Z",
+  "count": 25,
   "repeaters": [
     {
       "id": "314007",
@@ -81,6 +81,14 @@
       "rx": "147.8250",
       "colorcode": "1",
       "city": "Elk City"
+    },
+    {
+      "id": "314024",
+      "callsign": "N5KNU OKC-North",
+      "tx": "442.5000",
+      "rx": "447.5000",
+      "colorcode": "1",
+      "city": "Oklahoma City"
     },
     {
       "id": "314016",
