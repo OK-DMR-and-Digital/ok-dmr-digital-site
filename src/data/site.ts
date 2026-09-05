@@ -13,7 +13,6 @@ export const site = {
 
     // TODO: placeholders, still unused on any page
     github: 'https://github.com/example',
-    donate: 'https://www.gofundme.com/f/example',
   },
 
   discordGuildId: '1386106599755743262',
@@ -296,7 +295,7 @@ export const faqs = [
   },
   {
     q: 'How much does it cost to get started?',
-    a: 'About $30 for a basic LoRa node. A capable handheld for FM and DMR runs $80 – 200. AREDN nodes are often repurposed surplus gear for under $50. The group itself costs nothing — there is no membership and there are no dues.',
+    a: 'About $30 for a basic LoRa node. A capable handheld for FM and DMR runs $80 – 200. AREDN nodes are often repurposed surplus gear for under $50. You can come to a meetup and ask questions before buying any gear.',
   },
   {
     q: 'Is any of this private or secure?',
@@ -311,16 +310,5 @@ export const faqs = [
     a: 'Please do. Height matters more than anything else you can spend money on. Post your rough location in Discord and somebody nearby can tell you who you would likely hear.',
   },
 ];
-
-export const support = {
-  blurb:
-    'Every repeater sits on somebody else’s tower, and towers cost money. Dues cover the day to day; anything beyond that goes straight into hardware for the next site.',
-  uses: [
-    'Tower site rent and electricity',
-    'Backhaul radios and feedline',
-    'Solar and battery for the mesh backbone',
-    'Loaner radios for new members',
-  ],
-};
 
 // Nav is derived from `navOrder` in each page's frontmatter — see BaseLayout.astro.

@@ -22,15 +22,19 @@ const json = (body, ttl) =>
 
 // Wraps a handler in the edge cache so upstream is hit once per TTL per colo,
 // not once per visitor.
-async function cached(request, ctx, ttl, build) {
+async function cached(request, ctx, ttl, build, version) {
   const cache = caches.default;
-  const key = new Request(new URL(request.url).toString(), { method: 'GET' });
+  const url = new URL(request.url);
+  if (version) url.searchParams.set('__cache_version', version);
+  const key = new Request(url.toString(), { method: 'GET' });
 
   const hit = await cache.match(key);
   if (hit) return hit;
 
   const res = await build();
-  if (res.ok) ctx.waitUntil(cache.put(key, res.clone()));
+  if (res.ok && !res.headers.get('Cache-Control')?.includes('no-store')) {
+    ctx.waitUntil(cache.put(key, res.clone()));
+  }
   return res;
 }
 
@@ -70,9 +74,8 @@ async function handleAredn(request, env, ctx) {
   });
 }
 
-// Pulls the worldwide device list and returns only the Oklahoma subset. The ~9.8 MB
-// upstream response is never proxied through — src/lib/brandmeister.mjs filters and
-// projects it down to roughly 15 KB, so a visitor no longer pays for the whole planet.
+// Returns six-digit repeater IDs with reported coordinates inside Oklahoma.
+// The worldwide device feed and coordinates never reach the browser.
 // Cached for an hour: the register changes on the order of days, not minutes.
 async function handleBrandmeister(request, env, ctx) {
   return cached(request, ctx, BM_TTL, async () => {
@@ -88,7 +91,7 @@ async function handleBrandmeister(request, env, ctx) {
       console.error('Brandmeister fetch failed:', err);
       return json({ error: 'upstream unavailable' }, 0);
     }
-  });
+  }, 'ok-repeaters-2025-v1');
 }
 
 // Node health timeseries out of Turso. Cached for the full poll interval: the

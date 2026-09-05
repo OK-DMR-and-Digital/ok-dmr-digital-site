@@ -13,9 +13,9 @@ const approxCount = data.count;
       </svg>
     </span>
     <span class="bm-summary-text">
-      <strong>Browse every Oklahoma repeater on Brandmeister</strong>
+      <strong>Brandmeister repeaters in Oklahoma</strong>
       <span class="bm-sub faint">
-        ~{approxCount} sites · fetched live when you open this
+        <span id="bm-summary-count">{approxCount}</span> repeaters · fetched live when you open this
       </span>
     </span>
   </summary>
@@ -64,13 +64,14 @@ const approxCount = data.count;
           </thead>
           <tbody id="bm-body"></tbody>
         </table>
-        <p class="bm-empty muted" id="bm-empty" hidden>Nothing matches that filter.</p>
+        <p class="bm-empty muted" id="bm-empty" role="status" hidden>Nothing matches that filter.</p>
       </div>
     </div>
 
     <p class="bm-note faint">
-      <span id="bm-source">Live from the Brandmeister device list</span>, filtered to an
-      Oklahoma bounding box. Listing a repeater here is not a claim that we run it or that it
+      <span id="bm-source">From the Brandmeister device list</span>, limited to six-digit
+      repeater IDs with reported coordinates inside Oklahoma's Census state boundary.
+      Listing a repeater here is not a claim that we run it or that it
       is currently on the air.
       <noscript>
         This table needs JavaScript. The last snapshot is at
@@ -85,9 +86,7 @@ const approxCount = data.count;
     const root = document.getElementById('bm');
     if (!root) return;
 
-    // Our Worker, not Brandmeister directly. It pulls the ~9.8 MB worldwide list at
-    // the edge, filters it to Oklahoma and caches for an hour, so this fetch is a
-    // few tens of KB and the bounding box lives in one place server-side.
+    // The Worker applies the ID and state-boundary filters and caches for an hour.
     const API = '/api/brandmeister';
     const SNAPSHOT = '/brandmeister.json';
 
@@ -102,6 +101,7 @@ const approxCount = data.count;
     const total = document.getElementById('bm-total');
     const empty = document.getElementById('bm-empty');
     const source = document.getElementById('bm-source');
+    const summaryCount = document.getElementById('bm-summary-count');
 
     let state = 'idle';
 
@@ -133,9 +133,32 @@ const approxCount = data.count;
       }
       body.replaceChildren(frag);
 
-      shown.textContent = String(rows.length);
       total.textContent = String(rows.length);
-      empty.hidden = rows.length !== 0;
+      summaryCount.textContent = String(rows.length);
+      filterRows();
+    }
+
+    function filterRows() {
+      const needle = q.value.trim().toLowerCase();
+      let n = 0;
+      for (const row of body.children) {
+        const hit = !needle || row.dataset.s.includes(needle);
+        row.hidden = !hit;
+        if (hit) n++;
+      }
+      shown.textContent = String(n);
+      empty.textContent = body.children.length === 0
+        ? 'No Oklahoma repeaters are listed in this data.'
+        : 'Nothing matches that filter.';
+      empty.hidden = n !== 0;
+    }
+
+    function validate(data) {
+      if (!data || data.error || !Array.isArray(data.repeaters) ||
+        !data.repeaters.every((r) => r && /^[0-9]{6}$/.test(String(r.id ?? '')))) {
+        throw new Error('Invalid repeater list');
+      }
+      return data;
     }
 
     async function loadLive() {
@@ -143,8 +166,7 @@ const approxCount = data.count;
       const res = await fetch(API, { headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-      const data = await res.json();
-      if (data.error) throw new Error(data.error);
+      const data = validate(await res.json());
 
       render(data.repeaters);
       if (source) source.textContent = 'Live from the Brandmeister device list';
@@ -155,7 +177,7 @@ const approxCount = data.count;
       say('Brandmeister unreachable — loading the last snapshot…');
       const res = await fetch(SNAPSHOT);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = validate(await res.json());
 
       render(data.repeaters);
       if (source) {
@@ -200,17 +222,7 @@ const approxCount = data.count;
     });
     retry?.addEventListener('click', load);
 
-    q?.addEventListener('input', () => {
-      const needle = q.value.trim().toLowerCase();
-      let n = 0;
-      for (const row of body.children) {
-        const hit = !needle || row.dataset.s.includes(needle);
-        row.hidden = !hit;
-        if (hit) n++;
-      }
-      shown.textContent = String(n);
-      empty.hidden = n !== 0;
-    });
+    q?.addEventListener('input', filterRows);
   })();
 </script>
 

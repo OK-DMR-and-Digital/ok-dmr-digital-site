@@ -1,64 +1,23 @@
 ---
 title: About
-description: Who runs OK DMR & Digital, and how.
+description: Meet the OK DMR & Digital group around Oklahoma City.
 eyebrow: Who we are
-heading: A club, not a company.
-lede: No dues required to participate, no vendor behind us, and no part of the network that a single person can switch off.
+heading: People nearby, sharing an interest in radio.
+lede: We are an informal group around Oklahoma City interested in DMR, AREDN and LoRa based mesh networks. We meet once a month and keep the conversation going on Discord and Telegram.
 navOrder: 6
 ---
 
 import Section from '../../components/Section.astro';
-import { site, support } from '../../data/site';
+import { site } from '../../data/site';
 
-export const values = [
-  {
-    title: 'Open by default',
-    body: 'Configs, coverage data and site notes are public. If we build something on club time it belongs to the club, not to whoever happened to hold the soldering iron.',
-  },
-  {
-    title: 'Infrastructure-independent',
-    body: 'Nothing we run should depend on an ISP, a carrier or a cloud account. If it stops working when the power goes out, it is not finished.',
-  },
-  {
-    title: 'Licensed and unlicensed together',
-    body: 'The mesh is the front door. Plenty of members arrived through Meshtastic and picked up a ticket later. Both are equally welcome at the table.',
-  },
-  {
-    title: 'Practice, not theory',
-    body: 'Quarterly field drills on battery and solar. Gear that has never been deployed in the rain is a hobby, not a capability.',
-  },
-];
+<Section eyebrow="The group" title="Come talk radio">
 
-{/* TODO: dates deliberately omitted — add real years once confirmed. */}
+Bring a project, a question, or an interest in learning something new. You are welcome
+whether you already have a radio or are figuring out where to start.
 
-export const timeline = [
-  { label: 'Start', text: 'A handful of operators and one FM repeater in Oklahoma City.' },
-  { label: 'DMR', text: 'DMR repeater added and linked to Brandmeister.' },
-  { label: 'AREDN', text: 'AREDN backbone brings 5.8 GHz links between the metro sites.' },
-  { label: 'Mesh', text: 'Meshtastic takes off locally; MeshCore added alongside it.' },
-  { label: 'Now', text: 'Tactical talkgroups set aside for served-agency and Skywarn traffic.' },
-];
+The monthly meetup is a chance to compare notes and talk about what people nearby are
+working on. Discord and Telegram are the places to find the group between meetups.
 
-<Section alt eyebrow="How we operate" title="Four things we hold to">
-  <div class="cols cols-2">
-    {values.map((v) => (
-      <div class="card">
-        <h3 style="font-size:24px;margin-bottom:10px">{v.title}</h3>
-        <p class="muted" style="margin:0;font-size:16px">{v.body}</p>
-      </div>
-    ))}
-  </div>
-</Section>
-
-<Section eyebrow="History" title="How we got here">
-  <div style="border-top:1px solid var(--edge)">
-    {timeline.map((t) => (
-      <div style="display:grid;grid-template-columns:110px 1fr;gap:24px;padding:20px 0;border-bottom:1px solid var(--edge)">
-        <div class="mono" style="color:var(--moss-2);font-weight:500">{t.label}</div>
-        <div class="muted" style="font-size:17px">{t.text}</div>
-      </div>
-    ))}
-  </div>
 </Section>
 
 <Section alt eyebrow="Find us" title="Come say hello">
@@ -73,29 +32,7 @@ export const timeline = [
       <p style="font-size:20px;font-weight:600;margin:10px 0 4px">
         <a href={site.links.discord}>Discord</a> · <a href={site.links.telegram}>Telegram</a>
       </p>
-      <p class="muted" style="margin:0;font-size:16px">Fastest way to get an answer, day or night.</p>
-    </div>
-  </div>
-</Section>
-
-<Section eyebrow="Support" title="What keeps it on the air">
-
-{support.blurb}
-
-  <div class="cols cols-2" style="margin-top:24px">
-    <div class="card">
-      <div class="eyebrow">Where the money goes</div>
-      <ul class="muted" style="padding-left:20px;margin:10px 0 0;font-size:16px">
-        {support.uses.map((u) => <li>{u}</li>)}
-      </ul>
-    </div>
-    <div class="card card-moss">
-      <div class="eyebrow">Chip in</div>
-      <p class="muted" style="margin:10px 0 20px;font-size:16px">
-        One-off or recurring, any amount. Hardware donations and tower access are worth just
-        as much as cash — talk to us before you buy anything.
-      </p>
-      <a class="btn" href={site.links.donate}>Contribute</a>
+      <p class="muted" style="margin:0;font-size:16px">Ask questions, share your projects, and keep in touch between meetups.</p>
     </div>
   </div>
 </Section>

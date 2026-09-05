@@ -1,27 +1,28 @@
 // Fetches the Brandmeister device list and reduces it to Oklahoma.
 // Used by the Worker (/api/brandmeister) and scripts/update-brandmeister.mjs, so
-// the bounding box and the projection are defined once.
-//
-// The upstream list is every repeater on the network worldwide — ~33,000 rows and
-// about 9.8 MB. There is no server-side filter (`?state=` returns 400), so the whole
-// thing has to be pulled and filtered. Doing that at the edge instead of in the
-// browser is the entire point of this module: a visitor gets ~15 KB.
-//
-// Filtering is geographic rather than by the 3140 ID prefix, because plenty of
-// repeaters sitting in Oklahoma carry an ID issued elsewhere — the prefix finds ~90,
-// the bounding box finds ~177.
+// repeater ID check, state boundary and projection are defined once. The upstream
+// device feed includes hotspots; only six-digit IDs qualify for this list.
+
+import oklahoma from '../data/oklahoma-boundary.json' with { type: 'json' };
+import { pointInGeometry } from './geography.mjs';
 
 export const SOURCE = 'https://api.brandmeister.network/v2/device/';
 
-export const OK_BOX = { latMin: 33.6, latMax: 37.0, lngMin: -103.0, lngMax: -94.4 };
+// Enclose the entire Census geometry, including small deviations along the
+// northern and western borders. The polygon supplies the actual state boundary.
+export const OK_BOX = { latMin: 33.6, latMax: 37.01, lngMin: -103.01, lngMax: -94.4 };
 
-const inBox = (r, box) =>
-  Number.isFinite(+r.lat) &&
-  Number.isFinite(+r.lng) &&
-  +r.lat >= box.latMin &&
-  +r.lat <= box.latMax &&
-  +r.lng >= box.lngMin &&
-  +r.lng <= box.lngMax;
+const coordinate = (value) =>
+  (typeof value === 'number' || (typeof value === 'string' && value.trim() !== ''))
+    && Number.isFinite(Number(value)) ? Number(value) : NaN;
+
+function inOklahoma(r, box) {
+  const lat = coordinate(r.lat);
+  const lng = coordinate(r.lng);
+  return lat >= box.latMin && lat <= box.latMax &&
+    lng >= box.lngMin && lng <= box.lngMax &&
+    pointInGeometry([lng, lat], oklahoma.geometry);
+}
 
 // An allowlist, and deliberately only what the table renders. Coordinates are used
 // for filtering and then dropped — the client no longer filters, so it has no use
@@ -39,8 +40,10 @@ export function project(r) {
 }
 
 export function reduceFeed(body, box = OK_BOX) {
-  const repeaters = (Array.isArray(body) ? body : [])
-    .filter((r) => r && r.callsign && inBox(r, box))
+  if (!Array.isArray(body)) throw new Error('Invalid Brandmeister device list: expected an array');
+  const repeaters = body
+    .filter((r) => r && /^[0-9]{6}$/.test(String(r.id ?? '')) &&
+      typeof r.callsign === 'string' && r.callsign.trim() && inOklahoma(r, box))
     .map(project)
     .sort((a, b) => a.callsign.localeCompare(b.callsign, 'en', { sensitivity: 'base' }));
 

@@ -10,7 +10,7 @@ light and dark. It was picked from four explored variations; see [Design history
 
 The group is an **informal monthly meetup with a Discord**, and the site is written to
 say exactly that. Confirmed with the group: there are no on-air nets, no club-owned
-repeaters, no formal membership or dues, no club callsign or email, and no loaner radios,
+repeaters, no formal membership, no club callsign or email, and no loaner radios,
 classes or battery backup. Copy that implied otherwise has been removed rather than
 softened — see the "Cut the invented claims" commits.
 
@@ -21,16 +21,14 @@ repeaters, AREDN nodes).
 
 **Still placeholder:**
 
-- the `github` / `donate` URLs in `links` — both still `example`, and neither is
-  currently rendered on any page
-- the `about` page timeline and `support` block
+- the `github` URL in `links` — still `example`, and not currently rendered
 - `/get-started` claims a free quarterly study class, a self-hosted exam session and
   `mailto:info@example.org`, none of which exist — that page has not had its pass yet
 - `meshSettings` — Meshtastic region/preset/channel/PSK are confirmed defaults, but
   `Frequency slot: 20` is non-default and unsourced, and the MeshCore parameters have
   not been checked against anything
 
-**Deliberately not listed:** there is no repeater register. The group owns no repeaters,
+**Deliberately not listed:** there is no analog FM repeater register. The group owns no repeaters,
 and RepeaterBook — the obvious source — moved to token auth in March 2026 with terms
 prohibiting "public directories, maps, or competing services". `/voice` points at
 RepeaterBook's own site instead.
@@ -56,7 +54,7 @@ now self-contained. The taxonomy is unlicensed / licensed voice / licensed data.
 - `/voice` — analog FM primer → DMR, Oklahoma talkgroups, DMR IDs, live Brandmeister table
 - `/aredn` — what AREDN is, naming conventions, live AREDN node table
 - `/get-started` — steps, hardware buying guide, licence tracks, FAQ
-- `/about` — values, timeline, contact, support/donate
+- `/about` — informal group introduction, meetups, Discord and Telegram
 
 FM and DMR share `/voice` because they are the same bands, the same licence and usually
 the same radio. FM has no live register (see above), so it is a guide that leads into DMR,
@@ -148,7 +146,8 @@ rather than saying the calendar is empty.
 
 ## Brandmeister repeater list
 
-`/voice` has a collapsed section listing every Brandmeister repeater in Oklahoma, fetched
+`/voice` has a collapsed, searchable section listing Brandmeister repeaters with reported
+locations inside Oklahoma, fetched
 **live** when expanded — same shape as the AREDN table below.
 
 ```
@@ -160,22 +159,35 @@ src/pages/brandmeister.json.ts           serves it at /brandmeister.json
 src/components/BrandmeisterTable.astro   <details> + vanilla JS, no framework
 ```
 
-**The browser fetches our Worker, not Brandmeister.** It used to call the API directly:
-there is no server-side filter (`?state=` returns 400), so the browser pulled all ~33,000
-repeaters worldwide — 9.8 MB raw, **1.2 MB gzipped** — and filtered to an Oklahoma bounding
-box itself. Moving that to the edge takes the client's download to about **19 KB**, roughly
-a 60× reduction, and the response is cached for an hour so upstream is hit once per colo
-rather than once per visitor.
+**The browser fetches our Worker, not Brandmeister.** The Worker reduces the worldwide
+device feed at the edge and caches the result for an hour. The device feed includes
+hotspots: this list requires an exact six-digit ID, a nonblank callsign, and valid
+reported coordinates inside Oklahoma. IDs need not start with `3140`.
 
-Filtering is geographic rather than by the `3140` ID prefix, because plenty of repeaters
-sitting in Oklahoma carry an ID issued elsewhere — the prefix finds ~90, the bounding box
-finds 179. Widen or move the box with `OK_LAT_MIN` / `OK_LAT_MAX` / `OK_LNG_MIN` /
-`OK_LNG_MAX` as Worker vars, or env vars for the script.
+The geographic check uses a bounding box followed by the committed Census boundary in
+`src/data/oklahoma-boundary.json`. It is GeoJSON converted from the **2025 Census
+1:500,000 state KML**, selecting `STATEFP=40`, retaining every exterior/interior ring
+and longitude/latitude coordinate, and discarding altitude. The source URL, vintage,
+scale, and conversion notes are embedded in the asset. No Census request is made at
+build time or at runtime. Source archive:
+[2025 state boundaries](https://www2.census.gov/geo/tiger/GENZ2025/kml/cb_2025_us_state_500k.zip).
 
-`project()` in the lib carries only the six fields the table renders. Coordinates are used
-for the filter and then dropped — the client no longer filters, so it has no use for them.
-`status` (3 or 4) is not carried either: the mapping to on-air/offline is unconfirmed, and
-guessing would put a wrong badge on most of the list.
+The default bounding box encloses the full boundary, including its small deviations
+past 37° N and 103° W. `OK_LAT_MIN` / `OK_LAT_MAX` / `OK_LNG_MIN` / `OK_LNG_MAX` can narrow
+the area in the Worker or snapshot script; widening them cannot admit out-of-state
+sites. Points on the Census boundary are included, points inside polygon holes are
+excluded. This is a geographic listing based on self-reported device locations and a
+cartographic boundary, not a guarantee of location accuracy or on-air status.
+
+`project()` carries only the six existing table fields. Coordinates are used for
+filtering and then dropped. `status` is also omitted because its on-air/offline meaning
+has not been verified. Both `/api/brandmeister` and `/brandmeister.json` retain the
+`{ fetchedAt, count, repeaters }` response shape.
+
+Malformed non-array upstream responses throw, allowing the updater to preserve the
+previous snapshot and the browser to use its fallback. A valid empty array remains a
+valid empty list. The Brandmeister edge-cache key is versioned independently of the
+other feeds, so the corrected deployment bypasses older hotspot-inclusive responses.
 
 The snapshot is committed **once**, in `src/data/`. It is imported at build time for the
 row count in the collapsed summary, and a static endpoint re-emits it at
@@ -185,6 +197,20 @@ table falls back to that snapshot and says so in the caption.
 The old `update-brandmeister.sh` reimplemented the bounding box and the projection in `jq`.
 It is gone: the script and the Worker now share `src/lib/brandmeister.mjs`, so the snapshot
 and the live response cannot drift apart in shape, and `curl`/`jq` are no longer needed.
+
+### Checking repeater changes
+
+`npm test` runs deterministic filtering, geography, snapshot-contract, and Worker-cache
+tests. `npm run build` refreshes the committed feed snapshots before building; inspect
+the diff and retain only intentional snapshot changes. To build without refreshing
+feeds, use `npm exec astro build`.
+
+For a repeater update, run `node scripts/update-brandmeister.mjs` with upstream access
+and confirm it reports a successful write. The old snapshot has no coordinates, so
+filtering its IDs alone cannot establish geographic membership. In the browser, verify
+live loading, saved-snapshot fallback, both-source failure and retry, search, empty
+results, and the collapsed count. Check mobile and both themes. After deployment,
+verify the live and static endpoints and confirm the versioned Worker cache is used.
 
 ## AREDN node list
 
@@ -199,9 +225,8 @@ src/data/aredn.json              that snapshot, rendered server-side
 src/components/ArednTable.astro  renders it, then swaps in live data on expand
 ```
 
-**The one difference from Brandmeister: the browser fetches our Worker, not upstream.**
-Brandmeister can be called straight from the browser because its API returns callsigns and
-frequencies. The AREDN worldmap feed cannot: across ~2500 nodes it carries interface **MAC
+**Both feeds go through our Worker.** In addition to reducing payload size, the AREDN
+route redacts sensitive fields: across ~2500 nodes it carries interface **MAC
 addresses** (2132 nodes), **private LAN IPs** like `192.168.1.161` (1172 nodes),
 coordinates to about a metre, uptime and peer hostnames. Handing that to visitors would
 publish home router addresses for people who never agreed to it.
@@ -314,6 +339,6 @@ knowing are in there if it's ever revisited:
 
 ## Not built yet
 
-- Live map embed — the old `/network` map slot was removed with the page; nothing renders a map now
+- Oklahoma Brandmeister map — deferred; the corrected searchable list is the first iteration
 - Search (Austin Mesh uses Pagefind)
 - Real images/logo
