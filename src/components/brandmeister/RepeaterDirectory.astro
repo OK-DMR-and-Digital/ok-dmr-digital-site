@@ -1,11 +1,11 @@
 ---
 
-import data from '../data/brandmeister.json';
+import data from '../../data/brandmeister.json';
 
 const approxCount = data.count;
 ---
 
-<details class="bm" id="bm">
+<details class="bm" id="bm" data-snapshot={JSON.stringify(data)}>
   <summary class="bm-summary">
     <span class="bm-chev" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -22,7 +22,7 @@ const approxCount = data.count;
 
   <div class="bm-panel">
 
-    <div class="bm-state" id="bm-loading">
+    <div class="bm-state" id="bm-loading" hidden>
       <span class="bm-spinner" aria-hidden="true"></span>
       <span id="bm-loading-text">Fetching the Oklahoma repeater list…</span>
     </div>
@@ -34,7 +34,7 @@ const approxCount = data.count;
       </span>
     </div>
 
-    <div id="bm-content" hidden>
+    <div id="bm-content">
       <div class="bm-head">
         <label class="bm-search">
           <span class="bm-label">Filter</span>
@@ -46,7 +46,7 @@ const approxCount = data.count;
           />
         </label>
         <div class="bm-count mono">
-          <span id="bm-shown">0</span> of <span id="bm-total">0</span>
+          <span id="bm-shown">{data.count}</span> of <span id="bm-total">{data.count}</span>
         </div>
       </div>
 
@@ -73,18 +73,27 @@ const approxCount = data.count;
               <th>City</th>
             </tr>
           </thead>
-          <tbody id="bm-body"></tbody>
+          <tbody id="bm-body">
+            {data.repeaters.map((r) => <tr>
+              <td class="mono faint">{r.id}</td>
+              <td class="mono bm-call">{r.callsign}</td>
+              <td class="mono">{r.tx}</td>
+              <td class="mono muted">{r.rx}</td>
+              <td class="mono muted">{r.colorcode}</td>
+              <td class="muted">{r.city}</td>
+            </tr>)}
+          </tbody>
         </table>
         <p class="bm-empty muted" id="bm-empty" role="status" hidden>Nothing matches that filter.</p>
       </div>
     </div>
 
     <p class="bm-note faint">
-      <span id="bm-source">From the Brandmeister repeater list</span>, limited to reported coordinates inside Oklahoma's Census state boundary.
+      <span id="bm-source">Saved Brandmeister snapshot from {data.fetchedAt.slice(0, 10)}</span>, limited to reported coordinates inside Oklahoma's Census state boundary.
       Listing a repeater here is not a claim that we run it or that it
       is currently on the air.
       <noscript>
-        The map and table need JavaScript. The last snapshot is at
+        The map and search need JavaScript. Download the last snapshot at
         <a href="/brandmeister.json">/brandmeister.json</a>.
       </noscript>
     </p>
@@ -92,49 +101,58 @@ const approxCount = data.count;
 </details>
 
 <script>
+  import type { Repeater, RepeaterFeed } from '../../lib/brandmeister.ts';
+  import type { createRepeaterMap } from './repeater-map.ts';
+  import { isRecord } from '../../lib/validation.ts';
   (() => {
-    const root = document.getElementById('bm');
+    const root = document.querySelector<HTMLDetailsElement>('#bm');
     if (!root) return;
+    const get = <T extends HTMLElement = HTMLElement>(id: string): T => {
+      const element = root.querySelector<T>(`#${id}`);
+      if (!element) throw new Error(`Missing repeater element: ${id}`);
+      return element;
+    };
 
     // Brandmeister excludes hotspots; the Worker filters locations and caches for an hour.
     const API = '/api/brandmeister';
-    const SNAPSHOT = '/brandmeister.json';
+    const snapshot = validate(JSON.parse(root.dataset.snapshot ?? '{}'));
 
-    const loading = document.getElementById('bm-loading');
-    const loadingText = document.getElementById('bm-loading-text');
-    const errorEl = document.getElementById('bm-error');
-    const content = document.getElementById('bm-content');
-    const body = document.getElementById('bm-body');
-    const retry = document.getElementById('bm-retry');
-    const q = document.getElementById('bm-q');
-    const shown = document.getElementById('bm-shown');
-    const total = document.getElementById('bm-total');
-    const empty = document.getElementById('bm-empty');
-    const source = document.getElementById('bm-source');
-    const summaryCount = document.getElementById('bm-summary-count');
-    const mapContainer = document.getElementById('bm-map');
-    const mapStatus = document.getElementById('bm-map-status');
-    const mapRetry = document.getElementById('bm-map-retry');
-    const fit = document.getElementById('bm-fit');
-    const reset = document.getElementById('bm-reset');
+    const loading = get('bm-loading');
+    const loadingText = get('bm-loading-text');
+    const errorEl = get('bm-error');
+    const content = get('bm-content');
+    const body = get('bm-body');
+    const retry = get('bm-retry');
+    const q = get<HTMLInputElement>('bm-q');
+    const shown = get('bm-shown');
+    const total = get('bm-total');
+    const empty = get('bm-empty');
+    const source = get('bm-source');
+    const summaryCount = get('bm-summary-count');
+    const mapContainer = get('bm-map');
+    const mapStatus = get('bm-map-status');
+    const mapRetry = get('bm-map-retry');
+    const fit = get<HTMLButtonElement>('bm-fit');
+    const reset = get<HTMLButtonElement>('bm-reset');
 
     let state = 'idle';
-    let rows = [];
-    let filteredRows = [];
-    let map = null;
+    let rows: Repeater[] = [];
+    let filteredRows: Repeater[] = [];
+    let map: ReturnType<typeof createRepeaterMap> | null = null;
     let mapLoading = false;
     let tileError = false;
 
-    const show = (el) => el && (el.hidden = false);
-    const hide = (el) => el && (el.hidden = true);
-    const say = (msg) => loadingText && (loadingText.textContent = msg);
+    const show = (el: HTMLElement) => el && (el.hidden = false);
+    const hide = (el: HTMLElement) => el && (el.hidden = true);
+    const say = (msg: string) => loadingText && (loadingText.textContent = msg);
 
-    function render(nextRows) {
+    function render(nextRows: Repeater[]) {
       rows = nextRows;
+      const needle = q.value.trim().toLowerCase();
+      filteredRows = rows.filter((r) => `${r.id} ${r.callsign} ${r.tx} ${r.rx} ${r.city}`.toLowerCase().includes(needle));
       const frag = document.createDocumentFragment();
-      for (const r of rows) {
+      for (const r of filteredRows) {
         const tr = document.createElement('tr');
-        tr.dataset.s = `${r.id} ${r.callsign} ${r.tx} ${r.rx} ${r.city}`.toLowerCase();
 
         const cells = [
           ['mono faint', r.id],
@@ -156,24 +174,16 @@ const approxCount = data.count;
 
       total.textContent = String(rows.length);
       summaryCount.textContent = String(rows.length);
-      filterRows();
+      shown.textContent = String(filteredRows.length);
+      empty.textContent = rows.length === 0
+        ? 'No Oklahoma repeaters are listed in this data.'
+        : 'Nothing matches that filter.';
+      empty.hidden = filteredRows.length !== 0;
+      updateMap();
     }
 
     function filterRows() {
-      const needle = q.value.trim().toLowerCase();
-      let n = 0;
-      for (const row of body.children) {
-        const hit = !needle || row.dataset.s.includes(needle);
-        row.hidden = !hit;
-        if (hit) n++;
-      }
-      shown.textContent = String(n);
-      empty.textContent = body.children.length === 0
-        ? 'No Oklahoma repeaters are listed in this data.'
-        : 'Nothing matches that filter.';
-      empty.hidden = n !== 0;
-      filteredRows = rows.filter((_, i) => !body.children[i].hidden);
-      updateMap();
+      render(rows);
     }
 
     function updateMap() {
@@ -190,7 +200,7 @@ const approxCount = data.count;
     }
 
     async function ensureMap() {
-      if (!root.open || state !== 'done' || mapLoading) return;
+      if (!root?.open || mapLoading) return;
       if (map) {
         map.resize();
         return;
@@ -201,9 +211,9 @@ const approxCount = data.count;
       hide(mapRetry);
       mapStatus.textContent = 'Loading map…';
       try {
-        const { createRepeaterMap, loadMapStyles } = await import('../scripts/brandmeister-map.mjs');
+        const { createRepeaterMap, loadMapStyles } = await import('./repeater-map.ts');
         await loadMapStyles();
-        if (!root.open) return;
+        if (!root?.open) return;
         map = createRepeaterMap(mapContainer, {
           onTileError() {
             tileError = true;
@@ -224,12 +234,14 @@ const approxCount = data.count;
       }
     }
 
-    function validate(data) {
-      if (!data || data.error || !Array.isArray(data.repeaters) ||
-        !data.repeaters.every((r) => r && typeof r === 'object' && !Array.isArray(r))) {
+    function validate(data: unknown): RepeaterFeed {
+      if (!isRecord(data) || typeof data.fetchedAt !== 'string' || typeof data.count !== 'number' ||
+        !Array.isArray(data.repeaters) || !data.repeaters.every((r: unknown) => isRecord(r) &&
+          ['id', 'callsign', 'tx', 'rx', 'city', 'colorcode'].every((key) => typeof r[key] === 'string') &&
+          typeof r.lat === 'number' && typeof r.lng === 'number')) {
         throw new Error('Invalid repeater list');
       }
-      return data;
+      return data as RepeaterFeed;
     }
 
     async function loadLive() {
@@ -245,10 +257,7 @@ const approxCount = data.count;
     }
 
     async function loadSnapshot() {
-      say('Brandmeister unreachable — loading the last snapshot…');
-      const res = await fetch(SNAPSHOT);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = validate(await res.json());
+      const data = validate(snapshot);
 
       render(data.repeaters);
       if (source) {
@@ -288,6 +297,8 @@ const approxCount = data.count;
       state = 'done';
       ensureMap();
     }
+
+    render(snapshot.repeaters);
 
     root.addEventListener('toggle', () => {
       if (root.open) {

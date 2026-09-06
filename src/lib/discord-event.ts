@@ -1,6 +1,9 @@
 // Fetches and shapes the club's Discord scheduled event.
-// Used by both the Worker (/api/event) and scripts/update-discord-event.mjs,
+// Used by both the Worker (/api/event) and scripts/update-discord-event.ts,
 // so the JSON shape is defined in exactly one place.
+
+import { fetchJson } from './http.ts';
+import { isRecord, text } from './validation.ts';
 
 export const DEFAULTS = {
   inviteCode: 'm3XqXqBMRW',
@@ -8,14 +11,17 @@ export const DEFAULTS = {
   timeZone: 'America/Chicago',
 };
 
-export const NO_EVENT = { hasEvent: false };
+export const NO_EVENT = { hasEvent: false } as const;
+export type EventOptions = Partial<typeof DEFAULTS>;
+export type ScheduledEvent = ReturnType<typeof shapeEvent>;
+export type EventData = ScheduledEvent | typeof NO_EVENT;
 
-export function shapeEvent(event, guildId, timeZone) {
-  const date = new Date(event.scheduled_start_time);
-  const endDate = event.scheduled_end_time ? new Date(event.scheduled_end_time) : null;
-  const fmt = (d, opts) => new Intl.DateTimeFormat('en-US', { ...opts, timeZone }).format(d);
+export function shapeEvent(event: Record<string, unknown>, guildId: string, timeZone: string) {
+  const date = new Date(text(event.scheduled_start_time));
+  const endDate = event.scheduled_end_time ? new Date(text(event.scheduled_end_time)) : null;
+  const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...opts, timeZone }).format(d);
 
-  const rawLocation = event.entity_metadata?.location || '';
+  const rawLocation = isRecord(event.entity_metadata) ? text(event.entity_metadata.location) : '';
   const isUrl = /^https?:\/\//i.test(rawLocation.trim());
 
   const timeRange = endDate
@@ -27,15 +33,15 @@ export function shapeEvent(event, guildId, timeZone) {
     : fmt(date, { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 
   return {
-    hasEvent: true,
-    id: event.id,
+    hasEvent: true as const,
+    id: text(event.id),
     guildId,
-    name: event.name,
-    description: event.description || '',
+    name: text(event.name),
+    description: text(event.description),
     location: isUrl ? '' : rawLocation,
     locationUrl: isUrl ? rawLocation.trim() : '',
-    startsAtIso: event.scheduled_start_time,
-    endsAtIso: event.scheduled_end_time || '',
+    startsAtIso: text(event.scheduled_start_time),
+    endsAtIso: text(event.scheduled_end_time),
     startsAtDisplay: fmt(date, {
       weekday: 'long',
       month: 'long',
@@ -56,16 +62,17 @@ export function shapeEvent(event, guildId, timeZone) {
 
 // Returns { data, warning }. `data` is NO_EVENT when nothing is scheduled or
 // the event is not in the SCHEDULED (status 1) state.
-export async function fetchEvent(opts = {}) {
+export async function fetchEvent(opts: EventOptions = {}): Promise<{ data: EventData; warning: string | null }> {
   // Drop undefined keys first: spreading them would clobber the defaults with
   // undefined whenever an env var is simply unset.
   const given = Object.fromEntries(Object.entries(opts).filter(([, v]) => v != null));
   const { inviteCode, eventId, timeZone } = { ...DEFAULTS, ...given };
   const url = `https://discord.com/api/v10/invites/${inviteCode}?with_expiration=true&guild_scheduled_event_id=${eventId}`;
 
-  const res = await fetch(url, { headers: { Accept: 'application/json' } });
-  if (!res.ok) throw new Error(`Discord HTTP ${res.status}`);
-  const body = await res.json();
+  const body = await fetchJson(url, { headers: { Accept: 'application/json' } });
+  if (!isRecord(body) || typeof body.code !== 'string') {
+    throw new Error('Invalid Discord invite response');
+  }
 
   const event = body.guild_scheduled_event;
   const warning =
@@ -73,6 +80,13 @@ export async function fetchEvent(opts = {}) {
       ? `Invite ${inviteCode} expires at ${body.expires_at}. Make it permanent.`
       : null;
 
-  if (!event || event.status !== 1) return { data: NO_EVENT, warning };
+  if (event == null) return { data: NO_EVENT, warning };
+  if (!isRecord(event) || typeof event.status !== 'number') throw new Error('Invalid Discord event');
+  if (event.status !== 1) return { data: NO_EVENT, warning };
+  if (typeof event.id !== 'string' || typeof event.name !== 'string' ||
+      typeof event.guild_id !== 'string' || typeof event.scheduled_start_time !== 'string' ||
+      !Number.isFinite(Date.parse(event.scheduled_start_time))) {
+    throw new Error('Invalid Discord event');
+  }
   return { data: shapeEvent(event, event.guild_id, timeZone), warning };
 }

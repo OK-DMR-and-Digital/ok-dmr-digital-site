@@ -1,0 +1,9 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "target": "ES2023"
+  },
+  "include": ["scripts/**/*.ts", "test/**/*.ts", "e2e/**/*.ts", "playwright.config.ts"]
+}

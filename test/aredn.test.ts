@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fetchNodes, project, reduceFeed } from '../src/lib/aredn.mjs';
+import { fetchNodes, project, reduceFeed } from '../src/lib/aredn.ts';
 
 const rawNode = (overrides = {}) => ({
   node: 'ka5j-01-tul',

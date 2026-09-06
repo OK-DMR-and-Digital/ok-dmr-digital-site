@@ -1,0 +1,133 @@
+.node-metrics {
+  --chart-line: #c2622f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .node-metrics {
+    --chart-line: #d07a40;
+  }
+}
+:root[data-theme='dark'] .node-metrics {
+  --chart-line: #d07a40;
+}
+
+.n-tsc {
+  display: block;
+  width: 100%;
+}
+
+.n-msg {
+  margin: 0;
+  padding: 14px 0;
+  font-size: 14px;
+  color: var(--bark-3);
+}
+.n-err {
+  color: var(--clay);
+}
+
+.n-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 0 4px;
+}
+.n-tile {
+  flex: 1 1 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 13px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+}
+.n-tk {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--bark-3);
+}
+.n-tv {
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--bark);
+  letter-spacing: -0.02em;
+}
+.n-tv abbr {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bark-3);
+  margin-left: 2px;
+  text-decoration: none;
+}
+
+.n-fig {
+  margin: 12px 0 0;
+}
+.n-fig figcaption span {
+  color: var(--bark-3);
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--sans);
+  font-size: 11px;
+}
+.n-fig figcaption {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--bark-3);
+  margin-bottom: 4px;
+}
+
+.n-tip {
+  background: var(--surface);
+  color: var(--bark);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lift);
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 7px 10px;
+}
+
+.n-data {
+  margin-top: 12px;
+}
+.n-data summary {
+  font-size: 13px;
+  color: var(--bark-2);
+  cursor: pointer;
+}
+.n-data summary:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 3px;
+}
+.n-scroll {
+  max-height: 260px;
+  overflow: auto;
+  margin-top: 9px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.n-dt {
+  font-size: 13px;
+}
+.n-dt th,
+.n-dt td {
+  padding: 6px 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+.n-dt th:first-child,
+.n-dt td:first-child {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.n-dt thead th {
+  position: sticky;
+  top: 0;
+}

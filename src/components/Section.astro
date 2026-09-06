@@ -8,7 +8,7 @@ interface Props {
 const { title, eyebrow, lede, alt = false } = Astro.props;
 ---
 
-<section class={alt ? 'alt' : undefined}>
+<section class:list={['page-section', { alt }]}>
   <div class="wrap">
     {
       (title || lede) && (

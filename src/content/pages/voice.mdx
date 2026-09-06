@@ -9,7 +9,7 @@ navLabel: Voice
 ---
 
 import Section from '../../components/Section.astro';
-import BrandmeisterTable from '../../components/BrandmeisterTable.astro';
+import RepeaterDirectory from '../../components/brandmeister/RepeaterDirectory.astro';
 import RelatedNetworks from '../../components/RelatedNetworks.astro';
 import { site, talkgroups } from '../../data/site';
 
@@ -97,7 +97,7 @@ network almost every repeater in the state links into.
   title="Brandmeister repeaters in Oklahoma"
   lede="Search Brandmeister repeaters seen in the last seven days, with reported locations inside Oklahoma. Open the section to explore the map and search the list."
 >
-  <BrandmeisterTable />
+  <RepeaterDirectory />
 </Section>
 
 <Section alt eyebrow="Stuck?" title="Codeplugs are genuinely fiddly">

@@ -1,20 +1,22 @@
 import L from 'leaflet';
 import leafletStyles from 'leaflet/dist/leaflet.css?url';
-import mapStyles from './brandmeister-map.css?url';
-import oklahoma from '../data/oklahoma-boundary.json';
+import mapStyles from './repeater-map.css?url';
+import type { Feature } from 'geojson';
+import type { Repeater } from '../../lib/brandmeister.ts';
+import oklahoma from '../../data/oklahoma-boundary.json';
 
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-const validPosition = (r) => Number.isFinite(r.lat) && Number.isFinite(r.lng) &&
+const validPosition = (r: Repeater) => Number.isFinite(r.lat) && Number.isFinite(r.lng) &&
   Math.abs(r.lat) <= 90 && Math.abs(r.lng) <= 180;
 
-let styles;
+let styles: Promise<void[]> | null = null;
 export function loadMapStyles() {
-  return styles ??= Promise.all([leafletStyles, mapStyles].map((href) => new Promise((resolve, reject) => {
+  return styles ??= Promise.all([leafletStyles, mapStyles].map((href) => new Promise<void>((resolve, reject) => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
-    link.onload = resolve;
+    link.onload = () => resolve();
     link.onerror = () => {
       link.remove();
       reject(new Error('Map styles could not load'));
@@ -26,7 +28,7 @@ export function loadMapStyles() {
   });
 }
 
-function popup(rows) {
+function popup(rows: Repeater[]) {
   const container = document.createElement('div');
   container.className = 'bm-map-popup';
   for (const r of rows) {
@@ -46,7 +48,7 @@ function popup(rows) {
   return container;
 }
 
-export function createRepeaterMap(container, { onTileError }) {
+export function createRepeaterMap(container: HTMLElement, { onTileError }: { onTileError: () => void }) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const map = L.map(container, {
     scrollWheelZoom: false,
@@ -57,8 +59,8 @@ export function createRepeaterMap(container, { onTileError }) {
   });
   let pinchFrame = 0;
   let pinchZoom = 0;
-  let pinchPoint;
-  const onPinch = (event) => {
+  let pinchPoint: L.Point;
+  const onPinch = (event: WheelEvent) => {
     if (!event.ctrlKey || event.deltaY === 0) return;
     event.preventDefault();
     pinchZoom = Math.max(-0.35, Math.min(0.35, pinchZoom - event.deltaY / 150));
@@ -75,24 +77,24 @@ export function createRepeaterMap(container, { onTileError }) {
   const tiles = L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 });
   tiles.on('tileerror', onTileError);
   tiles.addTo(map);
-  const outline = L.geoJSON(oklahoma, {
+  const outline = L.geoJSON(oklahoma as Feature, {
     interactive: false,
     style: { color: '#416b48', weight: 1.5, opacity: 0.7, fill: false },
   }).addTo(map);
   const markers = L.layerGroup().addTo(map);
-  let positions = [];
+  let positions: L.LatLngTuple[] = [];
   const reset = () => map.fitBounds(outline.getBounds(), { padding: [16, 16], animate: false });
   reset();
 
   return {
-    setRows(rows) {
+    setRows(rows: Repeater[]) {
       map.closePopup();
       markers.clearLayers();
-      const groups = new Map();
+      const groups = new Map<string, Repeater[]>();
       for (const r of rows.filter(validPosition)) {
         const key = `${r.lat},${r.lng}`;
         if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(r);
+        groups.get(key)!.push(r);
       }
       positions = [];
       for (const group of groups.values()) {

@@ -1,0 +1,65 @@
+import type { ApiConfig } from './config.ts';
+
+export type ApiRuntime = {
+  config: ApiConfig;
+  cache?: {
+    match(key: Request): Promise<Response | undefined>;
+    put(key: Request, response: Response): Promise<void> | void;
+  };
+};
+type Route = {
+  ttl: number;
+  load(config: ApiConfig, params: URLSearchParams): unknown | Promise<unknown>;
+  queryKeys?: string[];
+  version?: string;
+};
+
+export const json = (body: unknown, ttl = 0, status = 200) => Response.json(body, {
+  status,
+  headers: {
+    'Cache-Control': ttl ? `public, max-age=60, s-maxage=${ttl}` : 'no-store',
+    'Access-Control-Allow-Origin': '*',
+  },
+});
+
+export async function serve(request: Request, runtime: ApiRuntime, { ttl, load, queryKeys = [], version = '1' }: Route): Promise<Response> {
+  if (!['GET', 'HEAD'].includes(request.method)) {
+    return new Response('Method not allowed', {
+      status: 405, headers: { Allow: 'GET, HEAD', 'Cache-Control': 'no-store' },
+    });
+  }
+  const url = new URL(request.url);
+  const params = url.searchParams;
+  const keyUrl = new URL(url.origin + url.pathname);
+  for (const name of queryKeys) {
+    const value = params.get(name);
+    if (value !== null) keyUrl.searchParams.set(name, value);
+  }
+  keyUrl.searchParams.set('__cache_version', version);
+  const key = new Request(keyUrl);
+  let response;
+  try {
+    response = await runtime.cache?.match(key);
+  } catch (error) {
+    console.warn('API cache read failed:', error);
+  }
+  if (!response) {
+    try {
+      const result = await load(runtime.config, params);
+      response = result instanceof Response ? result : json(result, ttl);
+    } catch (error) {
+      console.error(`${url.pathname} failed:`, error);
+      response = json({ error: 'upstream unavailable' }, 0, 502);
+    }
+    if (response.ok && !response.headers.get('Cache-Control')?.includes('no-store')) {
+      try {
+        await runtime.cache?.put(key, response.clone());
+      } catch (error) {
+        console.warn('API cache write failed:', error);
+      }
+    }
+  }
+  return request.method === 'HEAD'
+    ? new Response(null, { status: response.status, headers: response.headers })
+    : response;
+}

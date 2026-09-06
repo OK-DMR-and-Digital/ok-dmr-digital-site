@@ -5,12 +5,12 @@
 # overrides [vars], so a stale copy would silently shadow the real value.
 #
 #   .dev.vars           gitignored; read by `wrangler dev` AND the astro dev
-#                       server (see devVars() in astro.config.mjs)
+#                       server through the Cloudflare adapter
 #   wrangler.toml       [vars] holds NON-secret config only, e.g. TURSO_URL
 #   wrangler secret put production secrets, stored encrypted by Cloudflare
 #
 # Without these, /api/metrics falls back to the fixture in
-# src/lib/metrics-dev.mjs, so the site still runs offline.
+# src/lib/metrics-dev.ts, so the site still runs offline.
 #
 # Use a READ-ONLY token. The site never writes; only the ESP32 poller does:
 #   turso db tokens create <db> --read-only

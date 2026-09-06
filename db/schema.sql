@@ -4,7 +4,7 @@
 -- One narrow table rather than a column per metric: adding a metric is a new
 -- key, not a migration. Labels are folded into the key (fs_avail_root,
 -- net_rx_eth0) because only one series of each is ever kept -- see METRICS in
--- src/lib/metrics.mjs for the full list.
+-- src/lib/metrics.ts for the full list.
 
 CREATE TABLE IF NOT EXISTS samples (
   node   TEXT    NOT NULL DEFAULT 'unknown-fix-me',

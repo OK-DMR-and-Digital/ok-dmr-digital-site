@@ -1,4 +1,4 @@
-// Serves the committed snapshot at /brandmeister.json for the BrandmeisterTable fallback.
+// Static download of the same snapshot rendered by RepeaterDirectory.
 import type { APIRoute } from 'astro';
 import data from '../data/brandmeister.json';
 
