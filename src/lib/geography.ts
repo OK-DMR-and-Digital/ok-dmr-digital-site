@@ -1,6 +1,9 @@
 // GeoJSON positions are [longitude, latitude]. Return boundary membership separately
 // so points on either an exterior or a hole's edge are included.
-function inRing([x, y], ring) {
+import type { Geometry, Position } from 'geojson';
+
+type Membership = 'inside' | 'boundary' | 'outside';
+function inRing([x, y]: Position, ring: Position[]): Membership {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [ax, ay] = ring[j];
@@ -19,7 +22,7 @@ function inRing([x, y], ring) {
   return inside ? 'inside' : 'outside';
 }
 
-export function pointInGeometry(point, geometry) {
+export function pointInGeometry(point: Position, geometry: Geometry) {
   if (!point.every(Number.isFinite)) return false;
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates]
     : geometry.type === 'MultiPolygon' ? geometry.coordinates : [];

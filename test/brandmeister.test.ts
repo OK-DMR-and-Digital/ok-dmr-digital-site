@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
-import { reduceFeed, fetchRepeaters, OK_BOX } from '../src/lib/brandmeister.mjs';
-import { pointInGeometry } from '../src/lib/geography.mjs';
+import { reduceFeed, fetchRepeaters, OK_BOX } from '../src/lib/brandmeister.ts';
+import { pointInGeometry } from '../src/lib/geography.ts';
 import oklahoma from '../src/data/oklahoma-boundary.json' with { type: 'json' };
+import snapshot from '../src/data/brandmeister.json' with { type: 'json' };
+import type { Polygon, MultiPolygon } from 'geojson';
 
 const device = (overrides = {}) => ({
   id: 314007, callsign: 'AE5DN-Stillwater', lat: 36.10849, lng: -97.19637,
@@ -47,7 +48,7 @@ test('includes every Census boundary vertex, including the western and northern 
 });
 
 test('polygon checks support holes, boundary points, and multipolygons', () => {
-  const polygon = { type: 'Polygon', coordinates: [
+  const polygon: Polygon = { type: 'Polygon', coordinates: [
     [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]],
     [[3, 3], [7, 3], [7, 7], [3, 7], [3, 3]],
   ] };
@@ -57,7 +58,7 @@ test('polygon checks support holes, boundary points, and multipolygons', () => {
   for (const point of [[5, 5], [-1, 5], [11, 5], [NaN, 5]]) {
     assert.equal(pointInGeometry(point, polygon), false);
   }
-  const multi = { type: 'MultiPolygon', coordinates: [polygon.coordinates,
+  const multi: MultiPolygon = { type: 'MultiPolygon', coordinates: [polygon.coordinates,
     [[[20, 20], [21, 20], [21, 21], [20, 21], [20, 20]]]] };
   assert.equal(pointInGeometry([20.5, 20.5], multi), true);
   assert.equal(pointInGeometry([15, 15], multi), false);
@@ -92,12 +93,12 @@ test('fetch failures and malformed upstream responses propagate for snapshot pre
   await assert.rejects(fetchRepeaters(), SyntaxError);
   fetch.mock.mockImplementation(async () => Response.json([device(), device({ lat: 35.9495, lng: -94.4235 })]));
   assert.equal((await fetchRepeaters()).count, 1);
-  assert.equal(fetch.mock.calls.at(-1).arguments[0],
+  assert.equal(fetch.mock.calls.at(-1)?.arguments[0],
     'https://api.brandmeister.network/v2/device/?repeater=1');
 });
 
 test('committed snapshot has matching counts and string IDs', () => {
-  const data = JSON.parse(readFileSync(new URL('../src/data/brandmeister.json', import.meta.url)));
+  const data = snapshot;
   assert.equal(data.count, data.repeaters.length);
   assert.ok(data.repeaters.every((r) => typeof r.id === 'string'));
   assert.ok(data.repeaters.every((r) => Number.isFinite(r.lat) && Number.isFinite(r.lng)));

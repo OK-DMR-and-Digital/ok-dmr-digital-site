@@ -1,28 +1,13 @@
-// Temperature history for one node, fetched when the row is expanded.
-//
-// Mounted with client:idle from NodeTable.astro, and it fetches nothing until
-// its row is actually open.
-//
-// Openness is read from the row's `hidden` attribute via a MutationObserver
-// rather than from client:visible. An island inside a hidden row has no layout
-// box, and the IntersectionObserver behind client:visible does not reliably
-// fire when the row is later revealed — verified in a headless browser, where
-// the component rendered its server HTML and never hydrated. Watching the
-// attribute is deterministic and independent of hydration order.
+// Hydrates at idle; the row observer delays fetching until expansion.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import './NodeMetrics.css';
 import { areaY, defineChart, lineY } from '@tanstack/charts';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { tooltip } from '@tanstack/charts/tooltip';
 import { Chart } from '@tanstack/charts/react';
 
-type Point = { t: number; v: number; lo?: number; hi?: number };
-
-type Payload = {
-  error?: string;
-  unit?: string;
-  series?: { node: string; points: Point[] }[];
-};
+import type { MetricPoint as Point, MetricsPayload } from '../lib/metrics.ts';
 
 const TIME = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' });
 const STAMP = new Intl.DateTimeFormat([], {
@@ -52,21 +37,29 @@ export default function NodeMetrics({ node }: { node: string }) {
   useEffect(() => {
     if (!open) return;
     let live = true;
+    const controller = new AbortController();
 
     (async () => {
       try {
         const res = await fetch(
           `/api/metrics?node=${encodeURIComponent(node)}&series=soc_temp&hours=24`,
+          { signal: controller.signal },
         );
-        const data: Payload = await res.json();
-        if (data.error) throw new Error(data.error);
+        if (!res.ok) throw new Error(`Metrics HTTP ${res.status}`);
+        const data: MetricsPayload = await res.json();
+        if (!data || !('series' in data) || data.unit !== 'C' || !Array.isArray(data.series)) {
+          throw new Error('Invalid temperature response');
+        }
 
-        const rows = (data.series?.[0]?.points ?? []).filter((p) => Number.isFinite(p.v));
+        const series = data.series.find((entry) => entry.node === node);
+        if (series && !Array.isArray(series.points)) throw new Error('Invalid temperature series');
+        const rows = (series?.points ?? []).filter((p) => p && Number.isFinite(p.t) && Number.isFinite(p.v));
         if (live) {
           setPoints(rows);
           setStatus('ready');
         }
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error('metrics load failed:', err);
         if (live) setStatus('error');
       }
@@ -74,6 +67,7 @@ export default function NodeMetrics({ node }: { node: string }) {
 
     return () => {
       live = false;
+      controller.abort();
     };
   }, [open, node]);
 
@@ -247,5 +241,5 @@ export default function NodeMetrics({ node }: { node: string }) {
     );
   };
 
-  return <div ref={host}>{body()}</div>;
+  return <div className="node-metrics" ref={host}>{body()}</div>;
 }

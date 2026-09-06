@@ -76,7 +76,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     </header>
 
     <main>
-      <section class={feature ? 'topo' : undefined} style="padding-bottom:56px">
+      <section class:list={['page-section', { topo: feature }]} style="padding-bottom:56px">
         {feature && <div class="topo-lines" />}
         <div class="wrap" style="position:relative">
           {eyebrow && <div class="eyebrow">{eyebrow}</div>}

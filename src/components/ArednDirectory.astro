@@ -4,8 +4,9 @@
 //
 // The browser never touches the upstream worldmap feed: it carries MAC
 // addresses and private LAN IPs, so the Worker fetches it and returns only the
-// allowlisted subset from src/lib/aredn.mjs.
+// allowlisted subset from src/lib/aredn.ts.
 import data from '../data/aredn.json';
+import { radioSettings as rf } from './aredn-format.ts';
 
 const nodes = data.nodes;
 const asOf = data.fetchedAt
@@ -16,13 +17,6 @@ const asOf = data.fetchedAt
     })
   : '';
 
-const rf = (n: (typeof nodes)[number]) => {
-  if (n.status !== 'on') return '';
-  const ghz = n.freq ? `${(Number(n.freq) / 1000).toFixed(1)} GHz` : '';
-  const ch = n.channel ? `ch ${n.channel}` : '';
-  const bw = n.chanbw ? `${n.chanbw} MHz` : '';
-  return [ghz, ch, bw].filter(Boolean).join(' · ');
-};
 ---
 
 <details class="ar" id="ar">
@@ -93,39 +87,19 @@ const rf = (n: (typeof nodes)[number]) => {
 </details>
 
 <script>
-  type Node = {
-    node: string;
-    model: string;
-    status: string;
-    ssid: string;
-    freq: string;
-    channel: string;
-    chanbw: string;
-    gridsquare: string;
-    gateway: boolean;
-    supernode: boolean;
-    links: number;
-    lastSeen: string;
-  };
+  import type { ArednNode } from '../lib/aredn.ts';
+  import { radioSettings as rf } from './aredn-format.ts';
 
   const root = document.getElementById('ar') as HTMLDetailsElement | null;
-  const q = document.getElementById('ar-q') as HTMLInputElement | null;
-  const body = document.getElementById('ar-body');
-  const shown = document.getElementById('ar-shown');
-  const total = document.getElementById('ar-total');
-  const empty = document.getElementById('ar-empty');
-  const source = document.getElementById('ar-source');
-  const sub = document.getElementById('ar-sub');
+  const q = root?.querySelector<HTMLElement>('#ar-q') as HTMLInputElement | null;
+  const body = root?.querySelector<HTMLElement>('#ar-body');
+  const shown = root?.querySelector<HTMLElement>('#ar-shown');
+  const total = root?.querySelector<HTMLElement>('#ar-total');
+  const empty = root?.querySelector<HTMLElement>('#ar-empty');
+  const source = root?.querySelector<HTMLElement>('#ar-source');
+  const sub = root?.querySelector<HTMLElement>('#ar-sub');
 
-  const rf = (n: Node) => {
-    if (n.status !== 'on') return '';
-    const ghz = n.freq ? `${(Number(n.freq) / 1000).toFixed(1)} GHz` : '';
-    const ch = n.channel ? `ch ${n.channel}` : '';
-    const bw = n.chanbw ? `${n.chanbw} MHz` : '';
-    return [ghz, ch, bw].filter(Boolean).join(' · ');
-  };
-
-  function render(nodes: Node[]) {
+  function render(nodes: ArednNode[]) {
     if (!body) return;
     const frag = document.createDocumentFragment();
 
@@ -164,7 +138,7 @@ const rf = (n: (typeof nodes)[number]) => {
     if (shown) shown.textContent = String(nodes.length);
     if (total) total.textContent = String(nodes.length);
     if (empty) empty.hidden = nodes.length !== 0;
-    if (q) q.value = '';
+    filterRows();
   }
 
   // Server-rendered snapshot is already on screen; this swaps in live data the
@@ -195,7 +169,7 @@ const rf = (n: (typeof nodes)[number]) => {
     if (root.open) load();
   });
 
-  q?.addEventListener('input', () => {
+  function filterRows() {
     if (!body || !shown || !empty || !q) return;
     const needle = q.value.trim().toLowerCase();
     let n = 0;
@@ -206,7 +180,8 @@ const rf = (n: (typeof nodes)[number]) => {
     }
     shown.textContent = String(n);
     empty.hidden = n !== 0;
-  });
+  }
+  q?.addEventListener('input', filterRows);
 </script>
 
 <style>

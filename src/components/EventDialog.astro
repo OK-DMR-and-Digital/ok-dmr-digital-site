@@ -63,6 +63,7 @@ const where = event.location || site.meeting.where;
         target="_blank"
         rel="noopener"
         data-evt="link"
+        hidden={!event.hasEvent || !event.link}
       >
         RSVP on Discord
       </a>
@@ -120,7 +121,7 @@ const where = event.location || site.meeting.where;
       return;
     }
 
-    if (typeof data.hasEvent !== 'boolean') return;
+    if (!data || typeof data.hasEvent !== 'boolean') return;
 
     const apply = () => {
       const get = (key: string) => dialog.querySelector<HTMLElement>(`[data-evt="${key}"]`);

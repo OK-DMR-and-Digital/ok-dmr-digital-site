@@ -1,31 +1,24 @@
-// Fixture for /api/metrics during `astro dev`.
-//
-// The real endpoint reads Turso, which needs a token the dev server has no
-// business holding. This synthesises the same response shapes so the UI can be
-// built offline. Two nodes, because the endpoint is multi-node everywhere and a
-// single-node fixture would hide bugs in that path.
-//
-// If TURSO_URL and TURSO_TOKEN are in the environment, astro.config.mjs uses
-// the real database instead and this is never called.
+// Development-only metrics fixture, used when no Turso token is configured.
 
-import { METRICS } from './metrics.mjs';
+import { METRICS, isMetric } from './metrics.ts';
+import type { MetricName, MetricPoint, MetricsPayload } from './metrics.ts';
 
 const NODES = ['phy-sci-mt', 'tower-2'];
 const BUCKET = 900;
 
 // Deterministic per node+metric so a reload does not reshuffle the chart.
-function noise(seed) {
+function noise(seed: number) {
   const x = Math.sin(seed * 12.9898) * 43758.5453;
   return x - Math.floor(x);
 }
 
 // Diurnal curve: coolest around 05:00, warmest mid-afternoon.
-function tempAt(ts, offset) {
+function tempAt(ts: number, offset: number) {
   const hour = ((ts % 86400) / 3600 + 24) % 24;
   return 42 + offset + 5.5 * Math.sin(((hour - 5) / 24) * 2 * Math.PI) + noise(ts) * 1.2;
 }
 
-function gaugeAt(metric, ts, i) {
+function gaugeAt(metric: MetricName, ts: number, i: number) {
   switch (metric) {
     case 'soc_temp':      return tempAt(ts, i * 1.5);
     case 'load5':         return 0.02 + noise(ts + i) * 0.3;
@@ -43,7 +36,7 @@ function gaugeAt(metric, ts, i) {
   }
 }
 
-function points(metric, node, hours) {
+function points(metric: MetricName, node: string, hours: number): MetricPoint[] {
   const now = Math.floor(Date.now() / 1000);
   const from = Math.floor((now - hours * 3600) / BUCKET) * BUCKET;
   const i = NODES.indexOf(node);
@@ -62,7 +55,7 @@ function points(metric, node, hours) {
   return out;
 }
 
-export function devMetrics(search) {
+export function devMetrics(search: string | URLSearchParams): MetricsPayload {
   const q = new URLSearchParams(search);
   const node = q.get('node');
   const series = q.get('series');
@@ -71,11 +64,11 @@ export function devMetrics(search) {
   const now = Math.floor(Date.now() / 1000);
 
   if (q.has('nodes')) {
-    return { nodes: wanted.map((n) => ({ node: n, ts: now - 60 })) };
+    return { nodes: NODES.map((n) => ({ node: n, ts: now - 60 })) };
   }
 
   if (series) {
-    if (!Object.hasOwn(METRICS, series)) return { error: 'unknown metric' };
+    if (!isMetric(series)) return { error: 'unknown metric' };
     return {
       metric: series,
       hours,
@@ -87,9 +80,11 @@ export function devMetrics(search) {
   return {
     nodes: wanted.map((n, i) => {
       const ts = now - 60 - i * 45;
-      const metrics = {};
+      const metrics: Partial<Record<MetricName, { value: number; ts: number } & (typeof METRICS)[MetricName]>> = {};
       for (const [key, meta] of Object.entries(METRICS)) {
+        if (!isMetric(key)) continue;
         const last = points(key, n, 1).at(-1);
+        if (!last) continue;
         metrics[key] = { value: last.v, ts, ...meta };
       }
       return {

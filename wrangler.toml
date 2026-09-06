@@ -1,11 +1,10 @@
 name = 'ok-dmr-digital-site'
-main = "worker/index.js"
+main = "@astrojs/cloudflare/entrypoints/server"
 compatibility_date = "2026-08-26"
 
 # Page requests are served straight from the asset store; only /api/* runs the
 # Worker, so the site costs no Worker invocations.
 [assets]
-directory = "./dist/"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
