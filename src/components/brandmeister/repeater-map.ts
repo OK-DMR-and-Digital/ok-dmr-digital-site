@@ -10,7 +10,7 @@ const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">Op
 const validPosition = (r: Repeater) => Number.isFinite(r.lat) && Number.isFinite(r.lng) &&
   Math.abs(r.lat) <= 90 && Math.abs(r.lng) <= 180;
 
-let styles: Promise<void[]> | null;
+let styles: Promise<void[]> | null = null;
 export function loadMapStyles() {
   return styles ??= Promise.all([leafletStyles, mapStyles].map((href) => new Promise<void>((resolve, reject) => {
     const link = document.createElement('link');
