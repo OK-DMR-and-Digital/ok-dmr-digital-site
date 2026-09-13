@@ -6,18 +6,20 @@ interface Props {
   alt?: boolean;
 }
 const { title, eyebrow, lede, alt = false } = Astro.props;
+// A `lede` slot takes over from the string prop when the lede needs markup, like a link.
+const ledeSlot = Astro.slots.has('lede');
 ---
 
 <section class:list={['page-section', { alt }]}>
   <div class="wrap">
     {
-      (title || lede) && (
+      (title || lede || ledeSlot) && (
         <div class="sec-head">
           {eyebrow && <div class="eyebrow">{eyebrow}</div>}
           {title && <h2>{title}</h2>}
-          {lede && (
+          {(lede || ledeSlot) && (
             <p class="muted" style="margin:0;font-size:18px">
-              {lede}
+              {ledeSlot ? <slot name="lede" /> : lede}
             </p>
           )}
         </div>

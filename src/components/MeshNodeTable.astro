@@ -1,6 +1,10 @@
 ---
 import { nodes } from '../data/site';
 import NodeMetrics from './NodeMetrics';
+import { mapThumb, osmLink } from '../lib/map-thumb';
+
+const THUMB_W = 144;
+const THUMB_H = 96;
 ---
 
 <div class="node-table">
@@ -12,6 +16,7 @@ import NodeMetrics from './NodeMetrics';
         <th>Role</th>
         <th>City</th>
         <th>Status</th>
+        <th>Location</th>
       </tr>
     </thead>
     <tbody>
@@ -20,6 +25,7 @@ import NodeMetrics from './NodeMetrics';
           <Fragment>
           <tr class={n.status === 'Deployed' ? 'is-live' : 'is-pending'}>
             <td data-label="Node">
+              <div>
               {n.metricsNode ? (
                 <button
                   type="button"
@@ -42,12 +48,14 @@ import NodeMetrics from './NodeMetrics';
               ) : (
                 <span class="n-name">{n.name}</span>
               )}
+              {n.shortcode && <span class="mono n-short">{n.shortcode}</span>}
+              </div>
             </td>
             <td data-label="Network">
               <span class={`pill pill-${n.network}`}>{n.network}</span>
             </td>
             <td data-label="Role" class="mono n-role">
-              {n.role}
+              {n.role ?? '—'}
             </td>
             <td data-label="City">{n.city}</td>
             <td data-label="Status">
@@ -56,10 +64,36 @@ import NodeMetrics from './NodeMetrics';
                 {n.status}
               </span>
             </td>
+            <td data-label="Location">
+              {n.coords ? (
+                <a
+                  class="n-map"
+                  href={osmLink(...n.coords)}
+                  rel="noopener"
+                  style={`width:${THUMB_W}px;height:${THUMB_H}px`}
+                  aria-label={`${n.name} on OpenStreetMap`}
+                >
+                  {mapThumb(...n.coords, THUMB_W, THUMB_H).map((t) => (
+                    <img
+                      src={t.src}
+                      alt=""
+                      width="256"
+                      height="256"
+                      loading="lazy"
+                      decoding="async"
+                      style={`left:${t.left}px;top:${t.top}px`}
+                    />
+                  ))}
+                  <span class="n-pin" aria-hidden="true" />
+                </a>
+              ) : (
+                '—'
+              )}
+            </td>
           </tr>
           {n.metricsNode && (
             <tr class="n-detail" id={`nd-${i}`} data-node={n.metricsNode} hidden>
-              <td colspan="5">
+              <td colspan="6">
                 <div class="n-panel">
                   <NodeMetrics node={n.metricsNode} client:idle />
                 </div>
@@ -72,6 +106,13 @@ import NodeMetrics from './NodeMetrics';
     </tbody>
   </table>
 </div>
+{
+  nodes.some((n) => n.coords) && (
+    <p class="n-attrib">
+      Map tiles &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors
+    </p>
+  )
+}
 
 <script>
   document.querySelectorAll('.n-toggle').forEach((btn) => {
@@ -154,6 +195,60 @@ import NodeMetrics from './NodeMetrics';
   .n-role {
     white-space: nowrap;
   }
+  .n-short {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--bark-3);
+  }
+  /* Indent under the name so the shortcode lines up past the caret. */
+  .n-toggle + .n-short {
+    padding-left: 19px;
+  }
+
+  /* Tiles are placed absolutely inside a clipped box; the pin sits at the exact centre. */
+  .n-map {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid var(--edge);
+    background: var(--sand-2);
+  }
+  .n-map img {
+    position: absolute;
+    max-width: none;
+    user-select: none;
+  }
+  .n-map:focus-visible {
+    outline: 2px solid var(--moss);
+    outline-offset: 3px;
+  }
+  .n-pin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--bark-3);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+  }
+  .is-live .n-pin {
+    background: var(--moss);
+    border-color: #fff;
+  }
+  .n-attrib {
+    margin: 10px 2px 0;
+    font-size: 12px;
+    color: var(--bark-3);
+  }
+  .n-attrib a {
+    color: inherit;
+  }
 
   .n-stat {
     display: inline-flex;
@@ -211,6 +306,11 @@ import NodeMetrics from './NodeMetrics';
       align-items: baseline;
       border: none;
       padding: 7px 18px;
+    }
+
+    /* A map is tall; its label belongs at the top, not on a text baseline. */
+    td[data-label='Location'] {
+      align-items: flex-start;
     }
 
     /* The detail row is already a block; it must not grow a data-label. */

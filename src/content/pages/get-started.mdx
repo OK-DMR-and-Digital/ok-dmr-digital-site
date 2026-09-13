@@ -1,16 +1,16 @@
 ---
 title: Get Started
-description: How to get on the OK DMR & Digital network, licence or no licence.
+description: How to get on the OK DMR & Digital network, license or no license.
 eyebrow: Start here
 heading: From nothing to on the air.
-lede: Two doors in. The mesh needs no licence and about thirty dollars. Voice and AREDN need a Technician licence — thirty-five multiple choice questions, no Morse code, good for ten years.
+lede: Two doors in. The mesh needs no license and about thirty dollars. Voice and AREDN need a Technician license — thirty-five multiple choice questions, no Morse code, good for ten years.
 navOrder: 5
 ---
 
 import Section from '../../components/Section.astro';
 import Steps from '../../components/Steps.astro';
 import Faq from '../../components/Faq.tsx';
-import { devices, site } from '../../data/site';
+import { deviceCategories, devices, meshPlatforms } from '../../data/site';
 
 <Section eyebrow="The path" title="Four steps">
   <Steps />
@@ -20,28 +20,55 @@ import { devices, site } from '../../data/site';
   alt
   eyebrow="Hardware"
   title="What to buy"
-  lede="Prices are what people here actually paid, not MSRP. Buy the cheap one first — the mesh does not care what your node cost."
+  lede="Prices are store list prices from September 2026, before shipping. Buy the cheap one first — the mesh does not care what your node cost."
 >
-  <div class="cols cols-4">
-    {devices.map((d) => (
+  <h3 style="font-size:26px;margin:0 0 16px">ESP32 or nRF52840?</h3>
+  <div class="cols cols-2">
+    {meshPlatforms.map((pf) => (
       <div class="card">
-        <div class="eyebrow">{d.tier}</div>
-        <h3 style="font-size:23px;margin:10px 0 4px">{d.name}</h3>
-        <div class="mono" style="font-size:15px;color:var(--moss-2);margin-bottom:10px">{d.price}</div>
-        <p class="muted" style="font-size:15px">{d.blurb}</p>
-        <ul style="list-style:none;padding:0;margin:12px 0 0;font-size:14px">
-          {d.good.map((g) => <li style="color:var(--moss-2)">＋ {g}</li>)}
-          {d.bad.map((b) => <li style="color:var(--bark-3)">− {b}</li>)}
+        <div class="eyebrow">{pf.name}</div>
+        <p class="muted" style="font-size:16px;margin:10px 0 0">{pf.blurb}</p>
+        <ul style="list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px">
+          {pf.good.map((g) => <li style="color:var(--moss-2)">＋ {g}</li>)}
+          {pf.bad.map((b) => <li style="color:var(--bark-3)">− {b}</li>)}
         </ul>
       </div>
     ))}
   </div>
+  <p class="muted" style="font-size:16px;margin:16px 0 0;max-width:72ch">
+    The chip matters less than what you want the node for, so the boards below are grouped
+    by that. Each card says which chip it is built on.
+  </p>
+
+  {deviceCategories.map((c) => (
+    <div style="margin-top:48px">
+      <h3 style="font-size:26px;margin:0 0 8px">{c.name}</h3>
+      <p class="muted" style="font-size:16px;margin:0 0 20px;max-width:72ch">{c.blurb}</p>
+      <div class="cols cols-4">
+        {devices.filter((d) => d.category === c.id).map((d) => (
+          <div class="card" style="display:flex;flex-direction:column">
+            <div class="eyebrow">{d.chip}</div>
+            <h3 style="font-size:21px;margin:10px 0 4px">{d.name}</h3>
+            <div class="mono" style="font-size:15px;color:var(--moss-2);margin-bottom:10px">{d.price}</div>
+            <p class="muted" style="font-size:15px">{d.blurb}</p>
+            <ul style="list-style:none;padding:0;margin:12px 0 0;font-size:14px">
+              {d.good.map((g) => <li style="color:var(--moss-2)">＋ {g}</li>)}
+              {d.bad.map((b) => <li style="color:var(--bark-3)">− {b}</li>)}
+            </ul>
+            <a href={d.href} rel="noopener" style="margin-top:auto;padding-top:16px;font-size:14px;font-weight:600">
+              {d.store} ↗
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
 </Section>
 
 <Section eyebrow="Licensing" title="Two tracks in">
   <div class="cols cols-2">
     <div class="card card-moss">
-      <span class="pill pill-Mesh">No licence</span>
+      <span class="pill pill-Mesh">No license</span>
       <h3 style="font-size:26px;margin:16px 0 10px">Start on the mesh today</h3>
       <p class="muted" style="font-size:16px">
         Meshtastic and MeshCore run on unlicensed ISM spectrum. Buy a radio, flash it from a
@@ -53,14 +80,13 @@ import { devices, site } from '../../data/site';
       <span class="pill pill-FM">Technician</span>
       <h3 style="font-size:26px;margin:16px 0 10px">Then get licensed</h3>
       <p class="muted" style="font-size:16px">
-        A Technician ticket unlocks FM repeaters, DMR and the AREDN backbone. The question
-        pool is public; join the Discord if you want help studying or finding an exam session.
+        A Technician license unlocks FM repeaters, DMR and the AREDN backbone. The question
+        pool is public; ask the group if you want help studying or finding an exam session.
       </p>
-      <a class="btn btn-out" href={site.links.discord}>Ask in Discord</a>
     </div>
   </div>
 </Section>
 
-<Section alt eyebrow="Questions" title="Before you ask in Discord">
+<Section alt eyebrow="Questions" title="Frequently asked questions">
   <Faq client:visible />
 </Section>
