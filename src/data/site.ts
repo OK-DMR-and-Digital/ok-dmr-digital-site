@@ -3,7 +3,7 @@ export const site = {
   shortName: 'OK DMR',
   tagline: 'DMR, AREDN and LoRa based mesh networks in the Oklahoma City metro',
   blurb:
-    'We are an informal group around Oklahoma City interested in DMR, AREDN and LoRa based mesh networks. We meet once a month and talk the rest of the time on Discord.',
+    'We are an informal group around Oklahoma City interested in DMR, AREDN and LoRa based mesh networks. We meet once a month and talk the rest of the time on Discord and Telegram.',
   region: 'Oklahoma City metro',
 
   // There is no club callsign and no club email address. Discord is the front door.
@@ -53,7 +53,7 @@ export const modes: {
     name: 'AREDN',
     summary: 'A high-speed IP mesh on ham microwave bands.',
     detail:
-      'Repurposed 2.4 and 5.8 GHz gear running AREDN firmware forms a self-healing IP network carrying VoIP, chat, cameras and file services with no ISP involved.',
+      'Outdoor 5.8 GHz wifi gear running AREDN firmware forms a self-healing IP network carrying VoIP, chat, cameras and file services with no ISP involved.',
     license: 'Technician class or higher',
   },
   {
@@ -169,21 +169,45 @@ export type NodeStatus =
 
 export const nodes: {
   name: string;
+  // The node's short name as it shows up on the mesh.
+  shortcode?: string;
   network: 'Meshtastic' | 'MeshCore';
-  role: string;
+  role?: string;
   city: string;
   status: NodeStatus;
+  // [latitude, longitude]. Nodes with a position get a map thumbnail.
+  coords?: [number, number];
   // Matches the `node` column in Turso, written by the ESP32 poller. Only nodes
   // that actually report get an expandable row; the rest have nothing to show.
   metricsNode?: string;
 }[] = [
   {
     name: 'Physical Science Building',
+    shortcode: 'PSBR',
     network: 'Meshtastic',
     role: 'Router',
     city: 'Norman',
     status: 'Deployed',
+    coords: [35.20935, -97.44728],
     metricsNode: 'phy-sci-mt',
+  },
+  {
+    name: 'Edmond South Tower',
+    shortcode: 'EsNs',
+    network: 'Meshtastic',
+    role: 'Router Late',
+    city: 'Edmond',
+    status: 'Deployed',
+    coords: [35.6228, -97.48951],
+  },
+  {
+    name: 'Edmond Granary',
+    shortcode: 'GrAn',
+    network: 'Meshtastic',
+    role: 'Router Late',
+    city: 'Edmond',
+    status: 'Awaiting installation',
+    coords: [35.6526, -97.48427],
   },
   {
     name: 'Phy Sci Bldg',
@@ -191,6 +215,7 @@ export const nodes: {
     role: 'Repeater',
     city: 'Norman',
     status: 'Awaiting installation',
+    coords: [35.20935, -97.44728],
   },
 ];
 
@@ -227,38 +252,161 @@ export const meshSettings = {
   },
 };
 
-export const devices = [
+// The chip a LoRa board is built on decides its power draw and features, so the buying
+// guide explains the two platforms first.
+export type MeshChip = 'ESP32-S3' | 'nRF52840';
+
+export const meshPlatforms: {
+  name: string;
+  blurb: string;
+  good: string[];
+  bad: string[];
+}[] = [
   {
-    name: 'Heltec V3',
-    price: '$25 – 35',
-    tier: 'Start here',
-    blurb: 'Cheapest way onto the mesh. Add an 18650 cell and a better antenna.',
-    good: ['Lowest cost', 'Tiny', 'USB-C'],
-    bad: ['Fragile antenna connector'],
+    name: 'ESP32',
+    blurb:
+      'The most common and cheapest boards. Wifi and Bluetooth are built in, so a node can also join your home network — but it draws more power, which suits something plugged in better than a battery or solar node.',
+    good: ['Lowest cost', 'Wifi and Bluetooth', 'Widest choice of boards'],
+    bad: ['Higher power draw'],
   },
   {
-    name: 'RAK WisBlock',
-    price: '$40 – 75',
-    tier: 'Best all-round',
-    blurb: 'Modular, very low power draw, the usual pick for a solar node.',
-    good: ['Sips power', 'Modular sensors', 'Solid RF'],
-    bad: ['Needs an enclosure'],
+    name: 'nRF52840',
+    blurb:
+      'Built on a low-power Nordic chip. Bluetooth only, no wifi, but it sips power — the usual pick for anything running on a battery or a solar panel.',
+    good: ['Very low power draw', 'Best for solar and battery'],
+    bad: ['No wifi'],
+  },
+];
+
+// Boards are grouped by what you want the node for. `category` is a closed set so a
+// typo fails the build. Prices are store list prices, checked September 2026.
+export type DeviceCategory = 'tinker' | 'ready' | 'pocket' | 'roof';
+
+export const deviceCategories: { id: DeviceCategory; name: string; blurb: string }[] = [
+  {
+    id: 'tinker',
+    name: 'Cheapest, for tinkering',
+    blurb:
+      'The lowest-cost way onto the mesh: a small board with no screen, easy to take apart and experiment with.',
   },
   {
-    name: 'LilyGO T-Deck',
-    price: '$70 – 110',
-    tier: 'Standalone',
-    blurb: 'Keyboard and screen built in — message without pairing a phone.',
-    good: ['No phone needed', 'Great for go-bags'],
-    bad: ['Battery life', 'Small keys'],
+    id: 'ready',
+    name: 'Best out of the box',
+    blurb:
+      'A screen, GPS and a rechargeable battery in a finished case. Charge it, pair your phone and you are on the mesh.',
   },
   {
-    name: 'Station G2',
-    price: '$90 – 130',
-    tier: 'Fixed node',
-    blurb: 'High-power desktop node for a permanent home or repeater site.',
-    good: ['High TX power', 'Ethernet option'],
-    bad: ['Mains powered'],
+    id: 'pocket',
+    name: 'Card-sized trackers',
+    blurb:
+      'Thin, rugged and weatherproof, with GPS — made to ride in a pocket or a bag. Pair a phone to send messages.',
+  },
+  {
+    id: 'roof',
+    name: 'For the roof',
+    blurb:
+      'A solar node to mount somewhere high and leave running. This is the kind that extends the mesh for everyone else.',
+  },
+];
+
+export const devices: {
+  name: string;
+  category: DeviceCategory;
+  chip: MeshChip;
+  price: string;
+  store: string;
+  href: string;
+  blurb: string;
+  good: string[];
+  bad: string[];
+}[] = [
+  {
+    name: 'XIAO ESP32S3 kit',
+    category: 'tinker',
+    chip: 'ESP32-S3',
+    price: '$10.90',
+    store: 'Seeed Studio',
+    href: 'https://www.seeedstudio.com/Wio-SX1262-with-XIAO-ESP32S3-p-5982.html',
+    blurb: 'The cheapest option there is — a tiny board with no case.',
+    good: ['Cheapest option', 'Tiny'],
+    bad: ['No case', 'No screen'],
+  },
+  {
+    name: 'XIAO ESP32S3 kit with case',
+    category: 'tinker',
+    chip: 'ESP32-S3',
+    price: '$18.99',
+    store: 'Seeed Studio',
+    href: 'https://www.seeedstudio.com/XIAO-ESP32S3-for-Meshtastic-LoRa-with-3D-Printed-Enclosure-p-6314.html',
+    blurb: 'The same kit in a 3D-printed case, so it can live in a bag.',
+    good: ['Still very cheap', 'Comes in a case'],
+    bad: ['No screen'],
+  },
+  {
+    name: 'Wio Tracker L1 Pro',
+    category: 'ready',
+    chip: 'nRF52840',
+    price: '$52.99',
+    store: 'Seeed Studio',
+    href: 'https://www.seeedstudio.com/Wio-Tracker-L1-Pro-p-6454.html',
+    blurb: 'Rugged case, 1.3-inch OLED screen, GPS and a rechargeable battery.',
+    good: ['Low power draw', 'Screen and buttons', 'GPS'],
+    bad: [],
+  },
+  {
+    name: 'Elecrow ThinkNode M5',
+    category: 'ready',
+    chip: 'ESP32-S3',
+    price: '$54.97',
+    store: 'Rokland',
+    href: 'https://store.rokland.com/collections/meshtastic-all-in-one-handheld-units/products/elecrow-thinknode-m5-lora-meshtastic-lora-signal-transceiver-esp32-s3-1-54-screen-gps-915-mhz',
+    blurb: '1.54-inch e-paper screen, GPS and a 1200 mAh battery.',
+    good: ['E-paper screen', 'GPS'],
+    bad: ['Higher power draw'],
+  },
+  {
+    name: 'SenseCAP MeshTracker X1',
+    category: 'pocket',
+    chip: 'nRF52840',
+    price: '$49.90',
+    store: 'Seeed Studio',
+    href: 'https://www.seeedstudio.com/sensecap-meshtracker-x1-meshtastic-gps-tracker-p-6935.html',
+    blurb: 'Card-sized, with dual-band GPS and up to five days on a charge.',
+    good: ['Dual-band GPS', 'IP66', 'USB-C'],
+    bad: [],
+  },
+  {
+    name: 'SenseCAP T1000-E',
+    category: 'pocket',
+    chip: 'nRF52840',
+    price: '$39.90',
+    store: 'Seeed Studio',
+    href: 'https://www.seeedstudio.com/SenseCAP-Card-Tracker-T1000-E-for-Meshtastic-p-5913.html',
+    blurb: 'Card-sized tracker with GPS and a 700 mAh battery.',
+    good: ['GPS', 'IP65', 'Low power draw'],
+    bad: [],
+  },
+  {
+    name: 'RAK WisMesh Tag',
+    category: 'pocket',
+    chip: 'nRF52840',
+    price: '$39.00',
+    store: 'RAKwireless',
+    href: 'https://store.rakwireless.com/products/wismesh-tag-meshtastic-gps-lora-tracker-ip66',
+    blurb: 'Tracker with GPS and a 1000 mAh battery, pre-flashed with Meshtastic.',
+    good: ['IP66', 'Pre-flashed', 'Low power draw'],
+    bad: [],
+  },
+  {
+    name: 'SenseCAP Solar Node P1-Pro',
+    category: 'roof',
+    chip: 'nRF52840',
+    price: '$100.99',
+    store: 'Seeed Studio',
+    href: 'https://www.seeedstudio.com/SenseCAP-Solar-Node-P1-Pro-for-Meshtastic-LoRa-p-6412.html',
+    blurb: 'Solar-powered node with GPS and a built-in battery, made to mount outdoors.',
+    good: ['Solar powered', 'GPS', 'Low power draw'],
+    bad: [],
   },
 ];
 
@@ -266,17 +414,17 @@ export const steps = [
   {
     n: 1,
     title: 'Pick your entry point',
-    body: 'No license? Start with a $30 LoRa radio on the mesh today. Want voice? Study for the Technician exam — it is a 35-question multiple choice test and the question pool is public.',
+    body: 'No license? Start with an inexpensive LoRa radio on the mesh today. Want voice? Study for the Technician exam — it is a 35-question multiple choice test and the question pool is public.',
   },
   {
     n: 2,
-    title: 'Flash and configure',
-    body: 'Use the web flasher, load the firmware, then copy the channel and RF settings exactly. Everything you need is on the Mesh page.',
+    title: 'Set up your radio',
+    body: 'For the mesh, use the web flasher to load the firmware, then copy the channel and RF settings exactly — they are on the Mesh page. For voice, program the frequency, offset and tone for each FM repeater, and for DMR build a codeplug with your DMR ID. The Voice page covers both.',
   },
   {
     n: 3,
     title: 'Get on the air',
-    body: 'Pair over Bluetooth, join the public channel, and say hello. For voice, program the Oklahoma talkgroups and listen for a while before you key up.',
+    body: 'Pair over Bluetooth, join the public channel, and say hello. For voice, listen on a local repeater or simplex frequency for a while, then key up with your callsign and say you are listening.',
   },
   {
     n: 4,
@@ -292,11 +440,11 @@ export const faqs = [
   },
   {
     q: 'How much does it cost to get started?',
-    a: 'About $30 for a basic LoRa node. A capable handheld for FM and DMR runs $80 – 200. AREDN nodes are often repurposed surplus gear for under $50. You can come to a meetup and ask questions before buying any gear.',
+    a: 'About $30 for a basic LoRa node. A capable handheld for FM and DMR runs $80 – 200. AREDN gear depends on what you can see from where you would mount it, so ask before buying. You can come to a meetup and ask questions before buying any gear.',
   },
   {
     q: 'Is any of this private or secure?',
-    a: 'Amateur radio is legally required to be open — never send anything you would not broadcast. Mesh channels can use a shared key, but treat that as obscurity rather than real privacy.',
+    a: 'It depends on the mode. FM, DMR and AREDN are amateur radio, which is legally required to be open — no encryption, so never send anything you would not want broadcast. Meshtastic and MeshCore run on unlicensed spectrum where encryption is allowed, and direct messages and private channels are both encrypted and private. Public mesh channels are encrypted too, but with a key everyone has, so treat anything sent on one as public.',
   },
   {
     q: 'What happens when the power goes out?',
@@ -304,7 +452,7 @@ export const faqs = [
   },
   {
     q: 'Can I put a node on my roof?',
-    a: 'Please do. Height matters more than anything else you can spend money on. Post your rough location in Discord and somebody nearby can tell you who you would likely hear.',
+    a: 'Please do. Height matters more than anything else you can spend money on. Post your rough location to the group and somebody nearby can tell you who you would likely hear.',
   },
 ];
 

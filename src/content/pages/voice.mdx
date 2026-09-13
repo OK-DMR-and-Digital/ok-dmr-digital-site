@@ -1,9 +1,9 @@
 ---
 title: Voice
 description: Analog FM and DMR on the Oklahoma repeaters — talkgroups, codeplug settings and the statewide register.
-eyebrow: Technician licence
+eyebrow: Technician license
 heading: Talking on somebody else's tower.
-lede: A repeater sits somewhere high, listens on one frequency and retransmits on another, which turns a five-watt handheld into something that covers a metro. Analog FM and DMR both work this way — same bands, same licence, usually the same radio.
+lede: Amateur voice is what it sounds like — you key up and talk to other hams. That can be radio to radio on a shared frequency, or through a repeater that picks you up and retransmits you from somewhere high, so a handheld reaches across the metro. Analog FM and DMR are the two voice modes this page covers — same bands, same license, usually the same radio.
 navOrder: 3
 navLabel: Voice
 ---
@@ -11,9 +11,46 @@ navLabel: Voice
 import Section from '../../components/Section.astro';
 import RepeaterDirectory from '../../components/brandmeister/RepeaterDirectory.astro';
 import RelatedNetworks from '../../components/RelatedNetworks.astro';
-import { site, talkgroups } from '../../data/site';
+import { talkgroups } from '../../data/site';
 
-<Section eyebrow="Start here" title="Analog FM">
+<Section
+  eyebrow="Start here"
+  title="Simplex or through a repeater"
+  lede="There are two ways to reach another station on voice. Which one you are using decides how far you get, what you program, and whether it still works when the power is out."
+>
+  <div class="cols cols-2" style="margin-bottom:28px">
+    <div class="card">
+      <div class="eyebrow">Simplex</div>
+      <p class="muted" style="margin:10px 0 0;font-size:16px">
+        Radio to radio on a single frequency, with nothing in between. You transmit and
+        listen on the same channel, so there is no offset or tone to set. Range is whatever
+        your two antennas can see — a few miles between handhelds, further from a car or a
+        rooftop antenna. It keeps working when every repeater is down.
+      </p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Repeater</div>
+      <p class="muted" style="margin:10px 0 0;font-size:16px">
+        You transmit on the repeater's input and it retransmits you on its output from
+        somewhere high, so a handheld can cover the metro. That is why a repeater channel
+        needs an offset and usually a tone. You share it with everyone in range, and it only
+        works while the repeater is up.
+      </p>
+    </div>
+  </div>
+
+The national FM simplex calling frequencies are **146.520 MHz** on 2m and **446.000 MHz**
+on 70cm — worth programming into any radio you own. If you and the person you are talking
+to can hear each other on simplex, move off the repeater and leave it free for people who
+cannot.
+
+DMR does both too. Through a repeater you pick a talkgroup, as below. On simplex — DMR
+calls it direct mode — two radios talk to each other on one frequency with no network
+involved, and talkgroup 99 is the one to use for it.
+
+</Section>
+
+<Section alt eyebrow="Analog voice" title="Analog FM">
 
 FM is the oldest and simplest way in, and it is where most new hams start. There is no
 account, no ID and no network behind it — you program a frequency, an offset and a tone,
@@ -24,9 +61,10 @@ on, the **offset** that tells your radio where to transmit, the **tone** (usuall
 "PL" tone) that tells the repeater to open up, and whether the offset is positive or
 negative. Nearly every handheld sold today can store all of that per channel.
 
-For analog FM repeater listings, [RepeaterBook](https://www.repeaterbook.com) is the
-register everyone uses, it is current, and it has apps for both phone platforms that will
-show you what is in range. Search Oklahoma County and start with whatever is closest.
+For analog FM repeater listings,
+[RepeaterBook](https://www.repeaterbook.com/global_repeaters/keyword.php?func=result&keyword=oklahoma+city)
+is the register everyone uses, it is current, and it has apps for both phone platforms that
+will show you what is in range. Search Oklahoma City and start with whatever is closest.
 
   <div class="card card-moss" style="margin-top:28px">
     <strong>Listen before you transmit.</strong> Sit on a repeater for a while before you
@@ -37,10 +75,9 @@ show you what is in range. Search Oklahoma County and start with whatever is clo
 </Section>
 
 <Section
-  alt
   eyebrow="Digital voice"
   title="DMR"
-  lede="Same bands and the same licence, but the repeater is connected to a worldwide network. Each repeater carries two conversations at once on two time slots, and audio stays clean right out to the edge of coverage instead of fading into noise."
+  lede="Same bands and the same license, but the repeater is connected to a worldwide network. Each repeater carries two conversations at once on two time slots, and audio stays clean right out to the edge of coverage instead of fading into noise."
 >
 
 The part that confuses people coming from FM is that on DMR you are not really choosing a
@@ -93,6 +130,7 @@ network almost every repeater in the state links into.
 </Section>
 
 <Section
+  alt
   eyebrow="Statewide reference"
   title="Brandmeister repeaters in Oklahoma"
   lede="Search Brandmeister repeaters seen in the last seven days, with reported locations inside Oklahoma. Open the section to explore the map and search the list."
@@ -100,17 +138,14 @@ network almost every repeater in the state links into.
   <RepeaterDirectory />
 </Section>
 
-<Section alt eyebrow="Stuck?" title="Codeplugs are genuinely fiddly">
+<Section eyebrow="Stuck?" title="Codeplugs are genuinely fiddly">
 
 Getting a first DMR codeplug working is the step that stops most people, and it is almost
-never the radio. Bring it to a meetup or post what you have in Discord — somebody has
+never the radio. Bring it to a meetup or ask the group online — somebody has
 almost certainly hit the same thing on the same model.
 
-  <div style="margin-top:24px">
-    <a class="btn" href={site.links.discord}>Ask in Discord</a>
-  </div>
 </Section>
 
-<Section eyebrow="Elsewhere" title="The networks behind this">
+<Section alt eyebrow="Elsewhere" title="The networks behind this">
   <RelatedNetworks for="voice" />
 </Section>

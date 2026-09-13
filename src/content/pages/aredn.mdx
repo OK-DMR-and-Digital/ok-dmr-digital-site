@@ -1,9 +1,9 @@
 ---
 title: AREDN
 description: High-speed IP mesh on ham microwave bands across the Oklahoma City metro.
-eyebrow: Technician licence
+eyebrow: Technician license
 heading: An IP network with no ISP under it.
-lede: AREDN turns cheap surplus wifi gear into a self-healing IP mesh running on amateur microwave allocations. It carries anything IP carries — chat, VoIP, cameras, file servers, tunnels — at speeds that make it a real network rather than a message relay.
+lede: AREDN turns off-the-shelf outdoor wifi gear into a self-healing IP mesh running on amateur microwave allocations. It carries anything IP carries — chat, VoIP, cameras, Winlink, file servers — at speeds that make it a real network rather than a message relay.
 navOrder: 4
 navLabel: AREDN
 ---
@@ -11,27 +11,34 @@ navLabel: AREDN
 import Section from '../../components/Section.astro';
 import ArednDirectory from '../../components/ArednDirectory.astro';
 import RelatedNetworks from '../../components/RelatedNetworks.astro';
-import { site } from '../../data/site';
 
 <Section eyebrow="What it is" title="Wifi hardware, ham spectrum">
 
-The 2.4 and 5.8 GHz bands that consumer wifi uses overlap amateur allocations. Under an
-amateur licence you can run the same hardware with far more power and much narrower
-channels, over distances wifi was never meant to cover — tens of miles on a clear path.
+Most of AREDN runs on 5.8 GHz, with some on 2.4 GHz — bands consumer wifi also uses,
+which overlap amateur allocations. Under an amateur license, the same hardware paired with
+a directional antenna covers distances wifi was never meant to: a small panel reaches
+around ten miles on a clear path, and a dish further still.
 
-AREDN is the firmware that makes that work. You flash it onto supported gear, usually a
-sector antenna or a dish from Ubiquiti or Mikrotik, and it forms a mesh with every other
-AREDN node it can hear. Routing is automatic and the mesh reroutes itself when a link
-drops, so there is no configuration to maintain once a node is up.
+AREDN is the firmware that makes that work. You flash it onto supported gear — for a home
+station, usually a small dish or panel from Ubiquiti or Mikrotik, with the radio built
+into the antenna and powered over the ethernet cable — and it joins the mesh through the
+AREDN nodes it can reach. Routing is automatic: it picks the strongest path in and
+reroutes itself when a link drops, so there is little to maintain once a node is up.
 
 The trade-off against LoRa mesh is bandwidth for effort. AREDN is orders of magnitude
-faster, but every link needs line of sight and an aimed antenna, so a node is a mounting
-and alignment job rather than something you set on a windowsill.
+faster, but every link needs true line of sight — trees block it — and an aimed antenna,
+so a node is a mounting and alignment job rather than something you set on a windowsill.
 
   <div class="card card-moss" style="margin-top:28px">
-    <strong>This is licensed spectrum.</strong> AREDN needs at least a Technician ticket,
+    <strong>This is licensed spectrum.</strong> AREDN needs at least a Technician license,
     and unlike the LoRa mesh there is no unlicensed way to participate. Content is subject
     to the same rules as any amateur transmission — no encryption, and nothing commercial.
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <strong>Treat a powered dish with respect.</strong> Even a small AREDN dish puts out
+    80 – 100 watts effective radiated power at 5.8 GHz. Do not stand in front of one for
+    long while it is powered, and never look into the feed.
   </div>
 </Section>
 
@@ -39,7 +46,7 @@ and alignment job rather than something you set on a windowsill.
   alt
   eyebrow="Conventions"
   title="Naming and addressing"
-  lede="AREDN handles routing on its own, but names are how anybody finds what you are running. These conventions are the project's, not a local invention."
+  lede="AREDN handles routing on its own, but names are how anybody finds what you are running."
 >
   <div class="cols cols-2">
     <div class="card">
@@ -54,10 +61,10 @@ and alignment job rather than something you set on a windowsill.
     <div class="card">
       <div class="eyebrow">Keep it separate</div>
       <p class="muted" style="margin:10px 0 0;font-size:16px">
-        Do not bridge the mesh to the public internet. Beyond the licence question, an
-        accidental bridge leaks the mesh's address space and can route traffic that has no
-        business on amateur spectrum. AREDN's tunnel feature is the supported way to link
-        distant meshes.
+        A shack computer that reaches both the internet and the mesh is normal — a router
+        like the Mikrotik hAP ac3 running AREDN is built to give it both. What you must not
+        do is bridge the two networks into one: that leaks the mesh's address space and can
+        route traffic that has no business on amateur spectrum.
       </p>
     </div>
   </div>
@@ -66,8 +73,8 @@ and alignment job rather than something you set on a windowsill.
 <Section
   eyebrow="Live"
   title="AREDN nodes across the OKC metro"
-  lede="Every node the public AREDN worldmap can see in the metro. Locations are shown as grid squares only — roughly a three by four mile box — rather than the precise coordinates the upstream feed carries."
 >
+  <span slot="lede">Every node the public <a href="https://worldmap.arednmesh.org/" rel="noopener">AREDN worldmap</a> can see in the metro. Locations are shown as grid squares only — roughly a three by four mile box — rather than the precise coordinates the upstream feed carries.</span>
   <ArednDirectory />
 </Section>
 
@@ -77,12 +84,20 @@ AREDN is the one mode here where buying before asking usually wastes money. Whet
 node is worth putting up depends entirely on what you can see from where you would mount
 it, and somebody who already has a node nearby can tell you that in a couple of minutes.
 
-Post where you are and what you can see — a rooftop, a treeline, a clear shot west — and
-start from there rather than from a hardware list.
+You can get a first answer yourself: [heywhatsthat.com](https://heywhatsthat.com) takes
+your location and mounting height and plots what that spot can see. Then post where you
+are and what you can see — a rooftop, a treeline, a clear shot west — and start from
+there rather than from a hardware list.
 
-  <div style="margin-top:24px">
-    <a class="btn" href={site.links.discord}>Ask in Discord</a>
-  </div>
+No line of sight to anybody? You can still get on. AREDN nodes can tunnel to another node
+over the internet — not a radio link, but it puts you on the network until the mesh grows
+out to you.
+
+When you do buy, check AREDN's
+[supported devices list](https://www.arednmesh.org/content/supported-devices-0) and pick
+802.11ac hardware. Older 802.11n gear is no longer recommended, and some of it is flagged
+to lose support.
+
 </Section>
 
 <Section eyebrow="Elsewhere" title="The project itself">
