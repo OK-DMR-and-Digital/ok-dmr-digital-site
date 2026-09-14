@@ -199,6 +199,7 @@ export const nodes: {
     city: 'Edmond',
     status: 'Deployed',
     coords: [35.6228, -97.48951],
+    metricsNode: 'edm-south-twr-mt',
   },
   {
     name: 'Edmond Granary',
@@ -208,6 +209,7 @@ export const nodes: {
     city: 'Edmond',
     status: 'Awaiting installation',
     coords: [35.6526, -97.48427],
+    metricsNode: 'edm-granary-mt',
   },
   {
     name: 'Phy Sci Bldg',

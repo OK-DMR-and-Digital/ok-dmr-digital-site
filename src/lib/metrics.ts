@@ -46,11 +46,22 @@ export type MetricsPayload =
 
 export const isMetric = (name: string): name is MetricName => Object.hasOwn(METRICS, name);
 
-// Every node that has ever reported, newest activity first.
+// Nodes are renamed through node_alias (see db/schema.sql). Filtering stays on
+// the raw id so the primary-key seek survives; the alias only replaces it on
+// the way out. RESOLVE accepts either name, so links using a hostname keep
+// working after an alias is added -- bind the requested node to both `?`.
+const displayName = (t: string) => `COALESCE((SELECT alias FROM node_alias WHERE node = ${t}.node), ${t}.node)`;
+const RESOLVE = `COALESCE((SELECT node FROM node_alias WHERE alias = ?), ?)`;
+
+// Every node that has ever reported, newest activity first. Read from latest
+// rather than samples so the rows read stay at node x metric, not history.
 export async function fetchNodes(env: DatabaseConfig) {
   return query<{ node: string; ts: number }>(
     env,
-    `SELECT node, MAX(ts) AS ts FROM samples GROUP BY node ORDER BY ts DESC`,
+    `SELECT ${displayName('l')} AS node, MAX(l.ts) AS ts
+       FROM latest l
+      GROUP BY l.node
+      ORDER BY ts DESC`,
   );
 }
 
@@ -60,10 +71,10 @@ export async function fetchNodes(env: DatabaseConfig) {
 export async function fetchLatest(env: DatabaseConfig, node: string | null = null) {
   const rows = await query<LatestRow>(
     env,
-    node
-      ? `SELECT node, metric, ts, value FROM latest WHERE node = ? ORDER BY metric`
-      : `SELECT node, metric, ts, value FROM latest ORDER BY node, metric`,
-    node ? [node] : [],
+    `SELECT ${displayName('l')} AS node, l.metric, l.ts, l.value
+       FROM latest l${node ? ` WHERE l.node = ${RESOLVE}` : ''}
+      ORDER BY node, l.metric`,
+    node ? [node, node] : [],
   );
 
   const now = Math.floor(Date.now() / 1000);
@@ -107,16 +118,16 @@ export async function fetchSeries(env: DatabaseConfig, metric: MetricName, { hou
 
   const rows = await query<SeriesRow>(
     env,
-    `SELECT node,
-            (ts / ?) * ? AS t,
-            AVG(value) AS v,
-            MIN(value) AS lo,
-            MAX(value) AS hi
-       FROM samples
-      WHERE metric = ? AND ts >= ?${node ? ' AND node = ?' : ''}
-      GROUP BY node, t
+    `SELECT ${displayName('s')} AS node,
+            (s.ts / ?) * ? AS t,
+            AVG(s.value) AS v,
+            MIN(s.value) AS lo,
+            MAX(s.value) AS hi
+       FROM samples s
+      WHERE s.metric = ? AND s.ts >= ?${node ? ` AND s.node = ${RESOLVE}` : ''}
+      GROUP BY s.node, t
       ORDER BY node, t`,
-    node ? [bucket, bucket, metric, since(hours), node] : [bucket, bucket, metric, since(hours)],
+    node ? [bucket, bucket, metric, since(hours), node, node] : [bucket, bucket, metric, since(hours)],
   );
 
   return groupByNode(rows);
@@ -140,13 +151,13 @@ export async function fetchRate(env: DatabaseConfig, metric: MetricName, { hours
               LAG(value) OVER (PARTITION BY node ORDER BY ts) AS pv,
               LAG(ts)    OVER (PARTITION BY node ORDER BY ts) AS pt
          FROM samples
-        WHERE metric = ? AND ts >= ?${node ? ' AND node = ?' : ''}
+        WHERE metric = ? AND ts >= ?${node ? ` AND node = ${RESOLVE}` : ''}
      )
-     SELECT node, ts AS t, (value - pv) / (ts - pt) AS v
+     SELECT ${displayName('c')} AS node, c.ts AS t, (c.value - c.pv) / (c.ts - c.pt) AS v
        FROM c
-      WHERE pv IS NOT NULL AND ts > pt AND value >= pv
+      WHERE c.pv IS NOT NULL AND c.ts > c.pt AND c.value >= c.pv
       ORDER BY node, t`,
-    node ? [metric, since(hours), node] : [metric, since(hours)],
+    node ? [metric, since(hours), node, node] : [metric, since(hours)],
   );
 
   return groupByNode(rows);

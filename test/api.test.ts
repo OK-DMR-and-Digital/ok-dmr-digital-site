@@ -18,11 +18,33 @@ test('GET and HEAD share full cached responses and ignore irrelevant query param
   const head = await serve(new Request('https://test/api/metrics?node=a&noise=1', { method: 'HEAD' }), runtime, route);
   assert.equal(await head.text(), '');
   assert.equal(head.headers.get('Cache-Control'), 'public, max-age=60, s-maxage=300');
+  assert.match(head.headers.get('Server-Timing') ?? '', /^cache;desc=miss, upstream;dur=\d+\.\d$/);
+  assert.equal([...entries.values()][0].headers.get('Server-Timing'), null);
   const get = await serve(new Request('https://test/api/metrics?noise=2&node=a'), runtime, route);
   assert.deepEqual(await get.json(), { node: 'a' });
+  assert.equal(get.headers.get('Server-Timing'), 'cache;desc=hit');
   assert.equal(loads, 1);
   await serve(new Request('https://test/api/metrics?node=b'), runtime, route);
   assert.equal(loads, 2);
+});
+
+test('upstream timings are summed into Server-Timing on a miss only', async () => {
+  const entries = new Map<string, Response>();
+  const runtime: ApiRuntime = { config: readConfig(), cache: {
+    async match(key) { return entries.get(key.url)?.clone(); },
+    async put(key, response) { entries.set(key.url, response); },
+  } };
+  const route: Parameters<typeof serve>[2] = { ttl: 300, load: (_config, _params, timing) => {
+    timing('db-wait', 10.04);
+    timing('db-wait', 5.02);
+    timing('db-query', 0.2, 'rows read 28');
+    return { ok: true };
+  } };
+  const miss = await serve(new Request('https://test/api/metrics'), runtime, route);
+  assert.match(miss.headers.get('Server-Timing') ?? '',
+    /^cache;desc=miss, upstream;dur=\d+\.\d, db-wait;dur=15\.1, db-query;dur=0\.2;desc="rows read 28"$/);
+  const hit = await serve(new Request('https://test/api/metrics'), runtime, route);
+  assert.equal(hit.headers.get('Server-Timing'), 'cache;desc=hit');
 });
 
 test('method rejection, invalid queries and upstream failures are uncached', async (t) => {

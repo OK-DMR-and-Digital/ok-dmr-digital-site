@@ -1,4 +1,5 @@
 import type { ApiConfig } from './config.ts';
+import type { Timing } from '../lib/http.ts';
 
 export type ApiRuntime = {
   config: ApiConfig;
@@ -9,7 +10,7 @@ export type ApiRuntime = {
 };
 type Route = {
   ttl: number;
-  load(config: ApiConfig, params: URLSearchParams): unknown | Promise<unknown>;
+  load(config: ApiConfig, params: URLSearchParams, timing: Timing): unknown | Promise<unknown>;
   queryKeys?: string[];
   version?: string;
 };
@@ -43,14 +44,26 @@ export async function serve(request: Request, runtime: ApiRuntime, { ttl, load, 
   } catch (error) {
     console.warn('API cache read failed:', error);
   }
+  let loadMs: number | null = null;
+  const marks = new Map<string, { dur: number; desc?: string }>();
+  const timing: Timing = (name, ms, desc) => {
+    const mark = marks.get(name) ?? { dur: 0 };
+    mark.dur += ms;
+    if (desc) mark.desc = desc;
+    marks.set(name, mark);
+  };
   if (!response) {
+    // Workers only advance the clock across I/O, so this measures time spent
+    // waiting on the upstream -- the part a slow cache miss needs to explain.
+    const started = performance.now();
     try {
-      const result = await load(runtime.config, params);
+      const result = await load(runtime.config, params, timing);
       response = result instanceof Response ? result : json(result, ttl);
     } catch (error) {
       console.error(`${url.pathname} failed:`, error);
       response = json({ error: 'upstream unavailable' }, 0, 502);
     }
+    loadMs = performance.now() - started;
     if (response.ok && !response.headers.get('Cache-Control')?.includes('no-store')) {
       try {
         await runtime.cache?.put(key, response.clone());
@@ -59,7 +72,17 @@ export async function serve(request: Request, runtime: ApiRuntime, { ttl, load, 
       }
     }
   }
-  return request.method === 'HEAD'
-    ? new Response(null, { status: response.status, headers: response.headers })
-    : response;
+  // Set on the outgoing copy only, so a cache hit never replays a stale duration.
+  // Cached responses have immutable headers, hence the rebuild.
+  const headers = new Headers(response.headers);
+  headers.set('Server-Timing', loadMs === null ? 'cache;desc=hit' : [
+    'cache;desc=miss',
+    `upstream;dur=${loadMs.toFixed(1)}`,
+    ...[...marks].map(([name, { dur, desc }]) => `${name};dur=${dur.toFixed(1)}${desc ? `;desc="${desc}"` : ''}`),
+  ].join(', '));
+  return new Response(request.method === 'HEAD' ? null : response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }

@@ -8,9 +8,10 @@
 // Pipeline args are typed, and integers travel as STRINGS so 64-bit values
 // survive JSON. Floats travel as bare numbers.
 import { fetchJson } from './http.ts';
+import type { Timing } from './http.ts';
 import { isRecord } from './validation.ts';
 
-export type DatabaseConfig = { TURSO_URL?: string; TURSO_TOKEN?: string };
+export type DatabaseConfig = { TURSO_URL?: string; TURSO_TOKEN?: string; timing?: Timing };
 export type SqlValue = string | number | null;
 export type SqlArg = SqlValue | bigint | undefined;
 
@@ -54,7 +55,7 @@ export async function query<T extends Record<string, SqlValue>>(env: DatabaseCon
         { type: 'close' },
       ],
     }),
-  });
+  }, 10_000, (phase, ms) => env.timing?.(`db-${phase}`, ms));
 
   const first: unknown = isRecord(body) && Array.isArray(body.results) ? body.results[0] : null;
   // The pipeline returns 200 even when a statement fails; the error is in-band.
@@ -65,7 +66,12 @@ export async function query<T extends Record<string, SqlValue>>(env: DatabaseCon
   if (!isRecord(result) || !Array.isArray(result.cols) || !Array.isArray(result.rows)) {
     throw new Error('Invalid Turso result');
   }
-  const cols = result.cols.map((c: unknown) => {
+  // Turso's own execution time: whatever db-wait adds beyond this is network and connection.
+  if (typeof result.query_duration_ms === 'number') {
+    env.timing?.('db-query', result.query_duration_ms,
+      typeof result.rows_read === 'number' ? `rows read ${result.rows_read}` : undefined);
+  }
+  const cols =result.cols.map((c: unknown) => {
     if (!isRecord(c) || typeof c.name !== 'string') throw new Error('Invalid Turso column');
     return c.name;
   });

@@ -163,7 +163,13 @@ export default function NodeMetrics({ node }: { node: string }) {
 
   const body = () => {
     if (!open) return null;
-    if (status === 'loading') return <p className="n-msg">Loading&hellip;</p>;
+    if (status === 'loading')
+      return (
+        <p className="n-msg n-loading" role="status">
+          <span className="n-spinner" aria-hidden="true" />
+          Loading temperature&hellip;
+        </p>
+      );
     if (status === 'error') return <p className="n-msg n-err">Could not load metrics right now.</p>;
     if (!stats || !definition)
       return <p className="n-msg">No temperature reported in the last 24 hours.</p>;

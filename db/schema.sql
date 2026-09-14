@@ -19,12 +19,44 @@ CREATE TABLE IF NOT EXISTS samples (
 -- time -- which is exactly "one metric over a time range", the only shape the
 -- site queries. No secondary index is needed or wanted.
 
--- Current value of every metric. Relies on SQLite's documented bare-column
--- rule: with MAX(ts), the un-aggregated `value` comes from that same row.
--- Cheap because MAX(ts) per group is a seek to the end of each key range.
+-- Current value of every metric. A plain GROUP BY node, metric with MAX(ts)
+-- walks every row in samples -- ~47k rows read per call and growing with
+-- history. SQLite will not skip between groups on its own, so this does it
+-- explicitly: seek to each node, then each of its metrics, then the last ts in
+-- that key range. Rows read track node x metric (~190), not history.
+--
+-- IF NOT EXISTS leaves an existing view alone; to change a live database,
+-- DROP VIEW latest first.
 CREATE VIEW IF NOT EXISTS latest AS
-SELECT node, metric, MAX(ts) AS ts, value
-FROM samples
-GROUP BY node, metric;
+WITH RECURSIVE
+  n(node) AS (
+    SELECT (SELECT s.node FROM samples s ORDER BY s.node LIMIT 1)
+    UNION ALL
+    SELECT (SELECT s.node FROM samples s WHERE s.node > n.node ORDER BY s.node LIMIT 1)
+      FROM n WHERE n.node IS NOT NULL
+  ),
+  p(node, metric) AS (
+    SELECT n.node, (SELECT s.metric FROM samples s WHERE s.node = n.node ORDER BY s.metric LIMIT 1)
+      FROM n WHERE n.node IS NOT NULL
+    UNION ALL
+    SELECT p.node, (SELECT s.metric FROM samples s WHERE s.node = p.node AND s.metric > p.metric ORDER BY s.metric LIMIT 1)
+      FROM p WHERE p.metric IS NOT NULL
+  )
+SELECT p.node AS node, p.metric AS metric, x.ts AS ts, x.value AS value
+  FROM p
+  JOIN samples x
+    ON x.node = p.node AND x.metric = p.metric
+   AND x.ts = (SELECT s.ts FROM samples s WHERE s.node = p.node AND s.metric = p.metric ORDER BY s.ts DESC LIMIT 1)
+ WHERE p.metric IS NOT NULL;
+
+-- Display names for nodes whose hostname is not what the site should show.
+-- The poller stores whatever each Pi calls itself; renaming here needs no
+-- access to the Pi, no reflash, and leaves history in samples untouched.
+-- An alias must not equal another node's raw id, or /api/metrics could not
+-- tell the two apart.
+CREATE TABLE IF NOT EXISTS node_alias (
+  node  TEXT NOT NULL PRIMARY KEY,  -- raw id, as written to samples.node
+  alias TEXT NOT NULL UNIQUE
+) WITHOUT ROWID;
 
 -- Retention: ~4,300 rows/day, ~1.6M/year, under 100 MB. Nothing to prune.

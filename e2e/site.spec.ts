@@ -100,6 +100,28 @@ test('temperature chart selects the requested node and renders its values', asyn
   await expect(page.locator('.n-dt tbody tr')).toHaveCount(2);
 });
 
+test('temperature shows a spinner until the response arrives', async ({ page }) => {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/api/metrics?**', async (route) => {
+    await held;
+    const node = new URL(route.request().url()).searchParams.get('node');
+    return route.fulfill({ json: {
+      metric: 'soc_temp', unit: 'C', hours: 24, kind: 'gauge', label: 'SoC temperature',
+      series: [{ node, points: [{ t: 1788600000, v: 40, lo: 39, hi: 41 }] }],
+    } });
+  });
+  await page.goto('/mesh');
+  await page.locator('.n-toggle').first().click();
+  const loading = page.locator('.n-loading').first();
+  await expect(loading).toBeVisible();
+  await expect(loading).toHaveAttribute('role', 'status');
+  await expect(loading.locator('.n-spinner')).toBeVisible();
+  release();
+  await expect(page.locator('.n-tsc')).toBeVisible();
+  await expect(page.locator('.n-loading')).toHaveCount(0);
+});
+
 test('no-event response clears the meetup, while failure and malformed JSON preserve it', async ({ page }) => {
   for (const response of [{ status: 502, json: { error: 'offline' } }, { json: null }, { json: { hasEvent: false } }]) {
     await page.route('**/api/event', (route) => route.fulfill(response));
