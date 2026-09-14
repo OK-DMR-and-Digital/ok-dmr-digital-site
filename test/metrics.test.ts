@@ -20,6 +20,7 @@ test('metrics SQL preserves gauge buckets, node selection, and counter resets', 
       insert.run(node, now + seconds, 'net_rx_eth0', value + offset);
     }
   }
+  db.prepare('INSERT INTO node_alias(node, alias) VALUES (?, ?)').run('b', 'bee');
   t.mock.method(globalThis, 'fetch', async (_url: string, options: RequestInit) => {
     const body = JSON.parse(String(options.body)) as {
       requests: { stmt: { sql: string; args: { type: string; value?: string | number }[] } }[];
@@ -42,12 +43,20 @@ test('metrics SQL preserves gauge buckets, node selection, and counter resets', 
   const rate = await metricsResponse(config, new URLSearchParams('series=net_rx_eth0'));
   assert.ok('series' in rate);
   assert.deepEqual(rate.series.map((series) => series.points.map((point) => point.v)), [[2, 1], [2, 1]]);
-  const latest = await metricsResponse(config, new URLSearchParams('node=b'));
-  assert.ok('nodes' in latest);
-  assert.deepEqual(latest.nodes.map((node) => node.node), ['b']);
+  for (const requested of ['b', 'bee']) {
+    const latest = await metricsResponse(config, new URLSearchParams(`node=${requested}`));
+    assert.ok('nodes' in latest);
+    assert.deepEqual(latest.nodes.map((node) => node.node), ['bee']);
+    const aliased = await metricsResponse(config, new URLSearchParams(`series=soc_temp&node=${requested}`));
+    assert.ok('series' in aliased);
+    assert.deepEqual(aliased.series, [{ node: 'bee', points: [{ t: now - 1800, v: 1042, lo: 1040, hi: 1044 }] }]);
+    const aliasedRate = await metricsResponse(config, new URLSearchParams(`series=net_rx_eth0&node=${requested}`));
+    assert.ok('series' in aliasedRate);
+    assert.deepEqual(aliasedRate.series.map((series) => [series.node, series.points.map((point) => point.v)]), [['bee', [2, 1]]]);
+  }
   const roster = await metricsResponse(config, new URLSearchParams('nodes=1&node=b'));
   assert.ok('nodes' in roster);
-  assert.equal(roster.nodes.length, 2);
+  assert.deepEqual(roster.nodes.map((node) => node.node).sort(), ['a', 'bee']);
   assert.deepEqual(devMetrics('series=soc_temp&node=absent'), {
     metric: 'soc_temp', hours: 24, kind: 'gauge', unit: 'C', label: 'SoC temperature', series: [],
   });

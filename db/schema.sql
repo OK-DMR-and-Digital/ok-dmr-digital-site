@@ -27,4 +27,14 @@ SELECT node, metric, MAX(ts) AS ts, value
 FROM samples
 GROUP BY node, metric;
 
+-- Display names for nodes whose hostname is not what the site should show.
+-- The poller stores whatever each Pi calls itself; renaming here needs no
+-- access to the Pi, no reflash, and leaves history in samples untouched.
+-- An alias must not equal another node's raw id, or /api/metrics could not
+-- tell the two apart.
+CREATE TABLE IF NOT EXISTS node_alias (
+  node  TEXT NOT NULL PRIMARY KEY,  -- raw id, as written to samples.node
+  alias TEXT NOT NULL UNIQUE
+) WITHOUT ROWID;
+
 -- Retention: ~4,300 rows/day, ~1.6M/year, under 100 MB. Nothing to prune.
