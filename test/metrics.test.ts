@@ -69,3 +69,15 @@ test('Turso rejects malformed successful results and in-band errors', async (t) 
   fetch.mock.mockImplementation(async () => Response.json({ results: [{ type: 'error' }] }));
   await assert.rejects(query(config, 'SELECT 1'), /statement failed/);
 });
+
+test('Turso reports wait, body and its own query time', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ results: [{ type: 'ok', response: { result: {
+    cols: [{ name: 'x' }], rows: [[{ type: 'integer', value: '1' }]], rows_read: 28, query_duration_ms: 0.166,
+  } } }] }));
+  const marks: [string, number, string | undefined][] = [];
+  const config = { TURSO_URL: 'https://database.test', TURSO_TOKEN: 'test',
+    timing: (name: string, ms: number, desc?: string) => { marks.push([name, ms, desc]); } };
+  assert.deepEqual(await query(config, 'SELECT 1 AS x'), [{ x: 1 }]);
+  assert.deepEqual(marks.map(([name]) => name), ['db-wait', 'db-body', 'db-query']);
+  assert.deepEqual(marks[2], ['db-query', 0.166, 'rows read 28']);
+});
