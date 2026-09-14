@@ -18,8 +18,11 @@ test('GET and HEAD share full cached responses and ignore irrelevant query param
   const head = await serve(new Request('https://test/api/metrics?node=a&noise=1', { method: 'HEAD' }), runtime, route);
   assert.equal(await head.text(), '');
   assert.equal(head.headers.get('Cache-Control'), 'public, max-age=60, s-maxage=300');
+  assert.match(head.headers.get('Server-Timing') ?? '', /^cache;desc=miss, upstream;dur=\d+\.\d$/);
+  assert.equal([...entries.values()][0].headers.get('Server-Timing'), null);
   const get = await serve(new Request('https://test/api/metrics?noise=2&node=a'), runtime, route);
   assert.deepEqual(await get.json(), { node: 'a' });
+  assert.equal(get.headers.get('Server-Timing'), 'cache;desc=hit');
   assert.equal(loads, 1);
   await serve(new Request('https://test/api/metrics?node=b'), runtime, route);
   assert.equal(loads, 2);

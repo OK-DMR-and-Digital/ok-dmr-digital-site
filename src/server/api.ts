@@ -43,7 +43,11 @@ export async function serve(request: Request, runtime: ApiRuntime, { ttl, load, 
   } catch (error) {
     console.warn('API cache read failed:', error);
   }
+  let loadMs: number | null = null;
   if (!response) {
+    // Workers only advance the clock across I/O, so this measures time spent
+    // waiting on the upstream -- the part a slow cache miss needs to explain.
+    const started = performance.now();
     try {
       const result = await load(runtime.config, params);
       response = result instanceof Response ? result : json(result, ttl);
@@ -51,6 +55,7 @@ export async function serve(request: Request, runtime: ApiRuntime, { ttl, load, 
       console.error(`${url.pathname} failed:`, error);
       response = json({ error: 'upstream unavailable' }, 0, 502);
     }
+    loadMs = performance.now() - started;
     if (response.ok && !response.headers.get('Cache-Control')?.includes('no-store')) {
       try {
         await runtime.cache?.put(key, response.clone());
@@ -59,7 +64,13 @@ export async function serve(request: Request, runtime: ApiRuntime, { ttl, load, 
       }
     }
   }
-  return request.method === 'HEAD'
-    ? new Response(null, { status: response.status, headers: response.headers })
-    : response;
+  // Set on the outgoing copy only, so a cache hit never replays a stale duration.
+  // Cached responses have immutable headers, hence the rebuild.
+  const headers = new Headers(response.headers);
+  headers.set('Server-Timing', loadMs === null ? 'cache;desc=hit' : `cache;desc=miss, upstream;dur=${loadMs.toFixed(1)}`);
+  return new Response(request.method === 'HEAD' ? null : response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
