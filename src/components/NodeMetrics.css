@@ -25,6 +25,32 @@
   color: var(--clay);
 }
 
+/* Matches .bm-spinner in RepeaterDirectory so every loading state on the site reads the same. */
+.n-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.n-spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--panel-edge);
+  border-top-color: currentColor;
+  animation: n-spin 700ms linear infinite;
+}
+@keyframes n-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .n-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
 .n-stats {
   display: flex;
   flex-wrap: wrap;
