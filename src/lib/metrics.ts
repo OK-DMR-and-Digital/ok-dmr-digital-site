@@ -53,13 +53,14 @@ export const isMetric = (name: string): name is MetricName => Object.hasOwn(METR
 const displayName = (t: string) => `COALESCE((SELECT alias FROM node_alias WHERE node = ${t}.node), ${t}.node)`;
 const RESOLVE = `COALESCE((SELECT node FROM node_alias WHERE alias = ?), ?)`;
 
-// Every node that has ever reported, newest activity first.
+// Every node that has ever reported, newest activity first. Read from latest
+// rather than samples so the rows read stay at node x metric, not history.
 export async function fetchNodes(env: DatabaseConfig) {
   return query<{ node: string; ts: number }>(
     env,
-    `SELECT ${displayName('s')} AS node, MAX(s.ts) AS ts
-       FROM samples s
-      GROUP BY s.node
+    `SELECT ${displayName('l')} AS node, MAX(l.ts) AS ts
+       FROM latest l
+      GROUP BY l.node
       ORDER BY ts DESC`,
   );
 }
