@@ -2,6 +2,7 @@
 
 import eventSnapshot from '../data/event.json';
 import { site } from '../data/site';
+import { hasPassed } from '../lib/discord-event';
 
 type EventSnapshot = {
   hasEvent: boolean;
@@ -10,6 +11,8 @@ type EventSnapshot = {
   description?: string;
   location?: string;
   locationUrl?: string;
+  startsAtIso?: string;
+  endsAtIso?: string;
   startsAtDisplay?: string;
   startsAtShort?: string;
   startsAtDay?: string;
@@ -18,52 +21,55 @@ type EventSnapshot = {
 };
 
 const event: EventSnapshot = eventSnapshot;
+// Render the standing meeting rather than a date that has already gone by: the
+// browser replaces this from /api/event, which is never stale.
+const upcoming = event.hasEvent && !hasPassed(event);
 const where = event.location || site.meeting.where;
 ---
 
 <button class="evt-trigger" type="button" data-event-trigger aria-controls="evt">
   <span aria-hidden="true">📅</span>
   <span data-evt="label">
-    {event.hasEvent ? <>Next meetup {event.startsAtShort}</> : <>No meetup scheduled</>}
+    {upcoming ? <>Next meetup {event.startsAtShort}</> : <>No meetup scheduled</>}
   </span>
 </button>
 
-<dialog id="evt" class="evt" data-fallback-where={site.meeting.where} data-event-id={event.hasEvent ? event.id : ''}>
-  <div class="evt-date" data-evt="date" hidden={!event.hasEvent}>
-    <span class="evt-day" data-evt="day">{event.hasEvent ? event.startsAtDay : ''}</span>
-    <span class="evt-num" data-evt="short">{event.hasEvent ? event.startsAtShort : ''}</span>
+<dialog id="evt" class="evt" data-fallback-where={site.meeting.where} data-event-id={upcoming ? event.id : ''}>
+  <div class="evt-date" data-evt="date" hidden={!upcoming}>
+    <span class="evt-day" data-evt="day">{upcoming ? event.startsAtDay : ''}</span>
+    <span class="evt-num" data-evt="short">{upcoming ? event.startsAtShort : ''}</span>
   </div>
 
-  <div class="evt-body" data-evt="event" hidden={!event.hasEvent}>
-    <h2 data-evt="name">{event.hasEvent ? event.name : ''}</h2>
-    <p class="evt-when" data-evt="when">{event.hasEvent ? event.startsAtDisplay : ''}</p>
+  <div class="evt-body" data-evt="event" hidden={!upcoming}>
+    <h2 data-evt="name">{upcoming ? event.name : ''}</h2>
+    <p class="evt-when" data-evt="when">{upcoming ? event.startsAtDisplay : ''}</p>
     <p class="evt-where">
       📍{' '}
       <a
-        href={event.hasEvent && event.locationUrl ? event.locationUrl : undefined}
+        href={upcoming && event.locationUrl ? event.locationUrl : undefined}
         target="_blank"
         rel="noopener"
         data-evt="where-link"
-        hidden={!event.hasEvent || !event.locationUrl}
+        hidden={!upcoming || !event.locationUrl}
       >
         {where}
       </a>
-      <span data-evt="where-text" hidden={!event.hasEvent || Boolean(event.locationUrl)}>{where}</span>
+      <span data-evt="where-text" hidden={!upcoming || Boolean(event.locationUrl)}>{where}</span>
     </p>
-    <p class="muted" data-evt="description" hidden={!event.hasEvent || !event.description}>
-      {event.hasEvent ? event.description : ''}
+    <p class="muted" data-evt="description" hidden={!upcoming || !event.description}>
+      {upcoming ? event.description : ''}
     </p>
-    <p class="muted evt-recurs" data-evt="recurs" hidden={!event.hasEvent || !event.recurs}>
+    <p class="muted evt-recurs" data-evt="recurs" hidden={!upcoming || !event.recurs}>
       Repeats {site.meeting.when}.
     </p>
     <div class="evt-foot">
       <a
         class="btn"
-        href={event.hasEvent ? event.link : undefined}
+        href={upcoming ? event.link : undefined}
         target="_blank"
         rel="noopener"
         data-evt="link"
-        hidden={!event.hasEvent || !event.link}
+        hidden={!upcoming || !event.link}
       >
         RSVP on Discord
       </a>
@@ -73,7 +79,7 @@ const where = event.location || site.meeting.where;
     </div>
   </div>
 
-  <div class="evt-body" data-evt="empty" hidden={event.hasEvent}>
+  <div class="evt-body" data-evt="empty" hidden={upcoming}>
     <h2>{site.meeting.when}</h2>
     <p class="muted">
       Nothing is on the Discord calendar right now, but the meeting is standing:{' '}

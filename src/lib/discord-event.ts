@@ -16,6 +16,14 @@ export type EventOptions = Partial<typeof DEFAULTS>;
 export type ScheduledEvent = ReturnType<typeof shapeEvent>;
 export type EventData = ScheduledEvent | typeof NO_EVENT;
 
+// The snapshot renders until the scheduled refresh replaces it, so a meetup that
+// has already happened would otherwise ship a past date in the page HTML. An
+// unparseable date is never treated as passed: that would hide a real event.
+export function hasPassed(event: { startsAtIso?: string; endsAtIso?: string }, now = Date.now()) {
+  const ends = Date.parse(event.endsAtIso || event.startsAtIso || '');
+  return Number.isFinite(ends) && ends < now;
+}
+
 export function shapeEvent(event: Record<string, unknown>, guildId: string, timeZone: string) {
   const date = new Date(text(event.scheduled_start_time));
   const endDate = event.scheduled_end_time ? new Date(text(event.scheduled_end_time)) : null;
