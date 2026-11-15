@@ -24,21 +24,48 @@ export function hasPassed(event: { startsAtIso?: string; endsAtIso?: string }, n
   return Number.isFinite(ends) && ends < now;
 }
 
+// The club does not own the Discord server, and its recurring event keeps a fixed
+// UTC time, so the hour drifts across daylight-saving changes. Only the day comes
+// from Discord; the meeting always runs at these local hours (see site.meeting).
+export const MEETING_HOURS = { start: { hour: 14, minute: 0 }, end: { hour: 16, minute: 0 } };
+
+function wallClockToUtc(ymd: { year: number; month: number; day: number }, time: { hour: number; minute: number }, timeZone: string) {
+  const naive = Date.UTC(ymd.year, ymd.month - 1, ymd.day, time.hour, time.minute);
+  const offsetAt = (ms: number) => {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', {
+        timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
+      }).formatToParts(ms).map((p) => [p.type, Number(p.value)]),
+    );
+    return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute) - ms;
+  };
+  // A second pass settles the offset when the first guess lands across a DST change.
+  const first = naive - offsetAt(naive);
+  return new Date(naive - offsetAt(first));
+}
+
+function localDay(date: Date, timeZone: string) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' })
+      .formatToParts(date).map((p) => [p.type, Number(p.value)]),
+  );
+  return { year: parts.year, month: parts.month, day: parts.day };
+}
+
 export function shapeEvent(event: Record<string, unknown>, guildId: string, timeZone: string) {
-  const date = new Date(text(event.scheduled_start_time));
-  const endDate = event.scheduled_end_time ? new Date(text(event.scheduled_end_time)) : null;
+  const day = localDay(new Date(text(event.scheduled_start_time)), timeZone);
+  const date = wallClockToUtc(day, MEETING_HOURS.start, timeZone);
+  const endDate = wallClockToUtc(day, MEETING_HOURS.end, timeZone);
   const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...opts, timeZone }).format(d);
 
   const rawLocation = isRecord(event.entity_metadata) ? text(event.entity_metadata.location) : '';
   const isUrl = /^https?:\/\//i.test(rawLocation.trim());
 
-  const timeRange = endDate
-    ? `${fmt(date, { hour: 'numeric', minute: '2-digit' })} – ${fmt(endDate, {
-        hour: 'numeric',
-        minute: '2-digit',
-        timeZoneName: 'short',
-      })}`
-    : fmt(date, { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+  const timeRange = `${fmt(date, { hour: 'numeric', minute: '2-digit' })} – ${fmt(endDate, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  })}`;
 
   return {
     hasEvent: true as const,
@@ -48,8 +75,8 @@ export function shapeEvent(event: Record<string, unknown>, guildId: string, time
     description: text(event.description),
     location: isUrl ? '' : rawLocation,
     locationUrl: isUrl ? rawLocation.trim() : '',
-    startsAtIso: text(event.scheduled_start_time),
-    endsAtIso: text(event.scheduled_end_time),
+    startsAtIso: date.toISOString(),
+    endsAtIso: endDate.toISOString(),
     startsAtDisplay: fmt(date, {
       weekday: 'long',
       month: 'long',

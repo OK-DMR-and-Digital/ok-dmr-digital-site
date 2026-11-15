@@ -47,6 +47,21 @@ test('a scheduled event is shaped for display, other states are nothing schedule
   assert.equal(data.link, 'https://discord.com/events/1386106599755743262/1395879065944068217');
   assert.equal(hasPassed(data, BEFORE), false);
 
+  // Discord keeps 19:00 UTC year-round, which is 1 PM once daylight time ends;
+  // the meeting is still 2 PM local, so only Discord's date is used.
+  fetch.mock.mockImplementation(invite({
+    ...event,
+    scheduled_start_time: '2026-11-21T19:00:00+00:00',
+    scheduled_end_time: '2026-11-21T21:00:00+00:00',
+  }));
+  const winter = (await fetchEvent({ timeZone: 'America/Chicago' })).data;
+  assert.ok(winter.hasEvent);
+  assert.equal(winter.startsAtShort, '11/21');
+  assert.equal(winter.timeRange, '2:00 PM – 4:00 PM CST');
+  assert.equal(winter.startsAtDisplay, 'Saturday, November 21, 2026 at 2:00 PM CST');
+  assert.equal(winter.startsAtIso, '2026-11-21T20:00:00.000Z');
+  assert.equal(winter.endsAtIso, '2026-11-21T22:00:00.000Z');
+
   // Completed, cancelled or absent: the page falls back to the standing meeting.
   fetch.mock.mockImplementation(invite({ ...event, status: 3 }));
   assert.deepEqual((await fetchEvent()).data, NO_EVENT);
