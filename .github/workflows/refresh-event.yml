@@ -1,0 +1,42 @@
+# The meetup is a recurring Discord event, so Discord rolls it forward to the
+# next occurrence once one finishes. The snapshot therefore only changes the day
+# after a meetup: run weekly, commit only on a change, and that commit lands the
+# day after -- while still catching a rescheduled event within the week.
+name: Refresh meetup snapshot
+
+on:
+  schedule:
+    # Sundays 13:17 UTC (08:17 CT), the morning after a Saturday meetup. Off the
+    # hour because scheduled runs are delayed most at the top of the hour.
+    - cron: '17 13 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-event
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      # The updater imports project files only, so there is nothing to install.
+      # It leaves the snapshot untouched unless Discord answered with valid data.
+      - run: node scripts/update-discord-event.ts
+
+      - name: Commit when the event changed
+        run: |
+          if git diff --quiet -- src/data/event.json; then
+            echo 'Event unchanged; nothing to commit.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh meetup snapshot from Discord' -- src/data/event.json
+          git push

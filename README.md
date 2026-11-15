@@ -34,6 +34,13 @@ server. Set `TEST_BASE_URL` to its URL (default `http://127.0.0.1:4322`), or to 
 built preview for production verification. Install Google Chrome, or adjust the
 Playwright channel for your environment. These tests stub external services.
 
+The meetup snapshot refreshes itself: `.github/workflows/refresh-event.yml` runs
+every Sunday, commits `src/data/event.json` only when Discord returns something
+different, and that commit deploys. Because the meetup is a recurring Discord
+event, the next occurrence appears the morning after each one. A snapshot whose
+meetup has already passed renders the standing meeting instead of a stale date,
+so a missed or failed run cannot put a past date on the page.
+
 An ordinary build never refreshes snapshots. Run `npm run data:refresh` explicitly,
 or `npm run build:fresh` to refresh before building. Each updater validates its
 response and atomically replaces its snapshot. A fetch, validation, or write failure
