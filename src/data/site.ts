@@ -216,7 +216,7 @@ export const nodes: {
     network: 'MeshCore',
     role: 'Repeater',
     city: 'Norman',
-    status: 'Awaiting installation',
+    status: 'Deployed',
     coords: [35.20935, -97.44728],
   },
 ];
