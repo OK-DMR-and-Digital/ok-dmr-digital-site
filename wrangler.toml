@@ -19,7 +19,11 @@ EVENT_TIMEZONE = "America/Chicago"
 TURSO_URL = "https://node-metrics-chrisgibson.aws-us-east-1.turso.io"
 
 [[routes]]
-pattern = "okdmr.chrisgibson.dev"
+pattern = "www.okdmranddigital.org"
+custom_domain = true
+
+[[routes]]
+pattern = "okdmranddigital.org"
 custom_domain = true
 
 [observability]
