@@ -4,7 +4,7 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 
 export default defineConfig({
-  site: 'https://www.okdmranddigital.org',
+  site: 'https://okdmranddigital.org',
   adapter: cloudflare({ imageService: 'compile' }),
   session: false,
   integrations: [mdx(), react()],
