@@ -1,13 +1,14 @@
 ---
 title: About
-description: Meet the OK DMR & Digital group around Oklahoma City.
+description: Meet OK DMR & Digital, a 501(c)(3) nonprofit amateur radio group around Oklahoma City.
 eyebrow: Who we are
 heading: People nearby, sharing an interest in radio.
-lede: We are an informal group around Oklahoma City interested in DMR, AREDN and LoRa based mesh networks. We meet once a month and keep the conversation going on Discord and Telegram.
+lede: We are a nonprofit amateur radio group around Oklahoma City interested in DMR, AREDN and LoRa based mesh networks. We meet once a month and keep the conversation going on Discord and Telegram.
 navOrder: 6
 ---
 
 import Section from '../../components/Section.astro';
+import EmailLink from '../../components/EmailLink.astro';
 import { site } from '../../data/site';
 
 <Section eyebrow="The group" title="Come talk radio">
@@ -17,6 +18,15 @@ whether you already have a radio or are figuring out where to start.
 
 The monthly meetup is a chance to compare notes and talk about what people nearby are
 working on. Discord and Telegram are the places to find the group between meetups.
+
+</Section>
+
+<Section eyebrow="Nonprofit status" title="A 501(c)(3) nonprofit">
+
+OK DMR & Digital is run by the {site.legalName}, a 501(c)(3) nonprofit
+organization recognized by the IRS. Our EIN is {site.ein}.
+
+For questions about the organization, email <EmailLink />.
 
 </Section>
 

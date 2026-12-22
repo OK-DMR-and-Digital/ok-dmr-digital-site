@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { site } from '../data/site';
 import { getCollection } from 'astro:content';
 import EventDialog from '../components/EventDialog.astro';
+import EmailLink from '../components/EmailLink.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 
 interface Props {
@@ -25,6 +26,18 @@ const navItems = pages
     label: p.data.navLabel ?? p.data.title,
   }));
 
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'NGO',
+  name: site.name,
+  legalName: site.legalName,
+  taxID: site.ein,
+  nonprofitStatus: 'https://schema.org/Nonprofit501c3',
+  url: Astro.site?.href,
+  areaServed: site.region,
+  sameAs: Object.values(site.links),
+};
+
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
@@ -37,6 +50,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -116,13 +130,15 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
             <div>{site.meeting.where}</div>
           </div>
           <div>
-            <div class="eyebrow" style="color:var(--footer-accent)">Elsewhere</div>
-            <div style="margin-top:6px"><a href={site.links.discord}>Discord</a></div>
+            <div class="eyebrow" style="color:var(--footer-accent)">Contact</div>
+            <div style="margin-top:6px"><EmailLink /></div>
+            <div><a href={site.links.discord}>Discord</a></div>
             <div><a href={site.links.telegram}>Telegram</a></div>
           </div>
         </div>
         <div class="footer-bottom">
-          DMR, AREDN and LoRa mesh resources for the Oklahoma City metro.
+          <div>{site.legalName} is a 501(c)(3) nonprofit organization. EIN {site.ein}.</div>
+          <div>DMR, AREDN and LoRa mesh resources for the Oklahoma City metro.</div>
         </div>
       </div>
     </footer>

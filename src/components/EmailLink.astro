@@ -1,0 +1,18 @@
+---
+import { site } from '../data/site';
+
+const { user, domain } = site.email;
+---
+
+{/* The whole address must never appear in the HTML or script: scrapers harvest it. */}
+<span data-email-user={user} data-email-domain={domain}>{user} at {domain.replaceAll('.', ' dot ')}</span>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-email-user]').forEach((el) => {
+    const address = [el.dataset.emailUser, el.dataset.emailDomain].join('@');
+    const link = document.createElement('a');
+    link.href = `mailto:${address}`;
+    link.textContent = address;
+    el.replaceChildren(link);
+  });
+</script>

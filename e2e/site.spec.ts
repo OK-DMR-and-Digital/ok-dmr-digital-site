@@ -138,3 +138,15 @@ test('no-event response clears the meetup, while failure and malformed JSON pres
     await page.unroute('**/api/event');
   }
 });
+
+test('email becomes a link, but the served HTML never holds the whole address', async ({ page, browser, baseURL }) => {
+  const address = ['info', 'okdmranddigital.org'].join('@');
+  const response = await page.goto('/about');
+  expect(await response!.text()).not.toContain(address);
+  await expect(page.locator(`a[href="mailto:${address}"]`)).toHaveCount(2);
+
+  const noScript = await browser.newPage({ javaScriptEnabled: false });
+  await noScript.goto(`${baseURL}/about`);
+  await expect(noScript.locator('footer')).toContainText('info at okdmranddigital dot org');
+  await noScript.close();
+});
