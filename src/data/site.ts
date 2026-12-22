@@ -1,12 +1,17 @@
 export const site = {
   name: 'OK DMR & Digital',
+  legalName: 'Oklahoma DMR And Digital Society',
+  ein: '43-2880113',
   shortName: 'OK DMR',
   tagline: 'DMR, AREDN and LoRa based mesh networks in the Oklahoma City metro',
   blurb:
-    'We are an informal group around Oklahoma City interested in DMR, AREDN and LoRa based mesh networks. We meet once a month and talk the rest of the time on Discord and Telegram.',
+    'We are a nonprofit amateur radio group around Oklahoma City interested in DMR, AREDN and LoRa based mesh networks. We meet once a month and talk the rest of the time on Discord and Telegram.',
   region: 'Oklahoma City metro',
 
-  // There is no club callsign and no club email address. Discord is the front door.
+  // Kept in two parts so the address is never whole in anything we ship; render it with EmailLink.
+  email: { user: 'info', domain: 'okdmranddigital.org' },
+
+  // There is no club callsign. Discord is the front door.
   links: {
     telegram: 'https://t.me/OK_DMR_digital',
     discord: 'https://discord.gg/m3XqXqBMRW',
