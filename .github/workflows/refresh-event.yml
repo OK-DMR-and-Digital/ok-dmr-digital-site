@@ -21,7 +21,11 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
+      # main only accepts pull requests, and GITHUB_TOKEN cannot be exempted. Deploy
+      # keys are on the ruleset's bypass list, so the push below uses one.
       - uses: actions/checkout@v4
+        with:
+          ssh-key: ${{ secrets.REFRESH_DEPLOY_KEY }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
